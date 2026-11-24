@@ -1,16 +1,31 @@
 import { findAdpPatchSites, redirectBranch } from './adpPatterns';
 import { interleaveBytes, deinterleaveBytes, readUint32BE } from './utils/binary';
-export interface AdpOptions { autoInit: boolean; skipFAE: boolean; skipFAA: boolean; checksum: 'preserve' | 'bypass' }
-export interface AdpResult { rom: Uint8Array; changes: string[]; checksumMethod: 'unchanged' | 'tail' | 'bypass' }
-export const DISC4000_CRC = 0xfe43e23b;
+
+export interface AdpOptions {
+    autoInit: boolean;
+    skipFAE: boolean;
+    skipFAA: boolean;
+    checksum: 'preserve' | 'bypass' | 'none';
+}
+
+export interface AdpResult {
+    rom: Uint8Array;
+    changes: string[];
+    checksumMethod: 'unchanged' | 'tail' | 'bypass';
+}
+
 function put32(b: Uint8Array, at: number, v: number): void {
     new DataView(b.buffer, b.byteOffset, b.byteLength).setUint32(at, v, false);
 }
+
 export function mergeAdpRoms(u2: Uint8Array, u6: Uint8Array): Uint8Array {
-    if (![0x8000, 0x10000, 0x20000].includes(u2.length) || u6.length !== u2.length) throw new Error('U2 und U6 müssen gleich groß sein (je 32, 64 oder 128 KiB).');
+    if (![0x8000, 0x10000, 0x20000].includes(u2.length) || u6.length !== u2.length)
+        throw new Error('U2 und U6 müssen gleich groß sein (je 32, 64 oder 128 KiB).');
     return interleaveBytes(u2, u6); // U2 even/high byte; U6 odd/low byte.
 }
+
 export const splitAdpRom = deinterleaveBytes;
+
 export function adpChecksum(b: Uint8Array): number {
     const end = readUint32BE(b, 0x1004);
     if (end < 0x1007 || end >= b.length) throw new Error('Ungültiger Prüfsummenbereich.');
@@ -19,12 +34,15 @@ export function adpChecksum(b: Uint8Array): number {
     for (let i = 0x1004; i <= end; i++) sum += b[i];
     return sum >>> 0;
 }
+
 export function patchAdpRom(source: Uint8Array, options: AdpOptions): AdpResult {
     const sites = findAdpPatchSites(source);
-    if (adpChecksum(source) !== readUint32BE(source, 0x1000)) throw new Error('Original-Prüfsumme stimmt nicht.');
+    if (adpChecksum(source) !== readUint32BE(source, 0x1000))
+        throw new Error('Original-Prüfsumme stimmt nicht.');
     const rom = new Uint8Array(source);
     const changes: string[] = [];
-    const record = (label: string, at: number) => changes.push(label + ' @ 0x' + at.toString(16).toUpperCase());
+    const record = (label: string, at: number) =>
+        changes.push(label + ' @ 0x' + at.toString(16).toUpperCase());
     if (options.autoInit) {
         // Only invalid NVRAM markers enter the existing confirmation handler.
         // It clears RAM, installs markers, and sets defaults; valid RAM is retained.
@@ -44,8 +62,13 @@ export function patchAdpRom(source: Uint8Array, options: AdpOptions): AdpResult 
         record('F AA: Warteschleife auslassen', sites.faa);
     }
     if (!changes.length) return { rom, changes, checksumMethod: 'unchanged' };
+    if (options.checksum === 'none') {
+        changes.push('Checksumme nicht angepasst.');
+        return { rom, changes, checksumMethod: 'unchanged' };
+    }
     if (options.checksum === 'preserve') {
-        const oldEnd = readUint32BE(source, 0x1004), target = readUint32BE(source, 0x1000);
+        const oldEnd = readUint32BE(source, 0x1004),
+            target = readUint32BE(source, 0x1000);
         const baseSum = adpChecksum(rom);
         const headerSum = (b: Uint8Array) => b[0x1004] + b[0x1005] + b[0x1006] + b[0x1007];
         // Append inside erased EPROM capacity and extend the inclusive limit.
@@ -61,7 +84,9 @@ export function patchAdpRom(source: Uint8Array, options: AdpOptions): AdpResult 
                 value -= rom[at];
             }
             if (adpChecksum(rom) !== target) throw new Error('Prüfsummenkorrektur fehlgeschlagen.');
-            changes.push('Prüfsumme erhalten: ' + count + ' Ausgleichsbytes ab 0x' + (oldEnd + 1).toString(16));
+            changes.push(
+                'Prüfsumme erhalten: ' + count + ' Ausgleichsbytes ab 0x' + (oldEnd + 1).toString(16)
+            );
             return { rom, changes, checksumMethod: 'tail' };
         }
         rom.set(source.subarray(oldEnd + 1), oldEnd + 1);
