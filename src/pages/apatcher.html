@@ -71,14 +71,13 @@
 
                 <section class="mb-4">
                     <h2>ROM laden</h2>
-                    <p class="text-body-secondary">Beide EPROMs mit gleicher Größe laden (je 32, 64 oder 128 KiB).</p>
                     <div class="row row-cols-1 row-cols-md-2 g-4 mb-3">
                         <div class="col">
-                            <label for="u2Rom" class="form-label">U2 (EVEN)</label>
+                            <label for="u2Rom" class="form-label">U2 (I)</label>
                             <input type="file" id="u2Rom" accept=".bin,.u2" class="form-control">
                         </div>
                         <div class="col">
-                            <label for="u6Rom" class="form-label">U6 (ODD)</label>
+                            <label for="u6Rom" class="form-label">U6 (II)</label>
                             <input type="file" id="u6Rom" accept=".bin,.u6" class="form-control">
                         </div>
                     </div>
@@ -92,12 +91,10 @@
                             <input class="form-check-input" type="checkbox" id="checksum" aria-describedby="checksumHelp" checked>
                             <label class="form-check-label" for="checksum">Checksumme</label>
                         </div>
-                        <div id="checksumHelp" class="form-text mb-3">Bevorzugt die Original-Checksumme erhalten; falls nicht möglich, die Prüfung umgehen. Ohne Haken bleibt die Checksumme unverändert.</div>
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="autoInit" aria-describedby="initHelp" checked>
                             <label class="form-check-label" for="autoInit">Automatisch initialisieren (F IN)</label>
                         </div>
-                        <div id="initHelp" class="form-text mb-3">Setzt ungültiges NVRAM zurück. Gültige RAM-Daten bleiben erhalten.</div>
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="skipFAE">
                             <label class="form-check-label" for="skipFAE">F AE überspringen</label>
@@ -116,7 +113,6 @@
                 <section class="mb-4">
                     <h2>Informationen</h2>
                     <pre id="patchLog" class="mb-3 text-break" role="status" aria-live="polite" style="white-space: pre-wrap;">Bereit</pre>
-                    <p class="small text-body-secondary mb-0">Experimentell, noch nicht am Gerät bestätigt. Unterstützte ROMs werden automatisch erkannt. Fehlerpatches reparieren keine Hardware; weitere F_AA-Anzeigen bleiben aktiv.</p>
                 </section>
 
                 <a href="index.html" class="btn btn-secondary">Zurück</a>
