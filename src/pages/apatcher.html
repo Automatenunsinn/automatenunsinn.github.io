@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ADP Merkur EPROM Patcher - Automatenunsinn</title>
+    <meta name="description" content="Tool zum Patchen von EPROMs für ADP Merkur Automaten. ADP 68000 EPROM-Familien: automatische Initialisierung und optionale Fehlerpatches.">
+    <meta name="keywords" content="ADP Merkur, EPROM, Patcher, NVRAM Init, Reparatur, Automatenunsinn">
+    <link rel="canonical" href="https://automatenunsinn.github.io/apatcher.html">
+    <meta property="og:title" content="ADP Merkur EPROM Patcher - Automatenunsinn">
+    <meta property="og:description" content="Tool zum Patchen von EPROMs für ADP Merkur Automaten. ADP 68000 EPROM-Familien: automatische Initialisierung und optionale Fehlerpatches.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://automatenunsinn.github.io/apatcher.html">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://automatenunsinn.github.io/apatcher.html#webpage",
+            "url": "https://automatenunsinn.github.io/apatcher.html",
+            "name": "ADP Merkur EPROM Patcher - Automatenunsinn",
+            "description": "Tool zum Patchen von EPROMs für ADP Merkur Automaten. ADP 68000 EPROM-Familien: automatische Initialisierung und optionale Fehlerpatches.",
+            "inLanguage": "de",
+            "isPartOf": {
+              "@id": "https://automatenunsinn.github.io/#website"
+            },
+            "mainEntity": {
+              "@id": "https://automatenunsinn.github.io/apatcher.html#application"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://automatenunsinn.github.io/apatcher.html#application",
+            "name": "ADP Merkur EPROM Patcher - Automatenunsinn",
+            "url": "https://automatenunsinn.github.io/apatcher.html",
+            "description": "Tool zum Patchen von EPROMs für ADP Merkur Automaten. ADP 68000 EPROM-Familien: automatische Initialisierung und optionale Fehlerpatches.",
+            "inLanguage": "de",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "EUR"
+            },
+            "author": {
+              "@type": "Organization",
+              "@id": "https://automatenunsinn.github.io/#organization",
+              "name": "Automatenunsinn"
+            },
+            "mainEntityOfPage": {
+              "@id": "https://automatenunsinn.github.io/apatcher.html#webpage"
+            }
+          }
+        ]
+      }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body><main class='container py-5'><div class='card'><div class='card-body'>
+<h1>ADP Merkur EPROM Patcher</h1>
+<p>ADP 68000 EPROM-Familien · experimentell, noch nicht am Gerät bestätigt. Immer beide EPROMs laden; Patchstellen werden anhand eindeutiger Code- und Textmuster geprüft.</p>
+<label for='u2Rom'>U2 · EVEN · 32/64/128 KiB</label><input type='file' id='u2Rom' accept='.bin,.u2' class='form-control mb-3'>
+<label for='u6Rom'>U6 · ODD · 32/64/128 KiB</label><input type='file' id='u6Rom' accept='.bin,.u6' class='form-control mb-3'>
+<button id='loadButton' class='btn btn-primary'>Beide EPROMs laden</button>
+<h2 class='mt-4'>Patch-Einstellungen</h2>
+<div><label><input type='checkbox' id='autoInit' checked> Bei ungültigem NVRAM automatisch initialisieren (F IN)</label></div>
+<p>Die vorhandene Initialisierung setzt ungültige RAM-Daten zurück. Gültiges NVRAM bleibt erhalten.</p>
+<div><label><input type='checkbox' id='skipFAE'> F AE Meldung auslassen (optional)</label></div>
+<div><label><input type='checkbox' id='skipFAA'> F AA Warteschleife verlassen (optional)</label></div>
+<p>Diese Optionen umgehen nur die gefundenen Fehlerpfade und reparieren keine Hardware. Weitere F_AA Anzeigen bleiben aktiv.</p>
+<label for='checksum'>Prüfsumme</label><select id='checksum' class='form-select'><option value='preserve'>Ausgleich im freien ROM-Ende versuchen, sonst Prüfung umgehen</option><option value='bypass'>Prüfsummenprüfung direkt umgehen</option></select>
+<button id='patchButton' class='btn btn-primary mt-3' disabled>ROM patchen</button>
+<div class='mt-3'><button id='downloadU2' class='btn btn-success' disabled>U2 herunterladen</button> <button id='downloadU6' class='btn btn-success' disabled>U6 herunterladen</button></div>
+<h2 class='mt-4'>Protokoll</h2><pre id='patchLog' role='status' aria-live='polite' style='white-space: pre-wrap'></pre>
+</div></div></main><script src='apatcher.js'></script></body></html>

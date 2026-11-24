@@ -111,6 +111,7 @@ const legacyConfig = {
   entry: {
     bally: './src/bally.ts',
     bpatcher: './src/bpatcher.ts',
+    apatcher: './src/apatcher.ts',
     bw: './src/bw.scss',
     db: './src/db.scss',
     game: './src/game.ts',
