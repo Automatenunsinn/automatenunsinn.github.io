@@ -155,8 +155,6 @@ async function uploadFile(): Promise<boolean> {
 
 async function connect(): Promise<void> {
     const connectBtn = document.getElementById('connectBtn') as HTMLButtonElement | null;
-    const fileSelect = document.getElementById('fileSelect') as HTMLSelectElement | null;
-    const loadFileBtn = document.getElementById('loadFileBtn') as HTMLButtonElement | null;
 
     try {
         if (port) {
@@ -174,9 +172,6 @@ async function connect(): Promise<void> {
             const flashBtn = document.getElementById('flashBtn') as HTMLButtonElement | null;
             if (flashBtn) flashBtn.disabled = true;
 
-            if (fileSelect) fileSelect.disabled = true;
-            if (loadFileBtn) loadFileBtn.disabled = true;
-
             setStatus('Getrennt');
             return;
         }
@@ -192,8 +187,6 @@ async function connect(): Promise<void> {
 
         const killBtn = document.getElementById('killBtn') as HTMLButtonElement | null;
         if (killBtn) killBtn.disabled = false;
-        if (fileSelect) fileSelect.disabled = false;
-        if (loadFileBtn) loadFileBtn.disabled = false;
     } catch (error) {
         if (error instanceof DOMException && error.name === 'NotFoundError') {
             log('Kein Gerät ausgewählt.');
