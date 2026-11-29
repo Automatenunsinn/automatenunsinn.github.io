@@ -139,8 +139,6 @@ async function uploadFile() {
 }
 async function connect() {
     const connectBtn = document.getElementById('connectBtn');
-    const fileSelect = document.getElementById('fileSelect');
-    const loadFileBtn = document.getElementById('loadFileBtn');
     try {
         if (port) {
             await port.close();
@@ -155,10 +153,6 @@ async function connect() {
             const flashBtn = document.getElementById('flashBtn');
             if (flashBtn)
                 flashBtn.disabled = true;
-            if (fileSelect)
-                fileSelect.disabled = true;
-            if (loadFileBtn)
-                loadFileBtn.disabled = true;
             setStatus('Getrennt');
             return;
         }
@@ -172,10 +166,6 @@ async function connect() {
         const killBtn = document.getElementById('killBtn');
         if (killBtn)
             killBtn.disabled = false;
-        if (fileSelect)
-            fileSelect.disabled = false;
-        if (loadFileBtn)
-            loadFileBtn.disabled = false;
     }
     catch (error) {
         if (error instanceof DOMException && error.name === 'NotFoundError') {
