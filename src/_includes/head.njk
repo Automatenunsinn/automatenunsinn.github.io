@@ -12,6 +12,7 @@
   <link rel="canonical" href="https://automatenunsinn.github.io{{ pageUrl }}">
   {% if image %}<meta property="og:image" content="https://automatenunsinn.github.io/{{ image }}">{% endif %}
   <link rel="stylesheet" href="{{ stylesheet or 'style.css' }}">
+  {% for extraStylesheet in extraStylesheets %}<link rel="stylesheet" href="{{ extraStylesheet }}">{% endfor %}
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   {% if script %}<script src="{{ script }}"{% if defer %} defer{% endif %}></script>{% endif %}
   <script type="application/ld+json">

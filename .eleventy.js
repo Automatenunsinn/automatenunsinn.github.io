@@ -56,7 +56,8 @@ module.exports = function (eleventyConfig) {
         `<head$1>\n<script type="importmap">${JSON.stringify(importMap)}</script>`
       );
     }
-    return content.replace('</body>', `${footerHtml}${darkHtml}</body>`);
+    content = content.replace(/<head([^>]*)>/, `<head$1>\n${darkHtml}`);
+    return content.replace('</body>', `${footerHtml}</body>`);
   });
 
   return {
