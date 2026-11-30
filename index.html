@@ -2,6 +2,22 @@
 <html lang="de">
 
 <head>
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+
+    function updateTheme() {
+      document.documentElement.setAttribute('data-bs-theme', prefersLight && prefersLight.matches ? 'light' : 'dark');
+    }
+
+    updateTheme();
+    if (prefersLight && prefersLight.addEventListener) {
+      prefersLight.addEventListener('change', updateTheme);
+    }
+  })();
+</script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Automatenunsinn - Tools für ADP Merkur &amp;amp; Bally-Wulff Spielautomaten</title>
@@ -15,6 +31,7 @@
   <link rel="canonical" href="https://automatenunsinn.github.io/.html">
   <meta property="og:image" content="https://automatenunsinn.github.io/img/steuereinheit.jpg">
   <link rel="stylesheet" href="style.css">
+  
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   
   <script type="application/ld+json">
@@ -118,14 +135,6 @@
     <p class="small text-body-secondary">Discord: <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a></p>
     <p class="small text-body-secondary">Impressum: <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a></p>
   </div>
-</footer><script>
-  // This script is designed for Bootstrap 5.3 +
-  window.addEventListener('DOMContentLoaded', function (event) {
-	var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-	if (prefersDark) {
-	  document.documentElement.setAttribute("data-bs-theme", "dark");
-	}
-  });
-</script></body>
+</footer></body>
 
 </html>
