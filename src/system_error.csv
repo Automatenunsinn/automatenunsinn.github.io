@@ -1,14 +1,14 @@
 Fehlernummer;Bedeutung;Hinweise
 1;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
-2;Keine nähere Beschreibung vorhanden;Bedeutung noch unklar
-3;Warten auf SOH;SOH ist das Startzeichen der Kommunikation
+2;Fehler im Telegrammrahmen;Nach einem vorherigen STX wird ein unerwartetes Zeichen statt STX oder EOT empfangen.
+3;Unbekannte Befehls-ID empfangen;Befehls-ID liegt außerhalb 0x22 bis 0x5B. Anschließend wartet der Empfänger wieder auf SOH.
 4;Warten auf SOH;SOH ist das Startzeichen der Kommunikation
 5;Zeitüberschreitung beim Befehlsempfang;Wird nach 20 Sekunden ausgelöst
-6;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
-7;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
-8;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
-9;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
-11;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
+6;Initialisierung der seriellen Schnittstelle fehlgeschlagen;Unter anderem Öffnen des COM-Ports oder Konfiguration oder Zeitlimits oder Start der Kommunikationsthreads.
+7;Fehler bei serieller Datenübertragung oder Sendepuffer voll;Unter anderem Sendepuffer über 1999 Bytes oder WriteFile-Fehler oder Fehler beim Warten auf Sendeabschluss. Auch ein unmittelbarer ReadFile-Fehler setzt diesen Code.
+8;Fehler im seriellen Empfang;Fehler bei WaitCommEvent oder beim Warten auf Empfang oder Weitergabe empfangener Bytes.
+9;Serieller Empfangspuffer voll;Der aufrufende Empfangscode kann diesen Fehler unmittelbar mit Code 8 überschreiben
+11;Befehlswarteschlange voll;Mindestens 500 Einträge in der CommandList.
 12;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
 13;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
 14;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
@@ -18,7 +18,7 @@ Fehlernummer;Bedeutung;Hinweise
 18;Größe oder Version des Befehlsinterpreters stimmt nicht überein;LINESCOMMANDOINTERPRETER-Abweichung
 19;Ungeeigneter Spielzustand;ERR_GAMESTATE_UNSUITABLE
 20;GFORCE-Softwareversion stimmt nicht überein;Versionsabweichung zwischen den Komponenten
-21;Initialisierung ohne erwartete Menükennung;Eingebettete Meldung: Init wurde nicht mit Menue gesendet
+21;Initialisierung ohne erwartete Menükennung;Init wurde nicht mit Menue gesendet
 22;Ungültige Anzahl der Hardwaretasten;Erwartet werden 5 oder 7 oder 9 Tasten
 25;Maximale Anzahl der Sounds stimmt nicht überein;Abweichung zwischen den Komponenten
 26;Version von REEST.goc stimmt nicht mit der erwarteten Version überein;REEST_VERSION-Abweichung
