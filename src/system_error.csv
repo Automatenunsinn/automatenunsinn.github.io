@@ -1,0 +1,36 @@
+Fehlernummer;Bedeutung;Hinweise
+1;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
+2;Keine nähere Beschreibung vorhanden;Bedeutung noch unklar
+3;Warten auf SOH;SOH ist das Startzeichen der Kommunikation
+4;Warten auf SOH;SOH ist das Startzeichen der Kommunikation
+5;Zeitüberschreitung beim Befehlsempfang;Wird nach 20 Sekunden ausgelöst
+6;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
+7;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
+8;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
+9;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
+11;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
+12;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
+13;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
+14;Neustart erforderlich;Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben
+15;Auslöser der Fehleranzeige gefunden;Noch keine verlässliche Beschreibung der Ursache
+16;Maschinenschlüssel stimmt nicht überein;MachineKey-Abweichung
+17;MAX_GO_IDS stimmt zwischen den Komponenten nicht überein;Abweichende maximale Anzahl der Grafikobjekt-IDs
+18;Größe oder Version des Befehlsinterpreters stimmt nicht überein;LINESCOMMANDOINTERPRETER-Abweichung
+19;Ungeeigneter Spielzustand;ERR_GAMESTATE_UNSUITABLE
+20;GFORCE-Softwareversion stimmt nicht überein;Versionsabweichung zwischen den Komponenten
+21;Initialisierung ohne erwartete Menükennung;Eingebettete Meldung: Init wurde nicht mit Menue gesendet
+22;Ungültige Anzahl der Hardwaretasten;Erwartet werden 5 oder 7 oder 9 Tasten
+25;Maximale Anzahl der Sounds stimmt nicht überein;Abweichung zwischen den Komponenten
+26;Version von REEST.goc stimmt nicht mit der erwarteten Version überein;REEST_VERSION-Abweichung
+27;COM-Express-/CPU-Konfiguration passt nicht zum Gehäuse;Eingebettete Meldung: COMEXPRESS past nicht zum Gehäuse
+28;Prüfsummenprüfung fehlgeschlagen;Vergleich von \NVRAM\CheckTemp.txt mit \workDir\CheckSumAdpConfigTool.txt fehlgeschlagen
+30;Fehler beim Aktualisieren eines Grafikobjekts;Eingebettete Meldung: Err in GO Update
+31;Fehler in der GBus-Kommunikation;Kommunikationsfehler mit der externen Hardware
+32;REEST-Version zwischen PC und DB stimmt nicht überein;Zusatztext: Err: REEST PC DB
+33;Fehler bei der Entschlüsselung oder Befehlsprüfung;Eingebettete Meldung: Err bei Entschluesselung bzw. Cmd-Check
+35;Allgemeiner Fehler in der Walzeneinheit;Keine bestimmte Walze angegeben
+36;Fehler in der Walzeneinheit bei Walze 1;
+37;Fehler in der Walzeneinheit bei Walze 2;
+38;Fehler in der Walzeneinheit bei Walze 3;
+39;Fehler in der Walzeneinheit bei Walze 4;
+40;Fehler in der Walzeneinheit bei Walze 5;

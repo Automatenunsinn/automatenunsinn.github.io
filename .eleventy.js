@@ -29,6 +29,14 @@ module.exports = function (eleventyConfig) {
     collectionApi.getFilteredByGlob('**/*.html')
   );
   eleventyConfig.addFilter('isoDate', (date) => date.toISOString());
+  eleventyConfig.addGlobalData('systemErrors', () => {
+    const result = require('papaparse').parse(
+      fs.readFileSync(path.join(root, 'src/system_error.csv'), 'utf8'),
+      { delimiter: ';', header: true, skipEmptyLines: true }
+    );
+    if (result.errors.length) throw new Error('Invalid system_error.csv: ' + JSON.stringify(result.errors));
+    return result.data;
+  });
 
   eleventyConfig.addPassthroughCopy({ 'public/img': 'img' });
   eleventyConfig.addPassthroughCopy({ 'public/hex': 'hex' });
@@ -38,6 +46,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ 'src/sw.js': 'sw.js' });
   eleventyConfig.addPassthroughCopy({ 'src/listcrc.tsv': 'listcrc.tsv' });
   eleventyConfig.addPassthroughCopy({ 'src/ptb.csv': 'ptb.csv' });
+  eleventyConfig.addPassthroughCopy({ 'src/system_error.csv': 'system_error.csv' });
 
   eleventyConfig.addTransform('site-shell', function (content) {
     if (!this.page.outputPath || !this.page.outputPath.endsWith('.html')) return content;
