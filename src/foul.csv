@@ -1,0 +1,82 @@
+Fehlercode;Bedeutung
+FOUL;Allgemeine Störungsanzeige, der eigentliche Fehler wird durch ein weiteres Anzeigefeld oder den aufrufenden Programmzweig bestimmt.
+8888;Kein Fehlercode. Anzeigen wurden nicht initialisiert durch Spielmodul/Datenbank.
+AUS LES / LES;Gerät will ausgelesen werden.
+dIP / F_dIP;Störung im Bereich des Banknoten-Dispensers.
+dIPFE;Dispenserfehler.
+EPr;Fehler der EPROM-/Programmspeicherprüfung.
+F_104;Interner numerischer Fehlercode im Spiel-/Berechnungsmodul.
+F_200;Ungültiger interner Auswahl-/Konfigurationsindex: erwarteter Wert 1 bis 4 liegt nicht vor
+F_401;Interne Bereichsprüfung fehlgeschlagen: mindestens ein Eingabebyte erreicht oder überschreitet die zugehörige Tabellengrenze
+F_900;Zeitabhängige Sperr-/Fehleranzeige: nach Ablauf eines Zählerschwellwerts wird F_900 blinkend angezeigt.
+F_A;Fehler-/Statuscode der Karten-/Berechtigungsverwaltung. Kartentyp gesperrt.
+F_AA;Fehler im Banknotenakzeptor-Modul. Störung beziehungsweise Unterbrechung im Auszahlungsablauf. Münzeinheit muss freigeschaltet werden. Bei eingeschaltetem Gerät den Münzröhrenblock entnehmen und wieder einsetzen.
+FAdEn;Fadenalarm: möglicher Manipulationsversuch beziehungsweise anhaltendes Signal der Münzerkennung. Münzprüfer reinigen.
+F_AE;Störung der Münz-/Auszahleinheit, Lichtschranken reinigen.
+falsche Kombination;Konfiguration der angeschlossenen Münzkomponenten bildet eine unzulässige Kombination.
+Falscher Pruefer;Angeschlossener Münzprüfer passt nicht zur erwarteten Prüferkonfiguration.
+F_AP;Fehlercode im Initialisierungs-/Startbereich.
+F_AS / AS;Störung im Bereich der Akzeptor-/Auszahlungssignale. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.
+F_bA;Fehler im Banknotenakzeptor-/Dispenserbereich. Sperre nach Ablauf eines gespeicherten Rückwärtszählers: bei Null bleibt das Programm im Anzeige-/Wartezyklus. Als weitere Ursache nennt die ergänzende Fehlerliste ein defektes Spielmodul.
+F_bd;Fehler im Banknotenakzeptor-/Dispenserbereich.
+F_C;Fehler-/Statuscode der Karten-/Berechtigungsverwaltung. Falsche Kartengruppe, FALSCHE GRP.
+F_d;Fehler-/Statuscode im Karten-/Datenbereich. Datenbank voll.
+F_dA;Fehler im Dispenserbereich, DISPENSER KOMMUNIKATIONSFEHLER. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.
+F_db;Kurzcode im Banknoten-/Dispenserbereich.
+F_dd;Fehler im Dispenser-/Auszahlungsbereich. Fehler an der Staplerkasse. Staplerkasse kurz entnehmen und wieder einsetzen.
+F_dJ;Interner Code im Spiel-/Berechnungsmodul.
+F_dP / dP;Störung im Akzeptor-/Dispenserbereich.
+F_Gr;Kennungsprüfung fehlgeschlagen: gelesener 32-Bit-Wert weicht von erwartetem ab.
+F_In / In;Initialisierung erforderlich beziehungsweise Initialisierungszustand fehlerhaft. Initialisierung mit Servicetastatur oder Inistecker erforderlich.
+F_L1;Lichtschranken-/Münzkanalfehler 1.
+F_L2;Lichtschranken-/Münzkanalfehler 2.
+F_L3;Lichtschranken-/Münzkanalfehler 3.
+F_L4;Lichtschranken-/Münzkanalfehler 4.
+F_LA;"Störung im Münz-/Lichtschrankenbereich. Abweichende Beschreibung in der ergänzenden Fehlerliste: Das Gerät hat dreimal erfolglos versucht, die korrekte Walzenstellung zu finden. Lichtschranken reinigen; falls der Fehler bleibt, Walzenmotoren überprüfen."
+F_n;Kurzcode im Banknoten-/Dispenserbereich.
+F_nA1;Fehler im banknotenbezogenen Modul, Variante 1.
+F_nA2;Fehler im banknotenbezogenen Modul, Variante 2.
+F_nA3;Fehler im banknotenbezogenen Modul, Variante 3.
+F_Pr / Pr;Fehler im Münzprüferbereich. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.
+F_r1;Fehler der Maschine/Rolle 1.
+F_r2;Fehler der Maschine/Rolle 2.
+F_r3;Fehler der Maschine/Rolle 3.
+F_r4;Fehler der Maschine/Rolle 4.
+F_r5;Fehler der Maschine/Rolle 5.
+F_r6;Fehler der Maschine/Rolle 6.
+F_S;Fehler-/Statuscode im Kartenbereich. Karte voll.
+F_t;Fehler-/Statuscode im Karten-/Berechtigungsbereich.
+F_UAF;Fehlercode im Akzeptor-/Auszahlungsbereich. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.
+F_UE;Störung der Münzeinheit. Fehler der Überlauflichtschranke in der Münzeinheit.
+GS_FE;Störung des Geldscheinakzeptors, AKZEPTOR KOMMUNIKATIONSFEHLER.
+H1AZ;Hopper 1: Auszahlungsfehler.
+H1MA;Hopper 1: Maximalstand-/Überfüllungsfehler.
+H1MI;Hopper 1: Minimalstand-/Leerstandsfehler.
+H2AZ;Hopper 2: Auszahlungsfehler.
+H2MA;Hopper 2: Maximalstand-/Überfüllungsfehler.
+H2MI;Hopper 2: Minimalstand-/Leerstandsfehler.
+Snd;Störung des Soundbereichs.
+StAU;Stau im Münz-/Transportbereich.
+tOUC;Touch-/Berührungssensorfehler.
+UHr / F_UHr;Uhr-/Zeitfehler, Echtzeituhr beziehungsweise Zeitdaten prüfen. Programm wechselt in eine wiederholte Fehleranzeige. Mögliche Ursache: leere Batterie, fehlerhafter Uhrbaustein.
+CE1;Fehleranzeige „FOUL CE1“ ist in der Firmware belegt.
+CE2;Fehleranzeige „FOUL CE2“ ist in der Firmware belegt.
+CE3;Fehleranzeige „FOUL CE3“ ist in der Firmware belegt.
+CE4;Fehleranzeige „FOUL CE4“ ist in der Firmware belegt.
+COU;Fehleranzeige „FOUL COU“ ist in der Firmware belegt.
+F_100;Interner numerischer Fehlercode.
+FC1;Fehleranzeige „FOUL FC1“ ist in der Firmware belegt.
+FC2;Fehleranzeige „FOUL FC2“ ist in der Firmware belegt.
+FC3;Fehleranzeige „FOUL FC3“ ist in der Firmware belegt.
+FC4;Fehleranzeige „FOUL FC4“ ist in der Firmware belegt.
+FC5;Fehleranzeige „FOUL FC5“ ist in der Firmware belegt.
+F_GE;Fehleranzeigen „F_GE“ und „FOUL F_GE“ sind in der Firmware belegt.
+F_MPW;In ROM-Daten vorhandenes Kurzzeichen.
+FUE1;Fehleranzeige „FOUL FUE1“ ist in der Firmware belegt.
+FUE2;Fehleranzeige „FOUL FUE2“ ist in der Firmware belegt.
+FUE3;Fehleranzeige „FOUL FUE3“ ist in der Firmware belegt.
+FUE4;Fehleranzeige „FOUL FUE4“ ist in der Firmware belegt.
+GrEP;Fehleranzeige „FOUL GREP“ ist in der Firmware belegt.
+nOAE;Fehleranzeige „FOUL NOAE“ ist in der Firmware belegt.
+SE;Fehleranzeige „FOUL SE“ ist in der Firmware belegt.
+StAt;Fehleranzeige „FOUL STAT“ ist in der Firmware belegt.

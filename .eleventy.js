@@ -29,6 +29,14 @@ module.exports = function (eleventyConfig) {
     collectionApi.getFilteredByGlob('**/*.html')
   );
   eleventyConfig.addFilter('isoDate', (date) => date.toISOString());
+  eleventyConfig.addGlobalData('foulErrors', () => {
+    const result = require('papaparse').parse(
+      fs.readFileSync(path.join(root, 'src/foul.csv'), 'utf8'),
+      { delimiter: ';', header: true, skipEmptyLines: true }
+    );
+    if (result.errors.length) throw new Error('Invalid foul.csv: ' + JSON.stringify(result.errors));
+    return result.data;
+  });
   eleventyConfig.addGlobalData('systemErrors', () => {
     const result = require('papaparse').parse(
       fs.readFileSync(path.join(root, 'src/system_error.csv'), 'utf8'),
@@ -47,6 +55,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ 'src/listcrc.tsv': 'listcrc.tsv' });
   eleventyConfig.addPassthroughCopy({ 'src/ptb.csv': 'ptb.csv' });
   eleventyConfig.addPassthroughCopy({ 'src/system_error.csv': 'system_error.csv' });
+  eleventyConfig.addPassthroughCopy({ 'src/foul.csv': 'foul.csv' });
 
   eleventyConfig.addTransform('site-shell', function (content) {
     if (!this.page.outputPath || !this.page.outputPath.endsWith('.html')) return content;
