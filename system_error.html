@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+
+    function updateTheme() {
+      document.documentElement.setAttribute('data-bs-theme', prefersLight && prefersLight.matches ? 'light' : 'dark');
+    }
+
+    updateTheme();
+    if (prefersLight && prefersLight.addEventListener) {
+      prefersLight.addEventListener('change', updateTheme);
+    }
+  })();
+</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merkur Magie SYSTEM ERROR - Automatenunsinn</title>
+  <meta name="description" content="Merkur Magie zeigt SYSTEM ERROR an? Hier findest du die Fehlercodes mit ihrer Bedeutung und Hinweisen zur jeweiligen Fehlermeldung.">
+  <meta name="keywords" content="Merkur Magie SYSTEM ERROR, Merkur Magie Fehlercodes, Fehlerliste, Fehlernummer, Hilfe">
+  <meta property="og:title" content="Merkur Magie SYSTEM ERROR - Automatenunsinn">
+  <meta property="og:description" content="Merkur Magie zeigt SYSTEM ERROR an? Hier findest du die Fehlercodes mit ihrer Bedeutung und Hinweisen zur jeweiligen Fehlermeldung.">
+  <meta property="og:type" content="website">
+  
+  <meta property="og:url" content="https://automatenunsinn.github.io/system_error.html">
+  <link rel="canonical" href="https://automatenunsinn.github.io/system_error.html">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "url": "https://automatenunsinn.github.io/system_error.html",
+      "name": "Merkur Magie SYSTEM ERROR - Automatenunsinn",
+      "description": "Merkur Magie zeigt SYSTEM ERROR an? Hier findest du die Fehlercodes mit ihrer Bedeutung und Hinweisen zur jeweiligen Fehlermeldung.",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://automatenunsinn.github.io/#website",
+        "name": "Automatenunsinn",
+        "url": "https://automatenunsinn.github.io/"
+      },
+      "author": {
+        "@type": "Organization",
+        "@id": "https://automatenunsinn.github.io/#organization",
+        "name": "Automatenunsinn"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    }
+  </script>
+  <link rel="manifest" href="manifest.json">
+</head>
+
+
+<body>
+  <main class="container py-5">
+    <div class="card border-secondary shadow-lg">
+      <div class="card-body">
+        <h1 class="mb-4 text-center">Merkur Magie SYSTEM ERROR</h1>
+        <p>Zeigt dein Merkur Magie Spielautomaten eine Meldung wie <strong>SYSTEM ERROR</strong> mit einer Nummer an?</p>
+        <p>In dieser Fehlerliste findest du die Bedeutung und Hinweise zum jeweiligen Fehlercode.</p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+          <a href="system_error.csv" class="btn btn-outline-primary" download>CSV herunterladen</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped table-bordered align-middle">
+            <caption>Merkur Magie SYSTEM ERROR: Fehlercodes, Bedeutung und Hinweise</caption>
+            <thead>
+              <tr>
+                <th scope="col">Nummer</th>
+                <th scope="col">Bedeutung</th>
+                <th scope="col">Hinweise</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr id="system-error-1">
+                <th scope="row">1</th>
+                <td>Neustart erforderlich</td>
+                <td>Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben</td>
+              </tr>
+              
+              <tr id="system-error-2">
+                <th scope="row">2</th>
+                <td>Fehler im Telegrammrahmen</td>
+                <td>Nach einem vorherigen STX wird ein unerwartetes Zeichen statt STX oder EOT empfangen.</td>
+              </tr>
+              
+              <tr id="system-error-3">
+                <th scope="row">3</th>
+                <td>Unbekannte Befehls-ID empfangen</td>
+                <td>Befehls-ID liegt außerhalb 0x22 bis 0x5B. Anschließend wartet der Empfänger wieder auf SOH.</td>
+              </tr>
+              
+              <tr id="system-error-4">
+                <th scope="row">4</th>
+                <td>Warten auf SOH</td>
+                <td>SOH ist das Startzeichen der Kommunikation</td>
+              </tr>
+              
+              <tr id="system-error-5">
+                <th scope="row">5</th>
+                <td>Zeitüberschreitung beim Befehlsempfang</td>
+                <td>Wird nach 20 Sekunden ausgelöst</td>
+              </tr>
+              
+              <tr id="system-error-6">
+                <th scope="row">6</th>
+                <td>Initialisierung der seriellen Schnittstelle fehlgeschlagen</td>
+                <td>Unter anderem Öffnen des COM-Ports oder Konfiguration oder Zeitlimits oder Start der Kommunikationsthreads.</td>
+              </tr>
+              
+              <tr id="system-error-7">
+                <th scope="row">7</th>
+                <td>Fehler bei serieller Datenübertragung oder Sendepuffer voll</td>
+                <td>Unter anderem Sendepuffer über 1999 Bytes oder WriteFile-Fehler oder Fehler beim Warten auf Sendeabschluss. Auch ein unmittelbarer ReadFile-Fehler setzt diesen Code.</td>
+              </tr>
+              
+              <tr id="system-error-8">
+                <th scope="row">8</th>
+                <td>Fehler im seriellen Empfang</td>
+                <td>Fehler bei WaitCommEvent oder beim Warten auf Empfang oder Weitergabe empfangener Bytes.</td>
+              </tr>
+              
+              <tr id="system-error-9">
+                <th scope="row">9</th>
+                <td>Serieller Empfangspuffer voll</td>
+                <td>Der aufrufende Empfangscode kann diesen Fehler unmittelbar mit Code 8 überschreiben</td>
+              </tr>
+              
+              <tr id="system-error-11">
+                <th scope="row">11</th>
+                <td>Befehlswarteschlange voll</td>
+                <td>Mindestens 500 Einträge in der CommandList.</td>
+              </tr>
+              
+              <tr id="system-error-12">
+                <th scope="row">12</th>
+                <td>Neustart erforderlich</td>
+                <td>Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben</td>
+              </tr>
+              
+              <tr id="system-error-13">
+                <th scope="row">13</th>
+                <td>Neustart erforderlich</td>
+                <td>Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben</td>
+              </tr>
+              
+              <tr id="system-error-14">
+                <th scope="row">14</th>
+                <td>Neustart erforderlich</td>
+                <td>Genaue Ursache im untersuchten Fehlerhandler nicht beschrieben</td>
+              </tr>
+              
+              <tr id="system-error-15">
+                <th scope="row">15</th>
+                <td>Auslöser der Fehleranzeige gefunden</td>
+                <td>Noch keine verlässliche Beschreibung der Ursache</td>
+              </tr>
+              
+              <tr id="system-error-16">
+                <th scope="row">16</th>
+                <td>Maschinenschlüssel stimmt nicht überein</td>
+                <td>MachineKey-Abweichung</td>
+              </tr>
+              
+              <tr id="system-error-17">
+                <th scope="row">17</th>
+                <td>MAX_GO_IDS stimmt zwischen den Komponenten nicht überein</td>
+                <td>Abweichende maximale Anzahl der Grafikobjekt-IDs</td>
+              </tr>
+              
+              <tr id="system-error-18">
+                <th scope="row">18</th>
+                <td>Größe oder Version des Befehlsinterpreters stimmt nicht überein</td>
+                <td>LINESCOMMANDOINTERPRETER-Abweichung</td>
+              </tr>
+              
+              <tr id="system-error-19">
+                <th scope="row">19</th>
+                <td>Ungeeigneter Spielzustand</td>
+                <td>ERR_GAMESTATE_UNSUITABLE</td>
+              </tr>
+              
+              <tr id="system-error-20">
+                <th scope="row">20</th>
+                <td>GFORCE-Softwareversion stimmt nicht überein</td>
+                <td>Versionsabweichung zwischen den Komponenten</td>
+              </tr>
+              
+              <tr id="system-error-21">
+                <th scope="row">21</th>
+                <td>Initialisierung ohne erwartete Menükennung</td>
+                <td>Init wurde nicht mit Menue gesendet</td>
+              </tr>
+              
+              <tr id="system-error-22">
+                <th scope="row">22</th>
+                <td>Ungültige Anzahl der Hardwaretasten</td>
+                <td>Erwartet werden 5 oder 7 oder 9 Tasten</td>
+              </tr>
+              
+              <tr id="system-error-25">
+                <th scope="row">25</th>
+                <td>Maximale Anzahl der Sounds stimmt nicht überein</td>
+                <td>Abweichung zwischen den Komponenten</td>
+              </tr>
+              
+              <tr id="system-error-26">
+                <th scope="row">26</th>
+                <td>Version von REEST.goc stimmt nicht mit der erwarteten Version überein</td>
+                <td>REEST_VERSION-Abweichung</td>
+              </tr>
+              
+              <tr id="system-error-27">
+                <th scope="row">27</th>
+                <td>COM-Express-/CPU-Konfiguration passt nicht zum Gehäuse</td>
+                <td>Eingebettete Meldung: COMEXPRESS past nicht zum Gehäuse</td>
+              </tr>
+              
+              <tr id="system-error-28">
+                <th scope="row">28</th>
+                <td>Prüfsummenprüfung fehlgeschlagen</td>
+                <td>Vergleich von &#92;NVRAM&#92;CheckTemp.txt mit &#92;workDir&#92;CheckSumAdpConfigTool.txt fehlgeschlagen</td>
+              </tr>
+              
+              <tr id="system-error-30">
+                <th scope="row">30</th>
+                <td>Fehler beim Aktualisieren eines Grafikobjekts</td>
+                <td>Eingebettete Meldung: Err in GO Update</td>
+              </tr>
+              
+              <tr id="system-error-31">
+                <th scope="row">31</th>
+                <td>Fehler in der GBus-Kommunikation</td>
+                <td>Kommunikationsfehler mit der externen Hardware</td>
+              </tr>
+              
+              <tr id="system-error-32">
+                <th scope="row">32</th>
+                <td>REEST-Version zwischen PC und DB stimmt nicht überein</td>
+                <td>Zusatztext: Err: REEST PC DB</td>
+              </tr>
+              
+              <tr id="system-error-33">
+                <th scope="row">33</th>
+                <td>Fehler bei der Entschlüsselung oder Befehlsprüfung</td>
+                <td>Eingebettete Meldung: Err bei Entschluesselung bzw. Cmd-Check</td>
+              </tr>
+              
+              <tr id="system-error-35">
+                <th scope="row">35</th>
+                <td>Allgemeiner Fehler in der Walzeneinheit</td>
+                <td>Keine bestimmte Walze angegeben</td>
+              </tr>
+              
+              <tr id="system-error-36">
+                <th scope="row">36</th>
+                <td>Fehler in der Walzeneinheit bei Walze 1</td>
+                <td></td>
+              </tr>
+              
+              <tr id="system-error-37">
+                <th scope="row">37</th>
+                <td>Fehler in der Walzeneinheit bei Walze 2</td>
+                <td></td>
+              </tr>
+              
+              <tr id="system-error-38">
+                <th scope="row">38</th>
+                <td>Fehler in der Walzeneinheit bei Walze 3</td>
+                <td></td>
+              </tr>
+              
+              <tr id="system-error-39">
+                <th scope="row">39</th>
+                <td>Fehler in der Walzeneinheit bei Walze 4</td>
+                <td></td>
+              </tr>
+              
+              <tr id="system-error-40">
+                <th scope="row">40</th>
+                <td>Fehler in der Walzeneinheit bei Walze 5</td>
+                <td></td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+<footer class="footer">
+  <div class="container">
+    <p class="text-body-secondary">2024-2026 Automatenunsinn</p>
+    <p class="small text-body-secondary mt-3">Dieses Program ist freie Software; In den <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
+    <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a> nachlesen.
+    Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der
+    MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.</p>
+    <p class="small text-body-secondary">Alle auf dieser Website verwendeten Markennamen werden lediglich informativ und für Bezeichnungszwecke verwendet.</p>
+    <p class="small text-body-secondary">Discord: <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a></p>
+    <p class="small text-body-secondary">Impressum: <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a></p>
+  </div>
+</footer></body>
+
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+
+    function updateTheme() {
+      document.documentElement.setAttribute('data-bs-theme', prefersLight && prefersLight.matches ? 'light' : 'dark');
+    }
+
+    updateTheme();
+    if (prefersLight && prefersLight.addEventListener) {
+      prefersLight.addEventListener('change', updateTheme);
+    }
+  })();
+</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merkur FOUL Fehlerliste - Automatenunsinn</title>
+  <meta name="description" content="Merkur zeigt FOUL an? Fehlercodes und ihre Bedeutung für Merkur Spielautomaten.">
+  <meta name="keywords" content="Merkur FOUL, Merkur Fehlercodes, FOUL Fehlerliste, Fehlermeldung, Hilfe">
+  <meta property="og:title" content="Merkur FOUL Fehlerliste - Automatenunsinn">
+  <meta property="og:description" content="Merkur zeigt FOUL an? Fehlercodes und ihre Bedeutung für Merkur Spielautomaten.">
+  <meta property="og:type" content="website">
+  
+  <meta property="og:url" content="https://automatenunsinn.github.io/foul.html">
+  <link rel="canonical" href="https://automatenunsinn.github.io/foul.html">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "url": "https://automatenunsinn.github.io/foul.html",
+      "name": "Merkur FOUL Fehlerliste - Automatenunsinn",
+      "description": "Merkur zeigt FOUL an? Fehlercodes und ihre Bedeutung für Merkur Spielautomaten.",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://automatenunsinn.github.io/#website",
+        "name": "Automatenunsinn",
+        "url": "https://automatenunsinn.github.io/"
+      },
+      "author": {
+        "@type": "Organization",
+        "@id": "https://automatenunsinn.github.io/#organization",
+        "name": "Automatenunsinn"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    }
+  </script>
+  <link rel="manifest" href="manifest.json">
+</head>
+
+
+<body>
+  <main class="container py-5">
+    <div class="card border-secondary shadow-lg">
+      <div class="card-body">
+        <h1 class="mb-4 text-center">Merkur FOUL Fehlerliste</h1>
+        <p>Zeigt dein Merkur Spielautomaten eine FOUL-Meldung an? Hier findest du die Fehlercodes und ihre Bedeutung.</p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+          <a href="foul.csv" class="btn btn-outline-primary" download>CSV herunterladen</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped table-bordered align-middle">
+            <caption>Merkur FOUL: Fehlercodes und Bedeutung</caption>
+            <thead>
+              <tr>
+                <th scope="col">Fehlercode</th>
+                <th scope="col">Bedeutung</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FOUL</span></th>
+                <td>Allgemeine Störungsanzeige, der eigentliche Fehler wird durch ein weiteres Anzeigefeld oder den aufrufenden Programmzweig bestimmt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">8888</span></th>
+                <td>Kein Fehlercode. Anzeigen wurden nicht initialisiert durch Spielmodul/Datenbank.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">AUS LES / LES</span></th>
+                <td>Gerät will ausgelesen werden.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">dIP / F_dIP</span></th>
+                <td>Störung im Bereich des Banknoten-Dispensers.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">dIPFE</span></th>
+                <td>Dispenserfehler.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">EPr</span></th>
+                <td>Fehler der EPROM-/Programmspeicherprüfung.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_104</span></th>
+                <td>Interner numerischer Fehlercode im Spiel-/Berechnungsmodul.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_200</span></th>
+                <td>Ungültiger interner Auswahl-/Konfigurationsindex: erwarteter Wert 1 bis 4 liegt nicht vor</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_401</span></th>
+                <td>Interne Bereichsprüfung fehlgeschlagen: mindestens ein Eingabebyte erreicht oder überschreitet die zugehörige Tabellengrenze</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_900</span></th>
+                <td>Zeitabhängige Sperr-/Fehleranzeige: nach Ablauf eines Zählerschwellwerts wird F_900 blinkend angezeigt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_A</span></th>
+                <td>Fehler-/Statuscode der Karten-/Berechtigungsverwaltung. Kartentyp gesperrt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_AA</span></th>
+                <td>Fehler im Banknotenakzeptor-Modul. Störung beziehungsweise Unterbrechung im Auszahlungsablauf. Münzeinheit muss freigeschaltet werden. Bei eingeschaltetem Gerät den Münzröhrenblock entnehmen und wieder einsetzen.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FAdEn</span></th>
+                <td>Fadenalarm: möglicher Manipulationsversuch beziehungsweise anhaltendes Signal der Münzerkennung. Münzprüfer reinigen.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_AE</span></th>
+                <td>Störung der Münz-/Auszahleinheit, Lichtschranken reinigen.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_AP</span></th>
+                <td>Fehlercode im Initialisierungs-/Startbereich.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_AS / AS</span></th>
+                <td>Störung im Bereich der Akzeptor-/Auszahlungssignale. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_bA</span></th>
+                <td>Fehler im Banknotenakzeptor-/Dispenserbereich. Sperre nach Ablauf eines gespeicherten Rückwärtszählers: bei Null bleibt das Programm im Anzeige-/Wartezyklus. Als weitere Ursache nennt die ergänzende Fehlerliste ein defektes Spielmodul.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_bd</span></th>
+                <td>Fehler im Banknotenakzeptor-/Dispenserbereich.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_C</span></th>
+                <td>Fehler-/Statuscode der Karten-/Berechtigungsverwaltung. Falsche Kartengruppe, FALSCHE GRP.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_d</span></th>
+                <td>Fehler-/Statuscode im Karten-/Datenbereich. Datenbank voll.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_dA</span></th>
+                <td>Fehler im Dispenserbereich, DISPENSER KOMMUNIKATIONSFEHLER. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_db</span></th>
+                <td>Kurzcode im Banknoten-/Dispenserbereich.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_dd</span></th>
+                <td>Fehler im Dispenser-/Auszahlungsbereich. Fehler an der Staplerkasse. Staplerkasse kurz entnehmen und wieder einsetzen.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_dJ</span></th>
+                <td>Interner Code im Spiel-/Berechnungsmodul.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_dP / dP</span></th>
+                <td>Störung im Akzeptor-/Dispenserbereich.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_Gr</span></th>
+                <td>Kennungsprüfung fehlgeschlagen: gelesener 32-Bit-Wert weicht von erwartetem ab.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_In / In</span></th>
+                <td>Initialisierung erforderlich beziehungsweise Initialisierungszustand fehlerhaft. Initialisierung mit Servicetastatur oder Inistecker erforderlich.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_L1</span></th>
+                <td>Lichtschranken-/Münzkanalfehler 1.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_L2</span></th>
+                <td>Lichtschranken-/Münzkanalfehler 2.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_L3</span></th>
+                <td>Lichtschranken-/Münzkanalfehler 3.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_L4</span></th>
+                <td>Lichtschranken-/Münzkanalfehler 4.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_LA</span></th>
+                <td>Störung im Münz-/Lichtschrankenbereich. Abweichende Beschreibung in der ergänzenden Fehlerliste: Das Gerät hat dreimal erfolglos versucht, die korrekte Walzenstellung zu finden. Lichtschranken reinigen; falls der Fehler bleibt, Walzenmotoren überprüfen.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_n</span></th>
+                <td>Kurzcode im Banknoten-/Dispenserbereich.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_nA1</span></th>
+                <td>Fehler im banknotenbezogenen Modul, Variante 1.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_nA2</span></th>
+                <td>Fehler im banknotenbezogenen Modul, Variante 2.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_nA3</span></th>
+                <td>Fehler im banknotenbezogenen Modul, Variante 3.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_Pr / Pr</span></th>
+                <td>Fehler im Münzprüferbereich. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_r1</span></th>
+                <td>Fehler der Maschine/Rolle 1.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_r2</span></th>
+                <td>Fehler der Maschine/Rolle 2.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_r3</span></th>
+                <td>Fehler der Maschine/Rolle 3.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_r4</span></th>
+                <td>Fehler der Maschine/Rolle 4.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_r5</span></th>
+                <td>Fehler der Maschine/Rolle 5.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_r6</span></th>
+                <td>Fehler der Maschine/Rolle 6.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_S</span></th>
+                <td>Fehler-/Statuscode im Kartenbereich. Karte voll.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_t</span></th>
+                <td>Fehler-/Statuscode im Karten-/Berechtigungsbereich.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_UAF</span></th>
+                <td>Fehlercode im Akzeptor-/Auszahlungsbereich. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_UE</span></th>
+                <td>Störung der Münzeinheit. Fehler der Überlauflichtschranke in der Münzeinheit.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">GS_FE</span></th>
+                <td>Störung des Geldscheinakzeptors, AKZEPTOR KOMMUNIKATIONSFEHLER.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">H1AZ</span></th>
+                <td>Hopper 1: Auszahlungsfehler.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">H1MA</span></th>
+                <td>Hopper 1: Maximalstand-/Überfüllungsfehler.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">H1MI</span></th>
+                <td>Hopper 1: Minimalstand-/Leerstandsfehler.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">H2AZ</span></th>
+                <td>Hopper 2: Auszahlungsfehler.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">H2MA</span></th>
+                <td>Hopper 2: Maximalstand-/Überfüllungsfehler.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">H2MI</span></th>
+                <td>Hopper 2: Minimalstand-/Leerstandsfehler.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">Snd</span></th>
+                <td>Störung des Soundbereichs.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">StAU</span></th>
+                <td>Stau im Münz-/Transportbereich.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">tOUC</span></th>
+                <td>Touch-/Berührungssensorfehler.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">UHr / F_UHr</span></th>
+                <td>Uhr-/Zeitfehler, Echtzeituhr beziehungsweise Zeitdaten prüfen. Programm wechselt in eine wiederholte Fehleranzeige. Mögliche Ursache: leere Batterie, fehlerhafter Uhrbaustein.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">CE1</span></th>
+                <td>Fehleranzeige „FOUL CE1“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">CE2</span></th>
+                <td>Fehleranzeige „FOUL CE2“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">CE3</span></th>
+                <td>Fehleranzeige „FOUL CE3“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">CE4</span></th>
+                <td>Fehleranzeige „FOUL CE4“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">COU</span></th>
+                <td>Fehleranzeige „FOUL COU“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_100</span></th>
+                <td>Interner numerischer Fehlercode.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FC1</span></th>
+                <td>Fehleranzeige „FOUL FC1“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FC2</span></th>
+                <td>Fehleranzeige „FOUL FC2“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FC3</span></th>
+                <td>Fehleranzeige „FOUL FC3“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FC4</span></th>
+                <td>Fehleranzeige „FOUL FC4“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FC5</span></th>
+                <td>Fehleranzeige „FOUL FC5“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_GE</span></th>
+                <td>Fehleranzeigen „F_GE“ und „FOUL F_GE“ sind in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_MPW</span></th>
+                <td>In ROM-Daten vorhandenes Kurzzeichen.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FUE1</span></th>
+                <td>Fehleranzeige „FOUL FUE1“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FUE2</span></th>
+                <td>Fehleranzeige „FOUL FUE2“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FUE3</span></th>
+                <td>Fehleranzeige „FOUL FUE3“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">FUE4</span></th>
+                <td>Fehleranzeige „FOUL FUE4“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">GrEP</span></th>
+                <td>Fehleranzeige „FOUL GREP“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">nOAE</span></th>
+                <td>Fehleranzeige „FOUL NOAE“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">SE</span></th>
+                <td>Fehleranzeige „FOUL SE“ ist in der Firmware belegt.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">StAt</span></th>
+                <td>Fehleranzeige „FOUL STAT“ ist in der Firmware belegt.</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+<footer class="footer">
+  <div class="container">
+    <p class="text-body-secondary">2024-2026 Automatenunsinn</p>
+    <p class="small text-body-secondary mt-3">Dieses Program ist freie Software; In den <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
+    <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a> nachlesen.
+    Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der
+    MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.</p>
+    <p class="small text-body-secondary">Alle auf dieser Website verwendeten Markennamen werden lediglich informativ und für Bezeichnungszwecke verwendet.</p>
+    <p class="small text-body-secondary">Discord: <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a></p>
+    <p class="small text-body-secondary">Impressum: <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a></p>
+  </div>
+</footer></body>
+
+</html>
