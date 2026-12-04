@@ -30,7 +30,7 @@ keywords: "Merkur FOUL, Merkur Fehlercodes, FOUL Fehlerliste, Fehlermeldung, Hil
             <tbody>
               {% for error in foulErrors %}
               <tr>
-                <th scope="row">{{ error.Fehlercode | escape }}</th>
+                <th scope="row"><span class="error-code-display">{{ error.Fehlercode | escape }}</span></th>
                 <td>{{ error.Bedeutung | escape }}</td>
               </tr>
               {% endfor %}
