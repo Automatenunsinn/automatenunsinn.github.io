@@ -13,8 +13,6 @@ F_A;Fehler-/Statuscode der Karten-/Berechtigungsverwaltung. Kartentyp gesperrt.
 F_AA;Fehler im Banknotenakzeptor-Modul. Störung beziehungsweise Unterbrechung im Auszahlungsablauf. Münzeinheit muss freigeschaltet werden. Bei eingeschaltetem Gerät den Münzröhrenblock entnehmen und wieder einsetzen.
 FAdEn;Fadenalarm: möglicher Manipulationsversuch beziehungsweise anhaltendes Signal der Münzerkennung. Münzprüfer reinigen.
 F_AE;Störung der Münz-/Auszahleinheit, Lichtschranken reinigen.
-falsche Kombination;Konfiguration der angeschlossenen Münzkomponenten bildet eine unzulässige Kombination.
-Falscher Pruefer;Angeschlossener Münzprüfer passt nicht zur erwarteten Prüferkonfiguration.
 F_AP;Fehlercode im Initialisierungs-/Startbereich.
 F_AS / AS;Störung im Bereich der Akzeptor-/Auszahlungssignale. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.
 F_bA;Fehler im Banknotenakzeptor-/Dispenserbereich. Sperre nach Ablauf eines gespeicherten Rückwärtszählers: bei Null bleibt das Programm im Anzeige-/Wartezyklus. Als weitere Ursache nennt die ergänzende Fehlerliste ein defektes Spielmodul.
