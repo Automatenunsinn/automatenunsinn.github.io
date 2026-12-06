@@ -1,4 +1,48 @@
-import { assembleChunks } from '../src/utils/serial';
+import { SerialPort } from '../src/types/webserial';
+import { assembleChunks, readLoop } from '../src/utils/serial';
+
+describe('readLoop', () => {
+    test('cancels a pending read, releases the lock and reads again on a reopened port', async () => {
+        const cancel = jest.fn();
+        const initialStream = new ReadableStream<Uint8Array>({ cancel });
+        const data = new Uint8Array([0x1b, 0x33]);
+        const reopenedStream = new ReadableStream<Uint8Array>({
+            start(controller) {
+                controller.enqueue(data);
+            }
+        });
+        let readable = initialStream;
+        const port: SerialPort = {
+            get readable() {
+                return readable;
+            },
+            writable: null,
+            close: jest.fn(async () => {
+                expect(port.readable?.locked).toBe(false);
+            }),
+            open: jest.fn(async () => {
+                readable = reopenedStream;
+            }),
+            getInfo: () => ({})
+        };
+        const onData = jest.fn();
+        const loop = readLoop(port, onData);
+
+        expect(initialStream.locked).toBe(true);
+        await Promise.all([loop.stop(), loop.stop()]);
+        expect(cancel).toHaveBeenCalledTimes(1);
+        await port.close();
+        await port.open({ baudRate: 115200 });
+
+        let reopenedLoop!: ReturnType<typeof readLoop>;
+        const received = new Promise<Uint8Array>(resolve => {
+            reopenedLoop = readLoop(port, resolve);
+        });
+        expect(await received).toEqual(data);
+        await reopenedLoop.stop();
+        await port.close();
+    });
+});
 
 describe('assembleChunks', () => {
     test('concatenates chunks in order', () => {

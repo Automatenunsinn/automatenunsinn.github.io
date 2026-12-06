@@ -45,27 +45,43 @@ export function readLoop(
     port: SerialPort,
     onData: (data: Uint8Array) => void,
     onError?: (error: any) => void
-): void {
-    if (!port?.readable) return;
+): { stop: () => Promise<void> } {
+    let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+    let stopping: Promise<void> | undefined;
+    let stopped = false;
 
     const doRead = async (): Promise<void> => {
-        while (port.readable) {
-            const reader = port.readable.getReader();
+        while (!stopped && port.readable) {
+            const readable = port.readable;
+            reader = readable.getReader();
             try {
-                while (true) {
+                while (!stopped) {
                     const { value, done } = await reader.read();
-                    if (done) break;
+                    if (done || stopped) return;
                     if (value) onData(value);
                 }
             } catch (error) {
-                if (onError) onError(error);
+                if (!stopped) onError?.(error);
+                if (port.readable === readable) return;
             } finally {
                 reader.releaseLock();
+                reader = null;
             }
         }
     };
 
-    doRead();
+    const reading = doRead();
+    return {
+        stop() {
+            if (!stopping) {
+                stopped = true;
+                // Cancellation can reject if the stream has already errored.
+                const cancellation = reader?.cancel().catch(() => {});
+                stopping = Promise.all([cancellation, reading]).then(() => {});
+            }
+            return stopping;
+        }
+    };
 }
 
 export async function loadFileFromUrl(url: string): Promise<Uint8Array | null> {

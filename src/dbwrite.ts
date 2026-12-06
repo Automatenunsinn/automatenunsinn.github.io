@@ -46,6 +46,7 @@ let currentFactoryReset: FileMappingEntry | null = null;
 
 // Serial port
 let port: SerialPort | null = null;
+let serialReadLoop: ReturnType<typeof readLoop> | undefined;
 let flashing = false;
 
 // Serial status replies can be split across reads (or arrive before the
@@ -109,14 +110,15 @@ async function changeBaudRate(baudRate: number): Promise<void> {
             await signalPort.setSignals({ dataTerminalReady: false, requestToSend: false });
         }
     } catch (_) { /* optional WebSerial feature */ }
+    await serialReadLoop?.stop();
     await port.close();
     await port.open({ baudRate });
+    serialReadLoop = readLoop(port, handleIncoming);
     try {
         if (signalPort.setSignals) {
             await signalPort.setSignals({ dataTerminalReady: false, requestToSend: false });
         }
     } catch (_) { /* optional WebSerial feature */ }
-    readLoop(port, handleIncoming);
     // Let the adapter settle before sending at the new rate.
     await delay(150);
 }
@@ -830,7 +832,9 @@ async function connect(): Promise<void> {
 
     try {
         if (port) {
+            await serialReadLoop?.stop();
             await port.close();
+            serialReadLoop = undefined;
             port = null;
 
             if (connectBtn) {
@@ -846,10 +850,11 @@ async function connect(): Promise<void> {
             return;
         }
 
-        port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 57600 });
+        const selectedPort = await navigator.serial.requestPort();
+        await selectedPort.open({ baudRate: 57600 });
+        port = selectedPort;
 
-        readLoop(port, handleIncoming);
+        serialReadLoop = readLoop(port, handleIncoming);
 
         if (connectBtn) {
             connectBtn.textContent = 'Trennen';
