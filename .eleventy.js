@@ -18,7 +18,7 @@ const importMap = {
     jquery: '/vendor/jquery.js',
     papaparse: '/vendor/papaparse.js',
     stk500: '/vendor/stk500.js',
-    'stk500/lib/statics': '/vendor/stk500-statics.js',
+    'stk500/lib/statics.js': '/vendor/stk500-statics.js',
     buffer: '/vendor/buffer.js'
   }
 };
