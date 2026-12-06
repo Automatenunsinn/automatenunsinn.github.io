@@ -4,7 +4,7 @@ import { bytesToHex } from './utils/binary.js';
 import { delay } from './utils/async.js';
 import Stk500 from 'stk500';
 import buffer from 'buffer';
-import { AT90S1200_BOARD, ATMEGA48_BOARD, SerialPortWrapper, buildStkOptions, eraseChip, fetchHex, findBoardBySignature, readDeviceSignature, resetFusesToFactoryDefaults, uploadEeprom, uploadFirmware, verifyDeviceSignature, verifyEeprom, verifyFirmware } from './stk500utils.js';
+import { AT90S1200_BOARD, ATMEGA48P_BOARD, SerialPortWrapper, buildStkOptions, eraseChip, fetchHex, findBoardBySignature, readDeviceSignature, resetFusesToFactoryDefaults, uploadEeprom, uploadFirmware, verifyDeviceSignature, verifyEeprom, verifyFirmware } from './stk500utils.js';
 import { patchEEPROM } from './eeprom.js';
 import { v2Machines, v3Machines, allMachines } from './zlkMappings.js';
 import abCheck from './abCheck.js';
@@ -43,7 +43,7 @@ function validateEndDate() {
 }
 const cardBoards = {
     v1: AT90S1200_BOARD,
-    v2: ATMEGA48_BOARD
+    v2: ATMEGA48P_BOARD
 };
 function currentCardType() {
     const select = document.getElementById('cardTypeSelect');
@@ -249,8 +249,7 @@ async function flashV1(wrapper, stk, firmware) {
     await exitProgrammingMode(stk, wrapper);
 }
 /** Program firmware and EEPROM of a V2 card. */
-async function flashV2(wrapper, stk, serial, key) {
-    const board = ATMEGA48_BOARD;
+async function flashV2(wrapper, stk, board, serial, key) {
     const statusText = readStatusText();
     const progressBar = readProgressBar();
     if (statusText)
@@ -402,7 +401,7 @@ export async function flashCard() {
         await syncStk(stk, wrapper);
         // The programmer is set up for an ATmega48 first, the signature read from
         // the MCU decides afterwards which card is really connected.
-        await setStkOptions(stk, wrapper, ATMEGA48_BOARD);
+        await setStkOptions(stk, wrapper, ATMEGA48P_BOARD);
         await enterProgrammingMode(stk, wrapper);
         const signature = await readDeviceSignature(wrapper);
         const board = findBoardBySignature(signature);
@@ -416,7 +415,7 @@ export async function flashCard() {
             // Follow the connected card: the dropdown only picks the generated file.
             setCardType(cardType);
         }
-        if (!board.signature.equals(ATMEGA48_BOARD.signature)) {
+        if (!board.signature.equals(ATMEGA48P_BOARD.signature)) {
             // Configure the programmer for the detected device before touching it.
             await exitProgrammingMode(stk, wrapper);
             await delay(100);
@@ -440,7 +439,7 @@ export async function flashCard() {
             await flashV1(wrapper, stk, result.firmware);
         }
         else {
-            await flashV2(wrapper, stk, serial, key);
+            await flashV2(wrapper, stk, board, serial, key);
         }
         if (progressBar)
             progressBar.value = 100;

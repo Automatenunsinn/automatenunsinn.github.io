@@ -11,6 +11,18 @@ function debugLog(...args) {
         console.debug('[stk500]', ...args);
 }
 export const ATMEGA48_BOARD = {
+    name: 'ATmega48V',
+    protocol: 'stk500v1',
+    baudRate: 19200,
+    signature: Buffer.from([0x1E, 0x92, 0x05]),
+    deviceCode: 0x59,
+    pageSize: 64,
+    timeout: 10000,
+    flashSize: 4096,
+    eepromSize: 256,
+    eepromPageSize: 4
+};
+export const ATMEGA48P_BOARD = {
     name: 'ATmega48P',
     protocol: 'stk500v1',
     baudRate: 19200,
@@ -22,7 +34,6 @@ export const ATMEGA48_BOARD = {
     eepromSize: 256,
     eepromPageSize: 4
 };
-// ZLK V1 card: AT90S1200, 1 KB flash (128 byte pages) and 64 bytes EEPROM.
 export const AT90S1200_BOARD = {
     name: 'AT90S1200',
     protocol: 'stk500v1',
@@ -35,7 +46,7 @@ export const AT90S1200_BOARD = {
     eepromSize: 64,
     eepromPageSize: 1
 };
-export const KNOWN_BOARDS = [ATMEGA48_BOARD, AT90S1200_BOARD];
+export const KNOWN_BOARDS = [ATMEGA48_BOARD, ATMEGA48P_BOARD, AT90S1200_BOARD];
 /** Find the board configuration matching a device signature read from the MCU. */
 export function findBoardBySignature(signature) {
     return KNOWN_BOARDS.find(board => board.signature.equals(signature));
