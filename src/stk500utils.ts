@@ -4,7 +4,7 @@ import Stk500 from 'stk500';
 import intel_hex from 'intel-hex';
 import buffer from 'buffer';
 import events from 'events';
-import statics from 'stk500/lib/statics';
+import statics from 'stk500/lib/statics.js';
 
 const { Buffer } = buffer;
 const { EventEmitter } = events;
@@ -65,7 +65,36 @@ export const AT90S1200_BOARD: BoardConfig = {
     eepromPageSize: 1
 };
 
+export const ATMEGA328P_BOARD: BoardConfig = {
+    name: 'ATmega328P',
+    protocol: 'stk500v1',
+    baudRate: 115200,
+    signature: Buffer.from([0x1E, 0x95, 0x0F]),
+    deviceCode: 0x86,
+    pageSize: 128,
+    timeout: 400,
+    flashSize: 32768,
+    eepromSize: 1024,
+    eepromPageSize: 4
+};
+
+export function nanoBootloaderResetDelay(baudRate: number): number {
+    // Optiboot can spend nearly half a second flashing the startup LED.
+    return baudRate === ATMEGA328P_BOARD.baudRate ? 500 : 50;
+}
+
+// The ZLK card detector only accepts the chips used on supported cards.
 export const KNOWN_BOARDS: BoardConfig[] = [ATMEGA48_BOARD, ATMEGA48P_BOARD, AT90S1200_BOARD];
+
+export function validateImageSize(board: BoardConfig, kind: 'Flash' | 'EEPROM', image: Uint8Array): void {
+    const isAt90Flash = kind === 'Flash' && board.signature.equals(AT90S1200_BOARD.signature);
+    const min = isAt90Flash ? board.flashSize : 1;
+    // AT90S1200 dumps can include a trailer that is stripped before programming.
+    const max = kind === 'EEPROM' ? board.eepromSize : board.flashSize + (isAt90Flash ? 64 : 0);
+    if (image.length < min || image.length > max) {
+        throw new Error(`${kind}-Abbild hat ${image.length} Bytes. Erlaubt sind ${min} bis ${max} Bytes.`);
+    }
+}
 
 /** Find the board configuration matching a device signature read from the MCU. */
 export function findBoardBySignature(signature: Buffer): BoardConfig | undefined {
@@ -187,6 +216,12 @@ export async function fetchHex(url: string): Promise<Buffer> {
     }
 }
 
+export async function syncNanoBootloader(stk: any, wrapper: SerialPortWrapper): Promise<void> {
+    // Probe frequently during the short bootloader window after reset.
+    await new Promise<void>((resolve, reject) =>
+        stk.sync(wrapper, 12, 100, (error: Error | null) => error ? reject(error) : resolve()));
+}
+
 export async function sendStkCommand(wrapper: SerialPortWrapper, cmd: Buffer, responseLength: number, timeout: number): Promise<Buffer> {
     return new Promise((resolve, reject) => {
         let buffer = Buffer.alloc(0);
@@ -220,7 +255,7 @@ export async function sendStkCommand(wrapper: SerialPortWrapper, cmd: Buffer, re
         if (timeout > 0) {
             timeoutId = setTimeout(() => {
                 cleanup();
-                reject(new Error('STK500 command timeout'));
+                reject(new Error(`STK500 command ${cmd.toString('hex')} timed out after ${timeout} ms (received ${buffer.length}/${responseLength} response bytes)`));
             }, timeout);
         }
 
@@ -251,8 +286,7 @@ export async function verifyDeviceSignature(wrapper: SerialPortWrapper, expected
     }
 }
 
-export async function uploadEeprom(wrapper: SerialPortWrapper, stk: any, data: Buffer, updateProgress?: (status: string, pct: number) => void): Promise<void> {
-    const pageSize = ATMEGA48_BOARD.eepromPageSize;
+export async function uploadEeprom(wrapper: SerialPortWrapper, stk: any, data: Buffer, updateProgress?: (status: string, pct: number) => void, pageSize = ATMEGA48_BOARD.eepromPageSize): Promise<void> {
     for (let addr = 0; addr < data.length; addr += pageSize) {
         const chunk = data.slice(addr, Math.min(addr + pageSize, data.length));
         if (updateProgress && addr % 16 === 0) {
@@ -292,8 +326,7 @@ export async function uploadFirmware(wrapper: SerialPortWrapper, stk: any, data:
     }
 }
 
-export async function verifyEeprom(wrapper: SerialPortWrapper, stk: any, data: Buffer, updateProgress?: (status: string, pct: number) => void): Promise<void> {
-    const pageSize = ATMEGA48_BOARD.eepromPageSize;
+export async function verifyEeprom(wrapper: SerialPortWrapper, stk: any, data: Buffer, updateProgress?: (status: string, pct: number) => void, pageSize = ATMEGA48_BOARD.eepromPageSize): Promise<void> {
     for (let addr = 0; addr < data.length; addr += pageSize) {
         const chunk = data.slice(addr, Math.min(addr + pageSize, data.length));
         updateProgress?.(`EEPROM verifizieren... (${addr}/${data.length})`, 90 + Math.floor((addr / data.length) * 10));
@@ -327,7 +360,60 @@ export async function verifyFirmware(wrapper: SerialPortWrapper, stk: any, data:
     }
 }
 
-export async function eraseChip(wrapper: SerialPortWrapper, timeout: number = 55000): Promise<void> {
+/** Erase, program and verify a chip that is already in ISP programming mode. */
+export async function flashChip(
+    wrapper: SerialPortWrapper,
+    stk: any,
+    board: BoardConfig,
+    images: { Flash?: Uint8Array | null; EEPROM?: Uint8Array | null },
+    options: { resetFuses?: boolean; updateProgress?: (status: string, pct: number) => void } = {}
+): Promise<void> {
+    if (!images.Flash && !images.EEPROM) throw new Error('Kein Abbild zum Schreiben ausgewählt.');
+    if (images.Flash) validateImageSize(board, 'Flash', images.Flash);
+    if (images.EEPROM) validateImageSize(board, 'EEPROM', images.EEPROM);
+
+    const flash = images.Flash ? Buffer.from(images.Flash.subarray(0, board.flashSize)) : null;
+    const eeprom = images.EEPROM ? Buffer.from(images.EEPROM) : null;
+    const { resetFuses, updateProgress } = options;
+    const exitProgrammingMode = () => new Promise<void>((resolve, reject) =>
+        stk.exitProgrammingMode(wrapper, 2000, (err: Error | null) => err ? reject(err) : resolve()));
+    const reenterProgrammingMode = async () => {
+        await exitProgrammingMode();
+        await delay(100);
+        await new Promise<void>((resolve, reject) =>
+            stk.enterProgrammingMode(wrapper, 2000, (err: Error | null) => err ? reject(err) : resolve()));
+        await verifyDeviceSignature(wrapper, board.signature);
+    };
+
+    if (resetFuses) {
+        updateProgress?.('Setze Fuses zurück...', 5);
+        await resetFusesToFactoryDefaults(wrapper);
+        // Re-enter ISP so the new EESAVE setting takes effect before erase.
+        await reenterProgrammingMode();
+    }
+
+    updateProgress?.('Lösche Speicher...', 8);
+    await eraseChip(wrapper);
+    await reenterProgrammingMode();
+
+    if (flash) {
+        updateProgress?.('Flash wird beschrieben...', 10);
+        await uploadFirmware(wrapper, stk, flash, board.pageSize, board.timeout, (status, pct) =>
+            updateProgress?.(status, 10 + Math.floor(pct * 0.45)));
+        updateProgress?.('Flash wird verifiziert...', 55);
+        await verifyFirmware(wrapper, stk, flash, board.pageSize, (status, pct) =>
+            updateProgress?.(status, 55 + Math.floor(pct * 0.15)));
+    }
+    if (eeprom) {
+        updateProgress?.('EEPROM wird beschrieben...', 70);
+        await uploadEeprom(wrapper, stk, eeprom, updateProgress, board.eepromPageSize);
+        updateProgress?.('EEPROM wird verifiziert...', 90);
+        await verifyEeprom(wrapper, stk, eeprom, updateProgress, board.eepromPageSize);
+    }
+    await exitProgrammingMode();
+}
+
+export async function eraseChip(wrapper: SerialPortWrapper): Promise<void> {
     const universal = async (a: number, b: number, c: number, d: number): Promise<number> => {
         debugLog('UNIVERSAL request', bytesToHex([a, b, c, d], ' '));
         const resp = await sendStkCommand(wrapper, Buffer.from([0x56, a, b, c, d, statics.Sync_CRC_EOP]), 3, 2000);

@@ -10,16 +10,12 @@ import {
   BoardConfig,
   SerialPortWrapper,
   buildStkOptions,
-  eraseChip,
   fetchHex,
+  flashChip,
   findBoardBySignature,
   readDeviceSignature,
-  resetFusesToFactoryDefaults,
-  uploadEeprom,
-  uploadFirmware,
-  verifyDeviceSignature,
-  verifyEeprom,
-  verifyFirmware
+  validateImageSize,
+  verifyDeviceSignature
 } from './stk500utils.js';
 import { patchEEPROM } from './eeprom.js';
 import { v2Machines, v3Machines, allMachines } from './zlkMappings.js';
@@ -34,9 +30,6 @@ const { Buffer } = buffer;
 /** V1 base firmware, shipped next to the other files in the hex folder. */
 const V1_FIRMWARE_URL = './hex/firmware_v1.bin';
 
-/** V1 firmwares are 1 KB, some dumps carry a small trailer. */
-const FIRMWARE_MIN_SIZE = 1024;
-const FIRMWARE_MAX_SIZE = 1088;
 const EEPROM_SIZE = 0x100;
 
 /** Default card date written into the V2 EEPROM (12/85). */
@@ -207,8 +200,10 @@ async function loadV1Firmware(serial: string, machineBytes: Uint8Array): Promise
     return { ok: false, message: `Die Basis-Firmware ${V1_FIRMWARE_URL} konnte nicht geladen werden.` };
   }
 
-  if (buffer.length < FIRMWARE_MIN_SIZE || buffer.length > FIRMWARE_MAX_SIZE) {
-    return { ok: false, message: 'Die Basis-Firmware hat die falsche Größe. Das ist wahrscheinlich keine V1-Firmware.' };
+  try {
+    validateImageSize(AT90S1200_BOARD, 'Flash', buffer);
+  } catch (error) {
+    return { ok: false, message: (error as Error).message };
   }
   if (buffer[0] !== 0x8C || buffer[1] !== 0xC0 ||
     buffer[buffer.length - 2] !== 0xA5 || buffer[buffer.length - 1] !== 0xCE) {
@@ -264,92 +259,22 @@ function readProgressBar(): HTMLProgressElement {
   return <HTMLProgressElement>document.getElementById('progressBar');
 }
 
-/** Program a patched V1 firmware into the AT90S1200 of a V1 card. */
-async function flashV1(wrapper: SerialPortWrapper, stk: any, firmware: Uint8Array): Promise<void> {
-  const board = AT90S1200_BOARD;
+function updateFlashProgress(status: string, pct: number): void {
   const statusText = readStatusText();
   const progressBar = readProgressBar();
-  // A dump can carry a trailer, the AT90S1200 flash only holds 1 KB.
-  const data = Buffer.from(firmware.slice(0, board.flashSize));
-
-  if (statusText) statusText.textContent = 'Lösche Speicher...';
-  await eraseChip(wrapper);
-  if (progressBar) progressBar.value = 10;
-
-  // The chip erase leaves programming mode.
-  await exitProgrammingMode(stk, wrapper);
-  await delay(100);
-  await enterProgrammingMode(stk, wrapper);
-  await verifyDeviceSignature(wrapper, board.signature);
-
-  await uploadFirmware(wrapper, stk, data, board.pageSize, board.timeout, (status: string, pct: number) => {
-    if (statusText) statusText.textContent = status;
-    if (progressBar) progressBar.value = 10 + Math.floor((pct / 100) * 70);
-  });
-
-  if (statusText) statusText.textContent = 'Firmware verifizieren...';
-  await verifyFirmware(wrapper, stk, data, board.pageSize, (status: string, pct: number) => {
-    if (statusText) statusText.textContent = status;
-    if (progressBar) progressBar.value = 80 + Math.floor((pct / 100) * 20);
-  });
-
-  await exitProgrammingMode(stk, wrapper);
+  if (statusText) statusText.textContent = status;
+  if (progressBar) progressBar.value = pct;
 }
 
 /** Program firmware and EEPROM of a V2 card. */
 async function flashV2(wrapper: SerialPortWrapper, stk: any, board: BoardConfig, serial: string, key: string): Promise<void> {
-  const statusText = readStatusText();
-  const progressBar = readProgressBar();
-
-  if (statusText) statusText.textContent = 'Setze Fuses zurück...';
-  await resetFusesToFactoryDefaults(wrapper);
-  if (progressBar) progressBar.value = 8;
-
-  // Fuse writes take effect after reset. Re-enter ISP before chip erase so the
-  // factory HFUSE (EESAVE=1) makes erase clear the EEPROM as well.
-  await exitProgrammingMode(stk, wrapper);
-  await delay(100);
-  await enterProgrammingMode(stk, wrapper);
-  await verifyDeviceSignature(wrapper, board.signature);
-
-  if (statusText) statusText.textContent = 'Lösche Speicher...';
-  await eraseChip(wrapper);
-  if (progressBar) progressBar.value = 10;
-
-  // Leave/re-enter once more after erase before programming.
-  await exitProgrammingMode(stk, wrapper);
-  await delay(100);
-  await enterProgrammingMode(stk, wrapper);
-  await verifyDeviceSignature(wrapper, board.signature);
-
-  if (statusText) statusText.textContent = 'Flashing firmware...';
   const isV3 = key in v3Machines;
-  const firmwareUrl = `./hex/firmware_${isV3 ? 'v3' : 'v2'}.bin`;
-  const firmwareData = await fetchHex(firmwareUrl);
-  await uploadFirmware(wrapper, stk, firmwareData, board.pageSize, board.timeout, (status: string, pct: number) => {
-    if (statusText) statusText.textContent = status;
-    if (progressBar) progressBar.value = 10 + Math.floor((pct / 100) * 45);
+  const firmware = await fetchHex(`./hex/firmware_${isV3 ? 'v3' : 'v2'}.bin`);
+  const eeprom = buildV2Eeprom(serial, key, selectedEndDate());
+  await flashChip(wrapper, stk, board, { Flash: firmware, EEPROM: eeprom }, {
+    resetFuses: true,
+    updateProgress: updateFlashProgress
   });
-
-  if (statusText) statusText.textContent = 'Firmware verifizieren...';
-  await verifyFirmware(wrapper, stk, firmwareData, board.pageSize, (status: string, pct: number) => {
-    if (statusText) statusText.textContent = status;
-    if (progressBar) progressBar.value = 55 + Math.floor((pct / 100) * 15);
-  });
-
-  if (statusText) statusText.textContent = 'Flashing EEPROM...';
-  const eeprom = Buffer.from(buildV2Eeprom(serial, key, selectedEndDate()));
-  await uploadEeprom(wrapper, stk, eeprom, (status: string, pct: number) => {
-    if (statusText) statusText.textContent = status;
-    if (progressBar) progressBar.value = pct;
-  });
-
-  await verifyEeprom(wrapper, stk, eeprom, (status: string, pct: number) => {
-    if (statusText) statusText.textContent = status;
-    if (progressBar) progressBar.value = pct;
-  });
-
-  await exitProgrammingMode(stk, wrapper);
 }
 
 /** Generate the file for the selected card type and download it. */
@@ -486,7 +411,7 @@ export async function flashCard(): Promise<void> {
       if (statusText) statusText.textContent = 'Basis-Firmware laden...';
       const result = await loadV1Firmware(serial, machineBytes);
       if (!result.ok) throw new Error(result.message);
-      await flashV1(wrapper, stk, result.firmware);
+      await flashChip(wrapper, stk, board, { Flash: result.firmware }, { updateProgress: updateFlashProgress });
     } else {
       await flashV2(wrapper, stk, board, serial, key);
     }

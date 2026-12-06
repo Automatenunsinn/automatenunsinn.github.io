@@ -3,7 +3,7 @@ declare module 'stk500' {
   export default Stk500;
 }
 
-declare module 'stk500/lib/statics' {
+declare module 'stk500/lib/statics.js' {
   const statics: any;
   export default statics;
 }

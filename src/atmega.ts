@@ -7,16 +7,14 @@ import { disableControls, log, setButtonState, updateProgress as setProgressValu
 import { 
     ATMEGA48_BOARD, 
     SerialPortWrapper, 
-    uploadEeprom, 
-    verifyEeprom,
-    eraseChip,
+    flashChip,
+    validateImageSize,
     verifyDeviceSignature
 } from './stk500utils.js';
 
 const { Buffer } = buffer;
 
 let port: any = null;
-let eraser: boolean = true;
 const images: Record<'Flash' | 'EEPROM', Buffer | null | undefined> = {
     Flash: null,
     EEPROM: null
@@ -70,6 +68,7 @@ async function loadImage(event: Event, kind: keyof typeof images): Promise<void>
         const data: Buffer = isHex
             ? intel_hex.parse(new TextDecoder().decode(buffer)).data
             : Buffer.from(buffer);
+        validateImageSize(ATMEGA48_BOARD, kind, data);
         images[kind] = data;
         log(`${kind}-Datei geladen (${isHex ? 'HEX' : 'Binär'}): ${file.name} (${data.length} Bytes)`);
     } catch (err) {
@@ -118,27 +117,7 @@ async function flash(): Promise<void> {
         await new Promise<void>((res, rej) => stk.enterProgrammingMode(wrapper, 2000, (err: any) => err ? rej(err) : res()));
         await verifyDeviceSignature(wrapper, ATMEGA48_BOARD.signature);
 
-        if (eraser) {
-            await eraseChip(wrapper);
-            await new Promise<void>((res, rej) => stk.exitProgrammingMode(wrapper, 2000, (err: any) => err ? rej(err) : res()));
-            await new Promise<void>((res, rej) => stk.enterProgrammingMode(wrapper, 2000, (err: any) => err ? rej(err) : res()));
-        }
-
-        if (hexData) {
-            updateProgress('Flash wird beschrieben...', 10);
-            await new Promise<void>((res, rej) => stk.upload(wrapper, hexData, ATMEGA48_BOARD.pageSize, 10000, (err: any) => err ? rej(err) : res()));
-            updateProgress('Flash wird verifiziert...', 50);
-            await new Promise<void>((res, rej) => stk.verify(wrapper, hexData, ATMEGA48_BOARD.pageSize, 10000, (err: any) => err ? rej(err) : res()));
-        }
-
-        if (eepromData) {
-            updateProgress('EEPROM wird beschrieben...', 70);
-            await uploadEeprom(wrapper, stk, eepromData, updateProgress);
-            updateProgress('EEPROM wird verifiziert...', 90);
-            await verifyEeprom(wrapper, stk, eepromData);
-        }
-
-        await new Promise<void>((res, rej) => stk.exitProgrammingMode(wrapper, 2000, (err: any) => err ? rej(err) : res()));
+        await flashChip(wrapper, stk, ATMEGA48_BOARD, { Flash: hexData, EEPROM: eepromData }, { updateProgress });
         updateProgress('Erfolgreich abgeschlossen!', 100);
         if (flashBtn) setButtonState(flashBtn, 'success');
     } catch (err: any) {

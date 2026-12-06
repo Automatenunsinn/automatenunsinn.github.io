@@ -1,40 +1,22 @@
 import { delay } from './utils/async.js';
 import Stk500 from 'stk500';
-import buffer from 'buffer';
-import { SerialPortWrapper, fetchHex } from './stk500utils.js';
+import {
+    ATMEGA328P_BOARD,
+    BoardConfig,
+    SerialPortWrapper,
+    fetchHex,
+    nanoBootloaderResetDelay,
+    syncNanoBootloader,
+    uploadFirmware,
+    validateImageSize,
+    verifyDeviceSignature,
+    verifyFirmware
+} from './stk500utils.js';
 import { setButtonState } from './utils/ui.js';
 
-const { Buffer } = buffer;
-
-interface BoardConfig {
-    name: string;
-    protocol: string;
-    baudRate: number;
-    signature: Buffer;
-    pageSize: number;
-    timeout: number;
-    flashSize: number;
-}
-
 const BOARDS: Record<string, BoardConfig> = {
-    nano: {
-        name: 'Arduino Nano',
-        protocol: 'stk500v1',
-        baudRate: 115200,
-        signature: Buffer.from([0x1E, 0x95, 0x0F]),
-        pageSize: 128,
-        timeout: 400,
-        flashSize: 32768
-    },
-    nanoOldBootloader: {
-        name: 'Arduino Nano (Old Bootloader)',
-        protocol: 'stk500v1',
-        baudRate: 57600,
-        signature: Buffer.from([0x1E, 0x95, 0x0F]),
-        pageSize: 128,
-        timeout: 400,
-        flashSize: 32768
-    }
+    nano: ATMEGA328P_BOARD,
+    nanoOldBootloader: { ...ATMEGA328P_BOARD, baudRate: 57600 }
 };
 
 async function flash(button: HTMLButtonElement): Promise<void> {
@@ -49,6 +31,7 @@ async function flash(button: HTMLButtonElement): Promise<void> {
     }
 
     const config = BOARDS[boardKey];
+    const alternateButton = boardKey === 'nano' ? 'Nano (alt)' : 'Nano';
     
     // Disable all flash buttons during flashing
     const allButtons = document.querySelectorAll('button[arduino-uploader]') as NodeListOf<HTMLButtonElement>;
@@ -72,6 +55,7 @@ async function flash(button: HTMLButtonElement): Promise<void> {
         
         if (progressSpan) progressSpan.textContent = ' (Lade HEX...)';
         const hexData = await fetchHex(hexUrl);
+        validateImageSize(config, 'Flash', hexData);
 
         if (progressSpan) progressSpan.textContent = ' (Öffne Port...)';
         await port.open({ baudRate: config.baudRate });
@@ -84,24 +68,12 @@ async function flash(button: HTMLButtonElement): Promise<void> {
         await port.setSignals({ dataTerminalReady: false, requestToSend: false });
         await delay(250);
         await port.setSignals({ dataTerminalReady: true, requestToSend: true });
-        // Small delay for bootloader to stabilize
-        await delay(50);
+        await delay(nanoBootloaderResetDelay(config.baudRate));
 
         const stk = new Stk500();
-        let sent = 0;
-        let total = Math.ceil(hexData.length / config.pageSize);
-        if (verify) total *= 2;
-
-        stk.log = (what: string) => {
-            if (what === 'page done' || what === 'verify done') {
-                sent += 1;
-                const percent = Math.round((100 * sent) / total);
-                if (progressSpan) progressSpan.textContent = ` (${percent}%)`;
-            }
-            console.log(what);
+        const showProgress = (percent: number) => {
+            if (progressSpan) progressSpan.textContent = ` (${Math.round(percent)}%)`;
         };
-
-        if (progressSpan) progressSpan.textContent = ' (0%)';
 
         const run = (method: string, ...args: any[]) => {
             return new Promise<void>((resolve, reject) => {
@@ -112,16 +84,23 @@ async function flash(button: HTMLButtonElement): Promise<void> {
             });
         };
 
-        // Match the sequence from the provided code
-        await run('sync', 3, config.timeout);
-        await run('sync', 3, config.timeout);
-        await run('sync', 3, config.timeout);
-        await run('verifySignature', config.signature, config.timeout);
+        // Probe frequently during the short bootloader window after reset.
+        if (progressSpan) progressSpan.textContent = ' (Warte auf Bootloader...)';
+        try {
+            await syncNanoBootloader(stk, wrapper);
+        } catch (error) {
+            throw new Error(`Keine Antwort vom Nano-Bootloader bei ${config.baudRate} Baud. Prüfen Sie den ausgewählten Port und versuchen Sie „${alternateButton}“. ${(error as Error).message}`);
+        }
+        showProgress(0);
+        await verifyDeviceSignature(wrapper, config.signature);
         await run('setOptions', {}, config.timeout);
         await run('enterProgrammingMode', config.timeout);
-        await run('upload', hexData, config.pageSize, config.timeout);
+        await uploadFirmware(wrapper, stk, hexData, config.pageSize, config.timeout, (_status, pct) =>
+            showProgress(verify ? pct / 2 : pct));
         if (verify) {
-            await run('verify', hexData, config.pageSize, config.timeout);
+            showProgress(50);
+            await verifyFirmware(wrapper, stk, hexData, config.pageSize, (_status, pct) =>
+                showProgress(50 + pct / 2));
         }
         await run('exitProgrammingMode', config.timeout);
 
