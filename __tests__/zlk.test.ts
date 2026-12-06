@@ -1,4 +1,59 @@
 import { buildV2Eeprom, patchV1Firmware } from '../src/zlk';
+import { AT90S1200_BOARD, ATMEGA48_BOARD, eraseChip, flashChip, SerialPortWrapper, validateImageSize } from '../src/stk500utils';
+
+test.each([
+    [AT90S1200_BOARD, { Flash: new Uint8Array(1023) }],
+    [AT90S1200_BOARD, { Flash: new Uint8Array(1089) }],
+    [ATMEGA48_BOARD, { Flash: new Uint8Array(4097) }],
+    [ATMEGA48_BOARD, { Flash: new Uint8Array(4096), EEPROM: new Uint8Array(257) }]
+])('rejects invalid images for $name before sending the chip erase command', async (board, images) => {
+    const wrapper = new SerialPortWrapper(null);
+    const write = jest.spyOn(wrapper, 'write');
+
+    await expect(flashChip(wrapper, {}, board, images)).rejects.toThrow('Erlaubt sind');
+    expect(write).not.toHaveBeenCalled();
+});
+
+test.each([1024, 1088])('accepts AT90S1200 firmware dumps with %i bytes', size => {
+    expect(() => validateImageSize(AT90S1200_BOARD, 'Flash', new Uint8Array(size))).not.toThrow();
+});
+
+test('eraseChip can erase without any images', async () => {
+    const wrapper = new SerialPortWrapper(null);
+    const write = jest.spyOn(wrapper, 'write').mockImplementation(async () => {
+        wrapper.emit('data', Buffer.from([0x14, 0x00, 0x10]));
+    });
+
+    await eraseChip(wrapper);
+
+    expect(write).toHaveBeenCalledWith(Buffer.from([0x56, 0xAC, 0x80, 0x00, 0x00, 0x20]), expect.any(Function));
+});
+
+test('flashChip erases, writes and verifies a one-byte ATmega48 image', async () => {
+    const wrapper = new SerialPortWrapper(null);
+    const board = ATMEGA48_BOARD;
+    const firmware = Buffer.from([0x2A]);
+    const write = jest.spyOn(wrapper, 'write').mockImplementation(async command => {
+        const response = command[0] === 0x75 ? board.signature
+            : command[0] === 0x74 ? firmware
+                : Buffer.from([0x00]);
+        wrapper.emit('data', Buffer.concat([Buffer.from([0x14]), response, Buffer.from([0x10])]));
+    });
+    const complete = (...args: unknown[]) => (args[args.length - 1] as () => void)();
+    const stk = {
+        enterProgrammingMode: jest.fn(complete),
+        exitProgrammingMode: jest.fn(complete),
+        loadAddress: jest.fn(complete),
+        loadPage: jest.fn(complete)
+    };
+
+    await flashChip(wrapper, stk, board, { Flash: firmware });
+
+    expect(stk.loadPage).toHaveBeenCalledWith(wrapper, firmware, board.timeout, expect.any(Function));
+    expect(write.mock.calls.map(([command]) => command[0])).toEqual([0x56, 0x75, 0x74]);
+    expect(write.mock.invocationCallOrder[0]).toBeLessThan(stk.loadPage.mock.invocationCallOrder[0]);
+    expect(stk.loadPage.mock.invocationCallOrder[0]).toBeLessThan(write.mock.invocationCallOrder[2]);
+});
 
 /** Minimal V1 firmware: magic bytes at both ends of a 1 KB image. */
 function createV1Firmware(): Uint8Array {
