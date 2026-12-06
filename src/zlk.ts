@@ -6,7 +6,7 @@ import Stk500 from 'stk500';
 import buffer from 'buffer';
 import {
   AT90S1200_BOARD,
-  ATMEGA48_BOARD,
+  ATMEGA48P_BOARD,
   BoardConfig,
   SerialPortWrapper,
   buildStkOptions,
@@ -64,7 +64,7 @@ type CardType = 'v1' | 'v2';
 
 const cardBoards: Record<CardType, BoardConfig> = {
   v1: AT90S1200_BOARD,
-  v2: ATMEGA48_BOARD
+  v2: ATMEGA48P_BOARD
 };
 
 function currentCardType(): CardType {
@@ -297,8 +297,7 @@ async function flashV1(wrapper: SerialPortWrapper, stk: any, firmware: Uint8Arra
 }
 
 /** Program firmware and EEPROM of a V2 card. */
-async function flashV2(wrapper: SerialPortWrapper, stk: any, serial: string, key: string): Promise<void> {
-  const board = ATMEGA48_BOARD;
+async function flashV2(wrapper: SerialPortWrapper, stk: any, board: BoardConfig, serial: string, key: string): Promise<void> {
   const statusText = readStatusText();
   const progressBar = readProgressBar();
 
@@ -448,7 +447,7 @@ export async function flashCard(): Promise<void> {
     await syncStk(stk, wrapper);
     // The programmer is set up for an ATmega48 first, the signature read from
     // the MCU decides afterwards which card is really connected.
-    await setStkOptions(stk, wrapper, ATMEGA48_BOARD);
+    await setStkOptions(stk, wrapper, ATMEGA48P_BOARD);
     await enterProgrammingMode(stk, wrapper);
 
     const signature = await readDeviceSignature(wrapper);
@@ -465,7 +464,7 @@ export async function flashCard(): Promise<void> {
       setCardType(cardType);
     }
 
-    if (!board.signature.equals(ATMEGA48_BOARD.signature)) {
+    if (!board.signature.equals(ATMEGA48P_BOARD.signature)) {
       // Configure the programmer for the detected device before touching it.
       await exitProgrammingMode(stk, wrapper);
       await delay(100);
@@ -489,7 +488,7 @@ export async function flashCard(): Promise<void> {
       if (!result.ok) throw new Error(result.message);
       await flashV1(wrapper, stk, result.firmware);
     } else {
-      await flashV2(wrapper, stk, serial, key);
+      await flashV2(wrapper, stk, board, serial, key);
     }
 
     if (progressBar) progressBar.value = 100;
