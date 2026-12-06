@@ -324,7 +324,7 @@ async function flashV2(wrapper: SerialPortWrapper, stk: any, board: BoardConfig,
 
   if (statusText) statusText.textContent = 'Flashing firmware...';
   const isV3 = key in v3Machines;
-  const firmwareUrl = `https://yellow-cheerful-carp-910.mypinata.cloud/ipfs/bafybeih3vxwimlpwhkhbeipijk3mo4v6ierqgb65mapcyflh6ahtjcrwfe/firmware_${isV3 ? 'v3' : 'v2'}.bin`;
+  const firmwareUrl = `./hex/firmware_${isV3 ? 'v3' : 'v2'}.bin`;
   const firmwareData = await fetchHex(firmwareUrl);
   await uploadFirmware(wrapper, stk, firmwareData, board.pageSize, board.timeout, (status: string, pct: number) => {
     if (statusText) statusText.textContent = status;
