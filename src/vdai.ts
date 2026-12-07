@@ -217,6 +217,12 @@ function setupEventListeners(): void {
     document.getElementById('disconnectBtn')!.addEventListener('click', () => { void disconnectPort(); });
     document.getElementById('susMillioBtn')!.addEventListener('click', () => { void sendSusCommand('MILLIO'); });
     document.getElementById('susRaminiBtn')!.addEventListener('click', () => { void sendSusCommand('RAMINI'); });
+    document.getElementById('susSecurBtn')!.addEventListener('click', () => { void sendSusCommand('SECUR '); });
+    document.getElementById('susChimilBtn')!.addEventListener('click', () => { void sendSusCommand('CHIMIL'); });
+    document.getElementById('susZulNrBtn')!.addEventListener('click', () => { void sendSusCommand('ZUL_NR'); });
+    document.getElementById('susGrafikBtn')!.addEventListener('click', () => { void sendSusCommand('GRAFIK'); });
+    document.getElementById('susGraeinBtn')!.addEventListener('click', () => { void sendSusCommand('GRAEIN'); });
+    document.getElementById('susGraausBtn')!.addEventListener('click', () => { void sendSusCommand('GRAAUS'); });
 
     document.getElementById('connectBtn')!.addEventListener('click', async () => {
         const connectBtn = document.getElementById('connectBtn') as HTMLButtonElement;
