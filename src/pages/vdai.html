@@ -65,11 +65,20 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
             <input type="datetime-local" id="adpaltTime" class="form-control">
             <button id="adpaltTimeBtn" class="btn btn-primary mt-2">Zeit senden</button>
             <div class="d-flex flex-wrap gap-2 mt-2">
-                <button id="ramsetBtn" class="btn btn-primary">RAMSET</button>
-                <button id="seriniBtn" class="btn btn-primary">SERINI</button>
                 <button id="giradaBtn" class="btn btn-primary">GIRADA</button>
-                <button id="rsokBtn" class="btn btn-primary">RSOK</button>
                 <button id="milBtn" class="btn btn-primary">MILLIONENSPIEL</button>
+            </div>
+            <div class="mt-3">
+                <label class="form-label" for="ramsetAddress">RAMSET-Datensatz (2 Hex-Zeichen)</label>
+                <input id="ramsetAddress" class="form-control" value="00" maxlength="2" pattern="[0-9A-Fa-f]{2}">
+                <label class="form-label mt-2" for="ramsetData">RAMSET-Daten (Hex, optional)</label>
+                <input id="ramsetData" class="form-control" placeholder="z. B. A5" pattern="[0-9A-Fa-f]*">
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <button id="ramsetReadBtn" class="btn btn-outline-primary">RAM-Datensatz lesen</button>
+                    <button id="ramsetWriteBtn" class="btn btn-outline-danger">RAM-Datensatz schreiben</button>
+                    <button id="ramsetDumpBtn" class="btn btn-outline-secondary">RAMSET-Dump starten</button>
+                </div>
+                <small class="text-muted">Datensätze 00–28 können ausgelesen, bearbeitet und geschrieben werden. Der Dump speichert alle 41 Datensätze.</small>
             </div>
         </fieldset>
 
