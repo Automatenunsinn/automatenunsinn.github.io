@@ -26,7 +26,7 @@ test('ZLK and ATU synchronize names, manufacturer and dates from either number',
         expect(serial.value).toBe('');
         expect(atu.value).toBe('');
         expect((document.getElementById('atuMachinename') as HTMLInputElement).value).toBe('');
-        expect(document.getElementById('plateManufacturer')?.textContent).toBe('—');
+        expect(document.getElementById('plateManufacturer')?.textContent).toBe('-');
     }
     atu.value = '117112345';
     atu.dispatchEvent(new Event('input'));

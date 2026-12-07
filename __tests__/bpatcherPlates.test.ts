@@ -58,8 +58,8 @@ test('editing either plate synchronizes the number, machine name and ATU details
     expect(bally.value).toBe('');
     expect(ballyName.value).toBe('');
     expect(atuName.value).toBe('');
-    expect(document.getElementById('plateManufacturer')?.textContent).toBe('—');
-    expect(document.getElementById('plateApprovalDate')?.textContent).toBe('—');
+    expect(document.getElementById('plateManufacturer')?.textContent).toBe('-');
+    expect(document.getElementById('plateApprovalDate')?.textContent).toBe('-');
     expect(document.getElementById('plateManufacturer')?.classList.contains('glow-red')).toBe(false);
     expectNoFileGlow();
 });

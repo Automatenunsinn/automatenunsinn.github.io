@@ -36,7 +36,7 @@ export function readExpiryDate(image: Uint8Array): string | null {
 
 export function patchExpiryDate(image: Uint8Array, expiry: string): Uint8Array {
     if (image.length < MIN_IMAGE_SIZE || image.length > IMAGE_SIZE) {
-        throw new Error('Die NVRAM-Datei muss 8184 bis 8192 Bytes (0x1FF8–0x2000) groß sein.');
+        throw new Error('Die NVRAM-Datei muss 8184 bis 8192 Bytes (0x1FF8-0x2000) groß sein.');
     }
     const result = new Uint8Array(image);
     result.set(encodeExpiryDate(expiry), EXPIRY_OFFSET);
@@ -47,7 +47,7 @@ setupNvramEditor({
     patch: image => patchExpiryDate(image, getInputValue('dateInput').replace(/-/g, '')),
     suffix: '_st25',
     validateSize: size => size >= MIN_IMAGE_SIZE && size <= IMAGE_SIZE,
-    sizeError: 'Bitte eine NVRAM-Datei mit 8184 bis 8192 Bytes (0x1FF8–0x2000) auswählen.',
+    sizeError: 'Bitte eine NVRAM-Datei mit 8184 bis 8192 Bytes (0x1FF8-0x2000) auswählen.',
     onLoadStart: () => setInputValue('gameName', ''),
     populateFields: image => {
         const nameBytes = image.subarray(0x1F20, 0x1F30);

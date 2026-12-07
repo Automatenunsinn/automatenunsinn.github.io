@@ -21,10 +21,10 @@ export function updateIdentificationPlate(
     const details = serial.length >= 4 ? bauartDetailsMap[prefix] : undefined;
     const manufacturer = document.getElementById('plateManufacturer');
     if (manufacturer) {
-        manufacturer.textContent = details?.manufacturer || '—';
+        manufacturer.textContent = details?.manufacturer || '-';
         manufacturer.classList.toggle('glow-red', !!details?.manufacturer &&
             !!options.expectedManufacturer && !options.expectedManufacturer.test(details.manufacturer));
     }
     const approvalDate = document.getElementById('plateApprovalDate');
-    if (approvalDate) approvalDate.textContent = details?.date || '—';
+    if (approvalDate) approvalDate.textContent = details?.date || '-';
 }
