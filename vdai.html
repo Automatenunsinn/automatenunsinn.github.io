@@ -84,6 +84,10 @@
                 <label class="form-check-label" for="size-adp">ADP (91er)</label>
             </div>
             <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="size" id="size-adpsus" value="adpsus">
+                <label class="form-check-label" for="size-adpsus">ADP SuS+</label>
+            </div>
+            <div class="form-check form-check-inline">
                 <input class="form-check-input" type="radio" name="size" id="size-bally" value="bally">
                 <label class="form-check-label" for="size-bally">Bally (vor Eurotec)</label>
             </div>
@@ -97,17 +101,41 @@
             </div>
         </div>
         <button id="connectBtn" class="btn btn-primary mb-3">Verbindung herstellen</button>
+        <button id="disconnectBtn" disabled class="btn btn-secondary mb-3">Verbindung trennen</button>
+
+        <fieldset id="adpsusOptions" disabled style="display: none;" class="mb-3">
+            <legend>ADP SuS</legend>
+            <div class="d-flex flex-wrap gap-2">
+                <button id="susMillioBtn" class="btn btn-primary">Dauerlauf</button>
+                <button id="susRaminiBtn" class="btn btn-primary">Initialisieren</button>
+                <button id="susSecurBtn" class="btn btn-primary">Sicherheitsdaten</button>
+                <button id="susChimilBtn" class="btn btn-primary">Testspiel</button>
+                <button id="susZulNrBtn" class="btn btn-primary">Zulassungsnummer</button>
+                <button id="susGrafikBtn" class="btn btn-primary">Verlaufsdaten</button>
+                <button id="susGraeinBtn" class="btn btn-primary">Verlaufsaufzeichnung ein</button>
+                <button id="susGraausBtn" class="btn btn-primary">Verlaufsaufzeichnung aus</button>
+            </div>
+        </fieldset>
 
         <fieldset id="adpaltOptions" style="display: none;">
             <label for="adpaltTime" class="form-label">Uhr:</label>
             <input type="datetime-local" id="adpaltTime" class="form-control">
             <button id="adpaltTimeBtn" class="btn btn-primary mt-2">Zeit senden</button>
             <div class="d-flex flex-wrap gap-2 mt-2">
-                <button id="ramsetBtn" class="btn btn-primary">RAMSET</button>
-                <button id="seriniBtn" class="btn btn-primary">SERINI</button>
                 <button id="giradaBtn" class="btn btn-primary">GIRADA</button>
-                <button id="rsokBtn" class="btn btn-primary">RSOK</button>
                 <button id="milBtn" class="btn btn-primary">MILLIONENSPIEL</button>
+            </div>
+            <div class="mt-3">
+                <label class="form-label" for="ramsetAddress">RAMSET-Datensatz (2 Hex-Zeichen)</label>
+                <input id="ramsetAddress" class="form-control" value="00" maxlength="2" pattern="[0-9A-Fa-f]{2}">
+                <label class="form-label mt-2" for="ramsetData">RAMSET-Daten (Hex, optional)</label>
+                <input id="ramsetData" class="form-control" placeholder="z. B. A5" pattern="[0-9A-Fa-f]*">
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <button id="ramsetReadBtn" class="btn btn-outline-primary">RAM-Datensatz lesen</button>
+                    <button id="ramsetWriteBtn" class="btn btn-outline-danger">RAM-Datensatz schreiben</button>
+                    <button id="ramsetDumpBtn" class="btn btn-outline-secondary">RAMSET-Dump starten</button>
+                </div>
+                <small class="text-muted">Datensätze 00–28 können ausgelesen, bearbeitet und geschrieben werden. Der Dump speichert alle 41 Datensätze.</small>
             </div>
         </fieldset>
 
@@ -161,14 +189,16 @@
 
             <div class="vdai-code-display mt-3">
                 <label for="sendCommandField" class="form-label">Befehl:</label>
-                <input type="text" id="sendCommandField" class="form-control">
+                <input type="text" id="sendCommandField" class="form-control font-monospace" spellcheck="false">
             </div>
         </fieldset>
 
         <button id="sendBtn" disabled class="btn btn-primary my-3">Auslesen starten</button>
 
-        <label for="logArea" class="form-label">Log</label>
-        <textarea id="logArea" readonly style="height: 40em;" class="form-control"></textarea>
+        <div class="mb-3">
+            <label for="logArea" class="form-label">Log</label>
+            <textarea id="logArea" readonly style="height: 40em;" class="form-control font-monospace" spellcheck="false"></textarea>
+        </div>
 
         <a href="index.html" class="btn btn-secondary">Zurück</a>
     </div></div></main>
