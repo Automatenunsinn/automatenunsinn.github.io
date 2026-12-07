@@ -40,6 +40,7 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
             </div>
         </div>
         <button id="connectBtn" class="btn btn-primary mb-3">Verbindung herstellen</button>
+        <button id="disconnectBtn" disabled class="btn btn-danger mb-3">Verbindung trennen</button>
 
         <fieldset id="adpaltOptions" style="display: none;">
             <label for="adpaltTime" class="form-label">Uhr:</label>
@@ -104,14 +105,16 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
 
             <div class="vdai-code-display mt-3">
                 <label for="sendCommandField" class="form-label">Befehl:</label>
-                <input type="text" id="sendCommandField" class="form-control">
+                <input type="text" id="sendCommandField" class="form-control font-monospace" spellcheck="false">
             </div>
         </fieldset>
 
         <button id="sendBtn" disabled class="btn btn-primary my-3">Auslesen starten</button>
 
-        <label for="logArea" class="form-label">Log</label>
-        <textarea id="logArea" readonly style="height: 40em;" class="form-control"></textarea>
+        <div class="mb-3">
+            <label for="logArea" class="form-label">Log</label>
+            <textarea id="logArea" readonly style="height: 40em;" class="form-control font-monospace" spellcheck="false"></textarea>
+        </div>
 
         <a href="index.html" class="btn btn-secondary">Zurück</a>
     </div></div></main>
