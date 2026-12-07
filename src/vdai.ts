@@ -1,13 +1,17 @@
 import abCheck from './abCheck.js';
 import { SerialPort } from './types/webserial.js';
-import { assembleChunks } from './utils/serial.js';
+import { assembleChunks, readLoop } from './utils/serial.js';
 import { downloadBlob, setButtonState } from './utils/ui.js';
 import { buildVdaiCode, formatVdaiPrintout, receiveVdaiPrintout } from './utils/vdai.js';
+import { AdpSusCommand, buildAdpSusCommand } from './utils/adpSus.js';
 
 let port: SerialPort | null = null;
 let connectionAbort: AbortController | null = null;
 let activeRead: Promise<void> | null = null;
 let closing: Promise<void> | null = null;
+let serviceReader: ReturnType<typeof readLoop> | null = null;
+let serviceChunks: Uint8Array[] = [];
+let serviceTimer: ReturnType<typeof setTimeout> | undefined;
 let logBuffer: string[] = [];
 
 const encoder = new TextEncoder();
@@ -31,12 +35,16 @@ function disconnectPort(): Promise<void> {
     if (!connectedPort) return Promise.resolve();
     const disconnectBtn = document.getElementById('disconnectBtn') as HTMLButtonElement;
     disconnectBtn.disabled = true;
+    (document.getElementById('adpsusOptions') as HTMLFieldSetElement).disabled = true;
     (document.getElementById('sendBtn') as HTMLButtonElement).disabled = true;
     connectionAbort?.abort();
     closing = (async () => {
         try {
             // The read owns the stream locks; let its cancellation release them first.
             await activeRead?.catch(() => {});
+            await serviceReader?.stop();
+            serviceReader = null;
+            flushServiceOutput();
             await connectedPort.close();
             port = null;
             connectionAbort = null;
@@ -70,11 +78,39 @@ function updateVisibility(): void {
     const selected = (document.querySelector('input[name="size"]:checked') as HTMLInputElement)?.value;
     (document.getElementById('vdaiOptions') as HTMLFieldSetElement).style.display = selected === 'vdai' ? 'block' : 'none';
     (document.getElementById('adpaltOptions') as HTMLFieldSetElement).style.display = selected === 'adpalt' ? 'block' : 'none';
+    (document.getElementById('adpsusOptions') as HTMLFieldSetElement).style.display = selected === 'adpsus' ? 'block' : 'none';
+    (document.getElementById('sendBtn') as HTMLButtonElement).hidden = selected === 'adpsus';
 }
 
 const baudRateMap: Record<string, number> = {
-    adpalt: 4800, adp: 4800, bally: 110, berg: 110, vdai: 9600
+    adpalt: 4800, adp: 4800, adpsus: 9600, bally: 110, berg: 110, vdai: 9600
 };
+
+function flushServiceOutput(): void {
+    clearTimeout(serviceTimer);
+    if (!serviceChunks.length) return;
+    const data = assembleChunks(serviceChunks, serviceChunks.reduce((sum, chunk) => sum + chunk.length, 0));
+    serviceChunks = [];
+    logReceivedData(data, 'Service-Ausgabe');
+}
+
+async function sendSusCommand(command: AdpSusCommand): Promise<void> {
+    if (!port?.writable || closing || activeRead || !abCheck()
+        || !document.querySelector('input[name="size"][value="adpsus"]:checked')) return;
+    const fieldset = document.getElementById('adpsusOptions') as HTMLFieldSetElement;
+    fieldset.disabled = true;
+    const operation = writeSerial(buildAdpSusCommand(command));
+    activeRead = operation;
+    try {
+        await operation;
+        log(`${command} gesendet.`);
+    } catch (error) {
+        log(`Fehler beim Senden: ${error}`);
+    } finally {
+        if (activeRead === operation) activeRead = null;
+        fieldset.disabled = !port || !!closing || !!connectionAbort?.signal.aborted;
+    }
+}
 
 function getSelectedBaudRate(): number {
     const selected = (document.querySelector('input[name="size"]:checked') as HTMLInputElement)?.value;
@@ -179,6 +215,8 @@ function setupEventListeners(): void {
     document.getElementById('rsokBtn')!.addEventListener('click', () => sendCommand('RSOK'));
     document.getElementById('milBtn')!.addEventListener('click', () => sendCommand('MILLIONENSPIEL'));
     document.getElementById('disconnectBtn')!.addEventListener('click', () => { void disconnectPort(); });
+    document.getElementById('susMillioBtn')!.addEventListener('click', () => { void sendSusCommand('MILLIO'); });
+    document.getElementById('susRaminiBtn')!.addEventListener('click', () => { void sendSusCommand('RAMINI'); });
 
     document.getElementById('connectBtn')!.addEventListener('click', async () => {
         const connectBtn = document.getElementById('connectBtn') as HTMLButtonElement;
@@ -193,6 +231,14 @@ function setupEventListeners(): void {
             log(`Port öffnen (${baudRate} baud)...`);
             await port.open({ baudRate, dataBits: selectedLegacyPrinter() ? 7 : 8, stopBits: 1, parity: 'none' });
             connectionAbort = new AbortController();
+            if (document.querySelector('input[name="size"][value="adpsus"]:checked')) {
+                serviceReader = readLoop(port, chunk => {
+                    serviceChunks.push(chunk);
+                    clearTimeout(serviceTimer);
+                    serviceTimer = setTimeout(flushServiceOutput, 200);
+                }, error => log(`Fehler beim Empfang: ${error}`));
+                (document.getElementById('adpsusOptions') as HTMLFieldSetElement).disabled = !abCheck();
+            }
             connectBtn.disabled = true;
             (document.getElementById('disconnectBtn') as HTMLButtonElement).disabled = false;
             setButtonState(connectBtn, 'success');

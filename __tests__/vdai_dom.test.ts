@@ -36,9 +36,10 @@ async function settle(): Promise<void> {
 }
 
 function mockPort() {
+    let controller!: ReadableStreamDefaultController<Uint8Array>;
     const cancel = jest.fn();
     const write = jest.fn();
-    const readable = new ReadableStream<Uint8Array>({ cancel });
+    const readable = new ReadableStream<Uint8Array>({ start(value) { controller = value; }, cancel });
     const writable = new WritableStream<Uint8Array>({ write });
     const port: SerialPort = {
         readable, writable, getInfo: () => ({}), open: jest.fn(),
@@ -47,7 +48,7 @@ function mockPort() {
             expect(writable.locked).toBe(false);
         })
     };
-    return { port, cancel, write };
+    return { port, cancel, write, controller };
 }
 
 test('disconnects an idle connection and enables reconnecting', async () => {
@@ -94,4 +95,40 @@ test.each(['vdai', 'adp', 'bally'])('disconnects a pending %s read before closin
     expect(log).toContain('Auslesen abgebrochen.');
     expect(log).not.toContain('Fehler');
     expect(write.mock.calls.some(([data]) => data.length === 1 && data[0] === 0x16)).toBe(false);
+});
+
+test('SuS service buttons use 9600 8N1, keep the connection open, display replies and disconnect cleanly', async () => {
+    const { port, write, cancel, controller } = mockPort();
+    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    const radio = dom.window.document.getElementById('size-adpsus') as HTMLInputElement;
+    radio.checked = true;
+    radio.dispatchEvent(new dom.window.Event('change'));
+    const options = dom.window.document.getElementById('adpsusOptions') as HTMLFieldSetElement;
+    expect(options.style.display).toBe('block');
+    expect(options.disabled).toBe(true);
+    expect(button('sendBtn').hidden).toBe(true);
+    button('connectBtn').click();
+    await settle();
+    expect(port.open).toHaveBeenCalledWith({ baudRate: 9600, dataBits: 8, stopBits: 1, parity: 'none' });
+    expect(options.disabled).toBe(false);
+    button('susMillioBtn').click();
+    await settle();
+    button('susRaminiBtn').click();
+    await settle();
+    expect(write.mock.calls.map(([data]) => new TextDecoder().decode(data))).toEqual([
+        '\x1bXMILLIO\n', '\x1bXRAMINI\n'
+    ]);
+    expect(port.close).not.toHaveBeenCalled();
+    controller.enqueue(new TextEncoder().encode('\x11 \n\x02MEGA FIFTY-FIVE   F1\nDATE: 07 12 26 20 30\r'));
+    await settle();
+    button('disconnectBtn').click();
+    await settle();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(port.close).toHaveBeenCalledTimes(1);
+    expect(options.disabled).toBe(true);
+    const log = (dom.window.document.getElementById('logArea') as HTMLTextAreaElement).value;
+    expect(log).toContain('MEGA FIFTY-FIVE   F1');
+    expect(log).toContain('DATE: 07 12 26 20 30');
+    expect(log).not.toContain('\x02');
+    expect(button('connectBtn').disabled).toBe(false);
 });

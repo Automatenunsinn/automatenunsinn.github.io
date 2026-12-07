@@ -27,6 +27,10 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
                 <label class="form-check-label" for="size-adp">ADP (91er)</label>
             </div>
             <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="size" id="size-adpsus" value="adpsus">
+                <label class="form-check-label" for="size-adpsus">ADP SuS</label>
+            </div>
+            <div class="form-check form-check-inline">
                 <input class="form-check-input" type="radio" name="size" id="size-bally" value="bally">
                 <label class="form-check-label" for="size-bally">Bally (vor Eurotec)</label>
             </div>
@@ -40,7 +44,15 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
             </div>
         </div>
         <button id="connectBtn" class="btn btn-primary mb-3">Verbindung herstellen</button>
-        <button id="disconnectBtn" disabled class="btn btn-danger mb-3">Verbindung trennen</button>
+        <button id="disconnectBtn" disabled class="btn btn-secondary mb-3">Verbindung trennen</button>
+
+        <fieldset id="adpsusOptions" disabled style="display: none;" class="mb-3">
+            <legend>ADP SuS</legend>
+            <div class="d-flex flex-wrap gap-2">
+                <button id="susMillioBtn" class="btn btn-primary">Dauerlauf</button>
+                <button id="susRaminiBtn" class="btn btn-primary">Initialisieren</button>
+            </div>
+        </fieldset>
 
         <fieldset id="adpaltOptions" style="display: none;">
             <label for="adpaltTime" class="form-label">Uhr:</label>
