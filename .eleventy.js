@@ -28,7 +28,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addCollection('htmlPages', (collectionApi) =>
     collectionApi.getFilteredByGlob('**/*.html')
   );
-  eleventyConfig.addFilter('isoDate', (date) => date.toISOString());
+  eleventyConfig.addFilter('isoDate', (date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z'));
   eleventyConfig.addGlobalData('foulErrors', () => {
     const result = require('papaparse').parse(
       fs.readFileSync(path.join(root, 'src/foul.csv'), 'utf8'),
