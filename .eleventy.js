@@ -51,6 +51,9 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ 'public/favicon.ico': 'favicon.ico' });
   eleventyConfig.addPassthroughCopy({ 'public/favicon.png': 'favicon.png' });
   eleventyConfig.addPassthroughCopy({ 'public/manifest.json': 'manifest.json' });
+  eleventyConfig.addPassthroughCopy({
+    'public/googlef472134981b186d5.html': 'googlef472134981b186d5.html'
+  });
   eleventyConfig.addPassthroughCopy({ 'src/sw.js': 'sw.js' });
   eleventyConfig.addPassthroughCopy({ 'src/listcrc.tsv': 'listcrc.tsv' });
   eleventyConfig.addPassthroughCopy({ 'src/ptb.csv': 'ptb.csv' });
