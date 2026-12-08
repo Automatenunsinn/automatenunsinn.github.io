@@ -8,7 +8,7 @@ function escapeHtml(value) {
 /**
  * Renders the parts list as a static HTML table string. This is the single
  * source of truth for the table markup and is used at build time (so the table
- * is part of teileliste.html and indexable by search engines) — at runtime only
+ * is part of teileliste.html and indexable by search engines) - at runtime only
  * the sorting behaviour is attached to the already-rendered table.
  */
 export function renderTeileTable(tsv) {

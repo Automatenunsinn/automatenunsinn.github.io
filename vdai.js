@@ -294,7 +294,7 @@ async function runRamsetRecord(write) {
     const recordIndex = Number.parseInt(address, 16);
     if (!/^[0-9A-F]{2}$/.test(address) || recordIndex > 0x28
         || (write && (!/^(?:[0-9A-F]{2})+$/.test(data)))) {
-        log('RAMSET: Index muss 00–28 sein. Schreibdaten müssen aus Bytepaaren in Hex bestehen.');
+        log('RAMSET: Index muss 00-28 sein. Schreibdaten müssen aus Bytepaaren in Hex bestehen.');
         return;
     }
     const options = document.getElementById('adpaltOptions');
