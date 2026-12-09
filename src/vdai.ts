@@ -2,7 +2,10 @@ import abCheck from './abCheck.js';
 import { SerialPort } from './types/webserial.js';
 import { assembleChunks, readLoop } from './utils/serial.js';
 import { downloadBlob, setButtonState } from './utils/ui.js';
-import { buildVdaiCode, formatVdaiPrintout, receiveVdaiPrintout } from './utils/vdai.js';
+import {
+    buildVdaiCode, formatVdaiComputerReadout, formatVdaiPrintout,
+    receiveVdaiComputerReadout, receiveVdaiPrintout
+} from './utils/vdai.js';
 import { AdpSusCommand, buildAdpSusCommand } from './utils/adpSus.js';
 
 let port: SerialPort | null = null;
@@ -76,7 +79,10 @@ function updateVdaiCode(): void {
 
 function updateVisibility(): void {
     const selected = (document.querySelector('input[name="size"]:checked') as HTMLInputElement)?.value;
+    const computerReadout = (document.getElementById('vdaiProtocol') as HTMLSelectElement).value === 'computer';
     (document.getElementById('vdaiOptions') as HTMLFieldSetElement).style.display = selected === 'vdai' ? 'block' : 'none';
+    (document.getElementById('vdaiComputerOptions') as HTMLDivElement).hidden = !computerReadout;
+    (document.getElementById('vdaiPrinterOptions') as HTMLDivElement).hidden = computerReadout;
     (document.getElementById('adpaltOptions') as HTMLFieldSetElement).style.display = selected === 'adpalt' ? 'block' : 'none';
     (document.getElementById('adpsusOptions') as HTMLFieldSetElement).style.display = selected === 'adpsus' ? 'block' : 'none';
     (document.getElementById('sendBtn') as HTMLButtonElement).hidden = selected === 'adpsus';
@@ -114,7 +120,15 @@ async function sendSusCommand(command: AdpSusCommand): Promise<void> {
 
 function getSelectedBaudRate(): number {
     const selected = (document.querySelector('input[name="size"]:checked') as HTMLInputElement)?.value;
+    if (selected === 'vdai' && (document.getElementById('vdaiProtocol') as HTMLSelectElement).value === 'computer') {
+        return Number((document.getElementById('vdaiComputerBaud') as HTMLSelectElement).value);
+    }
     return baudRateMap[selected] || 9600;
+}
+
+function selectedVdaiComputerReadout(): boolean {
+    return (document.querySelector('input[name="size"]:checked') as HTMLInputElement)?.value === 'vdai'
+        && (document.getElementById('vdaiProtocol') as HTMLSelectElement).value === 'computer';
 }
 
 function writeSerial(data: Uint8Array | string): Promise<void> {
@@ -350,6 +364,7 @@ function setupEventListeners(): void {
     });
 
     document.getElementsByName('size').forEach(el => el.addEventListener('change', updateVisibility));
+    document.getElementById('vdaiProtocol')!.addEventListener('change', updateVisibility);
 
     document.getElementById('adpaltTimeBtn')!.addEventListener('click', syncTime);
     document.getElementById('ramsetDumpBtn')!.addEventListener('click', startRamsetDump);
@@ -378,7 +393,13 @@ function setupEventListeners(): void {
             port = await navigator.serial.requestPort();
             const baudRate = getSelectedBaudRate();
             log(`Port öffnen (${baudRate} baud)...`);
-            await port.open({ baudRate, dataBits: selectedLegacyPrinter() ? 7 : 8, stopBits: 1, parity: 'none' });
+            const computerReadout = selectedVdaiComputerReadout();
+            await port.open({
+                baudRate,
+                dataBits: computerReadout || selectedLegacyPrinter() ? 7 : 8,
+                stopBits: 1,
+                parity: computerReadout ? 'even' : 'none'
+            });
             connectionAbort = new AbortController();
             if (document.querySelector('input[name="size"][value="adpsus"]:checked')) {
                 serviceReader = readLoop(port, chunk => {
@@ -415,7 +436,9 @@ function setupEventListeners(): void {
             if (selected === 'adp') {
                 activeRead = runEinsatProtocol(signal);
             } else if (selected === 'vdai') {
-                activeRead = readPrintOutput(signal);
+                activeRead = selectedVdaiComputerReadout()
+                    ? readComputerOutput(signal)
+                    : readPrintOutput(signal);
             } else {
                 activeRead = readLegacyPrintOutput(signal);
             }
@@ -451,6 +474,30 @@ async function readPrintOutput(signal: AbortSignal): Promise<void> {
         if (totalLength) {
             const fullData = assembleChunks(chunks, totalLength);
             logReceivedData(fullData, complete ? 'Ausdruck' : 'Unvollständiger Ausdruck');
+            downloadResult(fullData);
+        }
+    }
+}
+
+async function readComputerOutput(signal: AbortSignal): Promise<void> {
+    if (!port) return;
+    const chunks: Uint8Array[] = [];
+    let totalLength = 0;
+    let complete = false;
+    const configuration = (document.getElementById('vdaiComputerConfig') as HTMLSelectElement).value;
+    try {
+        await receiveVdaiComputerReadout(port, configuration, chunk => {
+            chunks.push(chunk);
+            totalLength += chunk.length;
+        }, log, 5000, signal);
+        complete = true;
+    } finally {
+        if (totalLength) {
+            const fullData = assembleChunks(chunks, totalLength);
+            log(`--- ${complete ? 'VDAI-Messrechner-Ausgabe' : 'Unvollständige VDAI-Messrechner-Ausgabe'} ---`);
+            log(formatVdaiComputerReadout(fullData));
+            log(`--- Ende ---`);
+            log(`Insgesamt ${fullData.length} Bytes empfangen.`);
             downloadResult(fullData);
         }
     }

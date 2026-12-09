@@ -132,3 +132,21 @@ test('SuS service buttons use 9600 8N1, keep the connection open, display replie
     expect(log).not.toContain('\x02');
     expect(button('connectBtn').disabled).toBe(false);
 });
+
+test('Eurotec computer-readout mode opens with the documented serial format and baud rate', async () => {
+    const { port } = mockPort();
+    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    (dom.window.document.getElementById('size-vdai') as HTMLInputElement).checked = true;
+    const protocol = dom.window.document.getElementById('vdaiProtocol') as HTMLSelectElement;
+    protocol.value = 'computer';
+    protocol.dispatchEvent(new dom.window.Event('change'));
+    (dom.window.document.getElementById('vdaiComputerBaud') as HTMLSelectElement).value = '19200';
+
+    expect((dom.window.document.getElementById('vdaiComputerOptions') as HTMLDivElement).hidden).toBe(false);
+    expect((dom.window.document.getElementById('vdaiPrinterOptions') as HTMLDivElement).hidden).toBe(true);
+    button('connectBtn').click();
+    await settle();
+    expect(port.open).toHaveBeenCalledWith({ baudRate: 19200, dataBits: 7, stopBits: 1, parity: 'even' });
+    button('disconnectBtn').click();
+    await settle();
+});

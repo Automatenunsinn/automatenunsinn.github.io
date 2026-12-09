@@ -62,10 +62,40 @@ test.each([false, true])('receives and acknowledges the printout with fragmented
     const chunks: Uint8Array[] = [];
     await receiveVdaiPrintout(port, buildVdaiCode(options), chunk => chunks.push(chunk), jest.fn());
     expect(writes.map(data => Array.from(data))).toEqual([
-        [0x05, 0x1b], Array.from(encoder.encode('S01010101lES     \n')), [0x16]
+        [0x05], Array.from(encoder.encode('\x1bS01010101lES     \n')), [0x16]
     ]);
     expect(assembleChunks(chunks, chunks.reduce((sum, chunk) => sum + chunk.length, 0))).toEqual(printout);
     expect(cancel).toHaveBeenCalledTimes(1);
+    await port.close();
+});
+
+test('receives computer readout identification, configures the test mode and requests records', async () => {
+    const writes: Uint8Array[] = [];
+    let controller!: ReadableStreamDefaultController<Uint8Array>;
+    const readable = new ReadableStream<Uint8Array>({ start(value) { controller = value; } });
+    const writable = new WritableStream<Uint8Array>({
+        write(data) {
+            writes.push(data.slice());
+            if (writes.length === 1) controller.enqueue(encoder.encode('\x1bPGLORIA\n'));
+            if (writes.length === 2) controller.enqueue(encoder.encode('\x1bM3\n'));
+            if (writes.length === 3) controller.enqueue(encoder.encode('SALDO (1): 100\x03\x1bD\n'));
+        }
+    });
+    const port: SerialPort = {
+        readable, writable, open: jest.fn(), getInfo: () => ({}),
+        close: jest.fn(async () => {
+            expect(readable.locked).toBe(false);
+            expect(writable.locked).toBe(false);
+        })
+    };
+    const chunks: Uint8Array[] = [];
+    const { receiveVdaiComputerReadout } = await import('../src/utils/vdai');
+    await receiveVdaiComputerReadout(port, '3', chunk => chunks.push(chunk), jest.fn());
+    expect(writes.map(data => Array.from(data))).toEqual([
+        [0x05, 0x0a], [0x1b, 0x4d, 0x33, 0x0a], [0x11, 0x0a]
+    ]);
+    expect(assembleChunks(chunks, chunks.reduce((sum, chunk) => sum + chunk.length, 0)))
+        .toEqual(encoder.encode('SALDO (1): 100\x03\x1bD\n'));
     await port.close();
 });
 

@@ -83,6 +83,28 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
         </fieldset>
 
         <fieldset id="vdaiOptions">
+            <div class="mb-3">
+                <label class="form-label" for="vdaiProtocol">Übertragungsart</label>
+                <select id="vdaiProtocol" class="form-select">
+                    <option value="printer">VDAI-Drucker</option>
+                    <option value="computer">VDAI-Messrechner (Technische Richtlinie 4.0)</option>
+                </select>
+            </div>
+            <div id="vdaiComputerOptions" hidden class="mb-3">
+                <label class="form-label" for="vdaiComputerConfig">Prüfkonfiguration</label>
+                <select id="vdaiComputerConfig" class="form-select">
+                    <option value="1">A – ohne Löschen</option>
+                    <option value="2">A – mit Löschen</option>
+                    <option value="3">B</option>
+                    <option value="4">C</option>
+                </select>
+                <label class="form-label mt-2" for="vdaiComputerBaud">Übertragungsgeschwindigkeit</label>
+                <select id="vdaiComputerBaud" class="form-select">
+                    <option value="9600">9600 Bit/s</option>
+                    <option value="19200">19 200 Bit/s</option>
+                </select>
+            </div>
+            <div id="vdaiPrinterOptions">
             <div class="row row-cols-1 row-cols-md-2 g-3">
                 <div class="col p-3 bg-secondary bg-opacity-10 rounded-3">
                     <div class="form-check">
@@ -133,6 +155,7 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
             <div class="vdai-code-display mt-3">
                 <label for="sendCommandField" class="form-label">Befehl:</label>
                 <input type="text" id="sendCommandField" class="form-control font-monospace" spellcheck="false">
+            </div>
             </div>
         </fieldset>
 
