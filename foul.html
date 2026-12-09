@@ -101,11 +101,6 @@
               </tr>
               
               <tr>
-                <th scope="row"><span class="error-code-display">dIP / F_dIP</span></th>
-                <td>Störung im Bereich des Banknoten-Dispensers.</td>
-              </tr>
-              
-              <tr>
                 <th scope="row"><span class="error-code-display">dIPFE</span></th>
                 <td>Dispenserfehler.</td>
               </tr>
@@ -113,6 +108,11 @@
               <tr>
                 <th scope="row"><span class="error-code-display">EPr</span></th>
                 <td>Fehler der EPROM-/Programmspeicherprüfung.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_100</span></th>
+                <td>Interner numerischer Fehlercode.</td>
               </tr>
               
               <tr>
@@ -167,12 +167,12 @@
               
               <tr>
                 <th scope="row"><span class="error-code-display">F_bA</span></th>
-                <td>Fehler im Banknotenakzeptor-/Dispenserbereich. Sperre nach Ablauf eines gespeicherten Rückwärtszählers: bei Null bleibt das Programm im Anzeige-/Wartezyklus. Als weitere Ursache nennt die ergänzende Fehlerliste ein defektes Spielmodul.</td>
+                <td>Der Merkur Dispenser wurde getauscht. Freischalten mit dem Servicemenü + Ausdruck mit Löschen.</td>
               </tr>
               
               <tr>
                 <th scope="row"><span class="error-code-display">F_bd</span></th>
-                <td>Fehler im Banknotenakzeptor-/Dispenserbereich.</td>
+                <td>Eine Unterbrechung der Kommunikation zwischen Dispenser und CPU wurde festgestellt. Abhilfe: Staplerkasse raus/rein</td>
               </tr>
               
               <tr>
@@ -187,7 +187,7 @@
               
               <tr>
                 <th scope="row"><span class="error-code-display">F_dA</span></th>
-                <td>Fehler im Dispenserbereich, DISPENSER KOMMUNIKATIONSFEHLER. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.</td>
+                <td>Der Merkur Dispenser wurde getauscht. Freischalten mit dem Servicemenü + Ausdruck mit Löschen.</td>
               </tr>
               
               <tr>
@@ -197,7 +197,12 @@
               
               <tr>
                 <th scope="row"><span class="error-code-display">F_dd</span></th>
-                <td>Fehler im Dispenser-/Auszahlungsbereich. Fehler an der Staplerkasse. Staplerkasse kurz entnehmen und wieder einsetzen.</td>
+                <td>Eine Unterbrechung der Kommunikation zwischen Dispenser und CPU wurde festgestellt. Abhilfe: Staplerkasse raus/rein</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_dIP / dIP</span></th>
+                <td>Störung im Bereich des Banknoten-Dispensers.</td>
               </tr>
               
               <tr>
@@ -207,7 +212,7 @@
               
               <tr>
                 <th scope="row"><span class="error-code-display">F_dP / dP</span></th>
-                <td>Störung im Akzeptor-/Dispenserbereich.</td>
+                <td>Eine Unterbrechung der Kommunikation zwischen Geldwechsler und CPU wurde festgestellt. Abhilfe: freischaltung im Wechslermenü</td>
               </tr>
               
               <tr>
@@ -217,7 +222,7 @@
               
               <tr>
                 <th scope="row"><span class="error-code-display">F_In / In</span></th>
-                <td>Initialisierung erforderlich beziehungsweise Initialisierungszustand fehlerhaft. Initialisierung mit Servicetastatur oder Inistecker erforderlich.</td>
+                <td>Initialisierung mit Servicetastatur oder Inistecker erforderlich.</td>
               </tr>
               
               <tr>
@@ -312,12 +317,17 @@
               
               <tr>
                 <th scope="row"><span class="error-code-display">F_UAF</span></th>
-                <td>Fehlercode im Akzeptor-/Auszahlungsbereich. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.</td>
+                <td>unverschlüsselter Akzeptor eingebaut, verschlüsselten einsetzen</td>
               </tr>
               
               <tr>
                 <th scope="row"><span class="error-code-display">F_UE</span></th>
                 <td>Störung der Münzeinheit. Fehler der Überlauflichtschranke in der Münzeinheit.</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="error-code-display">F_UHr / UHr</span></th>
+                <td>Uhr-/Zeitfehler, Echtzeituhr beziehungsweise Zeitdaten prüfen. Mögliche Ursache: leere Batterie, fehlerhafter Uhrbaustein.</td>
               </tr>
               
               <tr>
@@ -371,11 +381,6 @@
               </tr>
               
               <tr>
-                <th scope="row"><span class="error-code-display">UHr / F_UHr</span></th>
-                <td>Uhr-/Zeitfehler, Echtzeituhr beziehungsweise Zeitdaten prüfen. Programm wechselt in eine wiederholte Fehleranzeige. Mögliche Ursache: leere Batterie, fehlerhafter Uhrbaustein.</td>
-              </tr>
-              
-              <tr>
                 <th scope="row"><span class="error-code-display">CE1</span></th>
                 <td>Fehleranzeige „FOUL CE1“ ist in der Firmware belegt.</td>
               </tr>
@@ -398,11 +403,6 @@
               <tr>
                 <th scope="row"><span class="error-code-display">COU</span></th>
                 <td>Fehleranzeige „FOUL COU“ ist in der Firmware belegt.</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="error-code-display">F_100</span></th>
-                <td>Interner numerischer Fehlercode.</td>
               </tr>
               
               <tr>
