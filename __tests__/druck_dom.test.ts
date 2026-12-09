@@ -11,11 +11,11 @@ const globals = ['window', 'document', 'navigator'] as const;
 const originals = globals.map(name => Object.getOwnPropertyDescriptor(globalThis, name));
 
 beforeEach(() => {
-    dom = new JSDOM(readFileSync('src/pages/vdai.html', 'utf8'), { url: 'http://localhost/vdai.html' });
+    dom = new JSDOM(readFileSync('src/pages/druck.html', 'utf8'), { url: 'http://localhost/druck.html' });
     for (const name of globals) {
         Object.defineProperty(globalThis, name, { value: dom.window[name], configurable: true });
     }
-    jest.isolateModules(() => { require('../src/vdai'); });
+    jest.isolateModules(() => { require('../src/druck'); });
 });
 
 afterEach(() => {
