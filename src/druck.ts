@@ -509,6 +509,11 @@ function selectedLegacyPrinter(): boolean {
 
 async function readLegacyPrintOutput(signal: AbortSignal): Promise<void> {
     if (!port?.readable) return;
+    const bergmannPrinter = !!document.querySelector('input[name="size"]:checked[value="berg"]');
+    if (bergmannPrinter) {
+        await port.setSignals?.({ dataTerminalReady: false });
+        await port.setSignals?.({ dataTerminalReady: true });
+    }
     const reader = port.readable.getReader();
     const cancelRead = (): void => { void reader.cancel().catch(() => {}); };
     signal.addEventListener('abort', cancelRead, { once: true });
@@ -541,6 +546,7 @@ async function readLegacyPrintOutput(signal: AbortSignal): Promise<void> {
             await reader.cancel();
         } finally {
             reader.releaseLock();
+            if (bergmannPrinter) await port.setSignals?.({ dataTerminalReady: false });
         }
     }
 }

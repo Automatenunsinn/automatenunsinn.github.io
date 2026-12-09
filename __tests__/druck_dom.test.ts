@@ -42,7 +42,7 @@ function mockPort() {
     const readable = new ReadableStream<Uint8Array>({ start(value) { controller = value; }, cancel });
     const writable = new WritableStream<Uint8Array>({ write });
     const port: SerialPort = {
-        readable, writable, getInfo: () => ({}), open: jest.fn(),
+        readable, writable, getInfo: () => ({}), open: jest.fn(), setSignals: jest.fn(),
         close: jest.fn(async () => {
             expect(readable.locked).toBe(false);
             expect(writable.locked).toBe(false);
@@ -95,6 +95,29 @@ test.each(['vdai', 'adp', 'bally'])('disconnects a pending %s read before closin
     expect(log).toContain('Auslesen abgebrochen.');
     expect(log).not.toContain('Fehler');
     expect(write.mock.calls.some(([data]) => data.length === 1 && data[0] === 0x16)).toBe(false);
+});
+
+test('pulses DTR to trigger the Alte Bergmann printout and deasserts it after disconnect', async () => {
+    const { port, controller } = mockPort();
+    const setSignals = port.setSignals as jest.Mock;
+    setSignals.mockImplementation(async ({ dataTerminalReady }: { dataTerminalReady: boolean }) => {
+        if (dataTerminalReady) {
+            controller.enqueue(new TextEncoder().encode('BERGMANN printout'));
+            controller.close();
+        }
+    });
+    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    (dom.window.document.getElementById('size-berg') as HTMLInputElement).checked = true;
+    (dom.window.document.getElementById('size-vdai') as HTMLInputElement).checked = false;
+    button('connectBtn').click();
+    await settle();
+    button('sendBtn').click();
+    await settle();
+
+    expect(setSignals.mock.calls.map(([signals]) => signals)).toEqual([
+        { dataTerminalReady: false }, { dataTerminalReady: true }, { dataTerminalReady: false }
+    ]);
+    expect(port.close).toHaveBeenCalledTimes(1);
 });
 
 test('SuS service buttons use 9600 8N1, keep the connection open, display replies and disconnect cleanly', async () => {
