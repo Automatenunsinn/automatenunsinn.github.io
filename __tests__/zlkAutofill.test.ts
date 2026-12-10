@@ -52,10 +52,10 @@ test('removes redundant ALSUNA and LED aliases', () => {
 });
 
 test('selects mixed-case keys from PTB names', () => {
-    bauartMap['1234'] = 'Ergoline M88';
+    bauartMap['1234'] = 'M88 ERGOLINE';
     (document.getElementById('serialInput') as HTMLInputElement).value = '123412345';
     autoSelectMachine();
-    expect((document.getElementById('machineSelect') as HTMLSelectElement).value).toBe('Ergoline M88');
+    expect((document.getElementById('machineSelect') as HTMLSelectElement).value).toBe('M88 Ergoline');
 });
 
 test('uses the PTB ID when different models share a game name', () => {
