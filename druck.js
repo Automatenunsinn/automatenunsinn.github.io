@@ -1,7 +1,7 @@
 import abCheck from './abCheck.js';
 import { assembleChunks, readLoop } from './utils/serial.js';
 import { downloadBlob, setButtonState } from './utils/ui.js';
-import { buildVdaiCode, formatVdaiPrintout, receiveVdaiPrintout } from './utils/vdai.js';
+import { buildVdaiBooking, buildVdaiCode, formatVdaiComputerReadout, formatVdaiPrintout, receiveVdaiComputerReadout, receiveVdaiPrintout } from './utils/vdai.js';
 import { buildAdpSusCommand } from './utils/adpSus.js';
 let port = null;
 let connectionAbort = null;
@@ -11,6 +11,7 @@ let serviceReader = null;
 let serviceChunks = [];
 let serviceTimer;
 let logBuffer = [];
+let computerSession = null;
 const encoder = new TextEncoder();
 const logArea = document.getElementById('logArea');
 const sendCommandField = document.getElementById('sendCommandField');
@@ -34,6 +35,7 @@ function disconnectPort() {
     document.getElementById('adpsusOptions').disabled = true;
     document.getElementById('sendBtn').disabled = true;
     connectionAbort?.abort();
+    setComputerControls(false);
     closing = (async () => {
         try {
             // The read owns the stream locks; let its cancellation release them first.
@@ -45,6 +47,7 @@ function disconnectPort() {
             port = null;
             connectionAbort = null;
             log('Verbindung geschlossen.');
+            lockComputerSettings(false);
             const connectBtn = document.getElementById('connectBtn');
             connectBtn.disabled = false;
             setButtonState(connectBtn, 'default');
@@ -72,10 +75,77 @@ function updateVdaiCode() {
 }
 function updateVisibility() {
     const selected = document.querySelector('input[name="size"]:checked')?.value;
+    const computerReadout = document.getElementById('vdaiProtocol').value === 'computer';
     document.getElementById('vdaiOptions').style.display = selected === 'vdai' ? 'block' : 'none';
+    document.getElementById('vdaiComputerOptions').hidden = !computerReadout;
+    document.getElementById('vdaiPrinterOptions').hidden = computerReadout;
     document.getElementById('adpaltOptions').style.display = selected === 'adpalt' ? 'block' : 'none';
     document.getElementById('adpsusOptions').style.display = selected === 'adpsus' ? 'block' : 'none';
     document.getElementById('sendBtn').hidden = selected === 'adpsus';
+    document.getElementById('sendBtn').textContent = selected === 'vdai' && computerReadout ? 'Messung starten' : 'Auslesen';
+    const mode = document.getElementById('vdaiComputerConfig').value;
+    document.getElementById('vdaiBookingControls').hidden = !['1', '2'].includes(mode);
+    document.getElementById('vdaiReplyControls').hidden = mode !== '3';
+    document.getElementById('vdaiModeHelp').textContent = {
+        '1': 'A: Testbuchungen an die interne Kontrolleinrichtung senden, ohne deren Speicher zu löschen.',
+        '2': 'A: Die Speicher der Kontrolleinrichtung werden beim Einstieg und beim Verlassen gelöscht.',
+        '3': 'B: Die Spielsteuerung arbeitet mit dem Messcomputer als externer Kontrolleinrichtung. Anfragen manuell genehmigen oder ablehnen.',
+        '4': 'C: Buchungsanfragen, KE-Antworten und Geldspeicherstände fortlaufend beobachten.'
+    }[mode] ?? '';
+    updateBookingKind();
+}
+function lockComputerSettings(locked) {
+    for (const id of ['vdaiProtocol', 'vdaiComputerConfig', 'vdaiComputerBaud']) {
+        document.getElementById(id).disabled = locked;
+    }
+}
+function setComputerControls(ready) {
+    document.getElementById('vdaiBookingControls').disabled = !ready;
+    document.getElementById('vdaiReplyControls').disabled = true;
+    document.getElementById('vdaiComputerStop').disabled = !ready;
+    document.getElementById('vdaiBookingSend').disabled = !ready;
+    if (!ready)
+        computerSession = null;
+}
+function updateBookingKind() {
+    const win = document.getElementById('vdaiBookingKind').value === 'win';
+    document.getElementById('vdaiBookingAmount').max = win ? '2999' : '299';
+    const paused = document.getElementById('vdaiBookingPaused');
+    paused.disabled = win;
+    if (win)
+        paused.checked = false;
+}
+async function sendComputerBooking() {
+    if (!computerSession)
+        return;
+    try {
+        const timeField = document.getElementById('vdaiBookingTime');
+        const amountField = document.getElementById('vdaiBookingAmount');
+        if (!timeField.reportValidity() || !amountField.reportValidity())
+            return;
+        const input = timeField.value;
+        const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d)0{0,2})?)?$/.exec(input);
+        if (!match)
+            throw new Error('Bitte einen Prüfzeitpunkt eingeben.');
+        const timestamp = match[1].slice(-2) + match[2] + match[3] + match[4] + match[5] + (match[6] ?? '00') + (match[7] ?? '0');
+        const record = buildVdaiBooking(document.getElementById('vdaiBookingKind').value, Number(amountField.value), timestamp, document.getElementById('vdaiBookingPaused').checked);
+        await computerSession.sendBooking(record);
+        log('Buchungsanfrage gesendet: ' + record);
+    }
+    catch (error) {
+        log(String(error));
+    }
+}
+async function replyComputerBooking(allow) {
+    try {
+        if (!computerSession)
+            return;
+        await computerSession.reply(allow);
+        log(allow ? 'Buchung genehmigt.' : 'Buchung abgelehnt.');
+    }
+    catch (error) {
+        log(String(error));
+    }
 }
 const baudRateMap = {
     adpalt: 4800, adp: 4800, adpsus: 9600, bally: 110, berg: 110, vdai: 9600
@@ -111,7 +181,14 @@ async function sendSusCommand(command) {
 }
 function getSelectedBaudRate() {
     const selected = document.querySelector('input[name="size"]:checked')?.value;
+    if (selected === 'vdai' && document.getElementById('vdaiProtocol').value === 'computer') {
+        return Number(document.getElementById('vdaiComputerBaud').value);
+    }
     return baudRateMap[selected] || 9600;
+}
+function selectedVdaiComputerReadout() {
+    return document.querySelector('input[name="size"]:checked')?.value === 'vdai'
+        && document.getElementById('vdaiProtocol').value === 'computer';
 }
 function writeSerial(data) {
     if (!port?.writable)
@@ -360,6 +437,13 @@ function setupEventListeners() {
         el.addEventListener('change', () => { updateVdaiCode(); });
     });
     document.getElementsByName('size').forEach(el => el.addEventListener('change', updateVisibility));
+    document.getElementById('vdaiProtocol').addEventListener('change', updateVisibility);
+    document.getElementById('vdaiComputerConfig').addEventListener('change', updateVisibility);
+    document.getElementById('vdaiBookingKind').addEventListener('change', updateBookingKind);
+    document.getElementById('vdaiBookingSend').addEventListener('click', () => { void sendComputerBooking(); });
+    document.getElementById('vdaiReplyYes').addEventListener('click', () => { void replyComputerBooking(true); });
+    document.getElementById('vdaiReplyNo').addEventListener('click', () => { void replyComputerBooking(false); });
+    document.getElementById('vdaiComputerStop').addEventListener('click', () => { void disconnectPort(); });
     document.getElementById('adpaltTimeBtn').addEventListener('click', syncTime);
     document.getElementById('ramsetDumpBtn').addEventListener('click', startRamsetDump);
     document.getElementById('ramsetReadBtn').addEventListener('click', () => { void runRamsetRecord(false); });
@@ -379,13 +463,20 @@ function setupEventListeners() {
         const connectBtn = document.getElementById('connectBtn');
         const sendBtn = document.getElementById('sendBtn');
         lockDeviceSelection();
+        lockComputerSettings(true);
         connectBtn.disabled = true;
         try {
             log('Serieller Port anfordern...');
             port = await navigator.serial.requestPort();
             const baudRate = getSelectedBaudRate();
             log(`Port öffnen (${baudRate} baud)...`);
-            await port.open({ baudRate, dataBits: selectedLegacyPrinter() ? 7 : 8, stopBits: 1, parity: 'none' });
+            const computerReadout = selectedVdaiComputerReadout();
+            await port.open({
+                baudRate,
+                dataBits: computerReadout || selectedLegacyPrinter() ? 7 : 8,
+                stopBits: 1,
+                parity: computerReadout ? 'even' : 'none'
+            });
             connectionAbort = new AbortController();
             if (document.querySelector('input[name="size"][value="adpsus"]:checked')) {
                 serviceReader = readLoop(port, chunk => {
@@ -403,6 +494,7 @@ function setupEventListeners() {
         }
         catch (error) {
             port = null;
+            lockComputerSettings(false);
             connectBtn.disabled = false;
             log(`Fehler: ${error}`);
             setButtonState(connectBtn, 'failure');
@@ -422,7 +514,9 @@ function setupEventListeners() {
                 activeRead = runEinsatProtocol(signal);
             }
             else if (selected === 'vdai') {
-                activeRead = readPrintOutput(signal);
+                activeRead = selectedVdaiComputerReadout()
+                    ? readComputerOutput(signal)
+                    : readPrintOutput(signal);
             }
             else {
                 activeRead = readLegacyPrintOutput(signal);
@@ -467,12 +561,67 @@ async function readPrintOutput(signal) {
         }
     }
 }
+async function readComputerOutput(signal) {
+    if (!port)
+        return;
+    const chunks = [];
+    let totalLength = 0;
+    let complete = false;
+    const configuration = document.getElementById('vdaiComputerConfig').value;
+    document.getElementById('vdaiComputerStop').disabled = false;
+    const traffic = document.getElementById('vdaiComputerTraffic');
+    traffic.textContent = '';
+    try {
+        await receiveVdaiComputerReadout(port, configuration, chunk => {
+            traffic.textContent = (traffic.textContent + formatVdaiComputerReadout(chunk) + '\n').slice(-20000);
+            traffic.scrollTop = traffic.scrollHeight;
+        }, text => {
+            log(text);
+            document.getElementById('vdaiComputerStatus').textContent = text;
+        }, 5000, signal, {
+            onReceive: chunk => {
+                chunks.push(chunk);
+                totalLength += chunk.length;
+            },
+            onReady: session => {
+                computerSession = session;
+                setComputerControls(true);
+            },
+            onAwaitingAnswer: waiting => {
+                document.getElementById('vdaiBookingSend').disabled = waiting;
+            },
+            onBooking: record => {
+                document.getElementById('vdaiPendingBooking').textContent = record ?? 'Keine offene Anfrage.';
+                document.getElementById('vdaiReplyControls').disabled = !record;
+            }
+        });
+        complete = true;
+    }
+    finally {
+        setComputerControls(false);
+        if (complete)
+            document.getElementById('vdaiComputerStatus').textContent = 'Messung beendet.';
+        if (totalLength) {
+            const fullData = assembleChunks(chunks, totalLength);
+            log(`--- ${complete ? 'VDAI-Messrechner-Ausgabe' : 'Unvollständige VDAI-Messrechner-Ausgabe'} ---`);
+            log(formatVdaiComputerReadout(fullData));
+            log(`--- Ende ---`);
+            log(`Insgesamt ${fullData.length} Bytes empfangen.`);
+            downloadBlob(new Blob([fullData.buffer], { type: 'application/octet-stream' }), `messcomputer_${new Date().toISOString().substring(0, 10)}.bin`);
+        }
+    }
+}
 function selectedLegacyPrinter() {
     return !!document.querySelector('input[name="size"]:checked[value="bally"], input[name="size"]:checked[value="berg"]');
 }
 async function readLegacyPrintOutput(signal) {
     if (!port?.readable)
         return;
+    const bergmannPrinter = !!document.querySelector('input[name="size"]:checked[value="berg"]');
+    if (bergmannPrinter) {
+        await port.setSignals?.({ dataTerminalReady: false });
+        await port.setSignals?.({ dataTerminalReady: true });
+    }
     const reader = port.readable.getReader();
     const cancelRead = () => { void reader.cancel().catch(() => { }); };
     signal.addEventListener('abort', cancelRead, { once: true });
@@ -510,6 +659,8 @@ async function readLegacyPrintOutput(signal) {
         }
         finally {
             reader.releaseLock();
+            if (bergmannPrinter)
+                await port.setSignals?.({ dataTerminalReady: false });
         }
     }
 }
