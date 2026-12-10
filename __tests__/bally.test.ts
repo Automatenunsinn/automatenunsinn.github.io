@@ -27,70 +27,20 @@ describe('Fsc parseCode und genCode', () => {
     expect(bcrypto.Decoded).toBe(true);
   });
 
-  it('parseCodeString works with underscores', () => {
-    const input = 'd6bg7_6kkdz_7725g_e8gqf_v8cnl6';
-    const result = parseCodeString(input);
-    expect(result).toEqual(['D6BG7', '6KKDZ', '7725G', 'E8GQF', 'V8CNL6']);
+  it.each([
+    ['separators and mixed case', 'd6bg7_6kkdz-7725g e8gqf\nv8cnl6', ['D6BG7', '6KKDZ', '7725G', 'E8GQF', 'V8CNL6']],
+    ['unseparated code', 't9uc5yirr2wgrsrag4dp98tqb2', ['T9UC5', 'YIRR2', 'WGRSR', 'AG4DP', '98TQB2']],
+    ['ignored punctuation', 'PD9G9- M9YIM-BZBQM-Z2VBD-F7QUG3 .', ['PD9G9', 'M9YIM', 'BZBQM', 'Z2VBD', 'F7QUG3']],
+  ])('parseCodeString accepts %s', (_description, input, expected) => {
+    expect(parseCodeString(input)).toEqual(expected);
   });
 
-  it('parseCodeString works with dashes', () => {
-    const input = 'd6bg7-6kkdz-7725g-e8gqf-v8cnl6';
-    const result = parseCodeString(input);
-    expect(result).toEqual(['D6BG7', '6KKDZ', '7725G', 'E8GQF', 'V8CNL6']);
+  it.each([
+    '',
+    'D6BG7-6KKDZ-7725G-E8GQF',
+    'D6BG7-6KKDZ-7725G-E8GQF-V8CNL!',
+  ])('parseCodeString rejects invalid input %s', (input) => {
+    expect(parseCodeString(input)).toBeNull();
   });
-
-  it('parseCodeString works with mixed capitalisation', () => {
-    const input = 'Rpfrt-7z4mg-skhw2-3r414-uk48r8';
-    const result = parseCodeString(input);
-    expect(result).toEqual(['RPFRT', '7Z4MG', 'SKHW2', '3R414', 'UK48R8']);
-  })
-
-  it('parseCodeString works with spaces', () => {
-    const input = '5YDFA 8DFTE BSF41 RI6QZ 68TV46';
-    const result = parseCodeString(input);
-    expect(result).toEqual(['5YDFA', '8DFTE', 'BSF41', 'RI6QZ', '68TV46']);
-  })
-
-  it('parseCodeString works with stray characters', () => {
-    const input = 'PD9G9- M9YIM-BZBQM-Z2VBD-F7QUG3 .';
-    const result = parseCodeString(input);
-    expect(result).toEqual(['PD9G9', 'M9YIM', 'BZBQM', 'Z2VBD', 'F7QUG3']);
-  })
-
-  it('parseCodeString works with spaces and dashes', () => {
-    const input = '477GA - EZDNH - WFT1K - IXKHA - YUSVE2';
-    const result = parseCodeString(input);
-    expect(result).toEqual(['477GA', 'EZDNH', 'WFT1K', 'IXKHA', 'YUSVE2']);
-  })
-
-  it('parseCodeString works with single spaces and dashes', () => {
-    const input = '4GG28- WWYFG- 8CEG7- 9R6ER- HN4Z88';
-    const result = parseCodeString(input);
-    expect(result).toEqual(['4GG28', 'WWYFG', '8CEG7', '9R6ER', 'HN4Z88']);
-  })
-
-  it('parseCodeString works with lowercase and no spaces or dashes', () => {
-    const input = 't9uc5yirr2wgrsrag4dp98tqb2';
-     const result = parseCodeString(input);
-     expect(result).toEqual(['T9UC5', 'YIRR2', 'WGRSR', 'AG4DP', '98TQB2']);
-  })
-
-  it('parseCodeString works with no spaces or dashes', () => {
-    const input = 'SQIC1C8MR43R2EFVXNK1TMPYD3';
-     const result = parseCodeString(input);
-     expect(result).toEqual(['SQIC1', 'C8MR4', '3R2EF', 'VXNK1', 'TMPYD3']);
-  })
-
-  it('parseCodeString works with a newline', () => {
-    const input = '9Q8AZ -1T6MY - 9DTX3 - QTQH1 -\n978CC7';
-     const result = parseCodeString(input);
-     expect(result).toEqual(['9Q8AZ', '1T6MY', '9DTX3', 'QTQH1', '978CC7']);
-  })
-
-  it('parseCodeString works with only newlines', () => {
-    const input = '4GPKS\nH5X9N\nWY5CG\nRUIZ7\nQD1VU2';
-    const result = parseCodeString(input);
-     expect(result).toEqual(['4GPKS', 'H5X9N', 'WY5CG', 'RUIZ7', 'QD1VU2']);
-  })
 
 });
