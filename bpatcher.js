@@ -1,5 +1,6 @@
 import { updateIdentificationPlate } from './utils/identificationPlate.js';
 import crc from 'crc';
+import buffer from 'buffer';
 import { swappedCopy, bytesToHex, toBcd, interleaveBytes, deinterleaveBytes } from './utils/binary.js';
 import { delay } from './utils/async.js';
 import abCheck from './abCheck.js';
@@ -7,6 +8,7 @@ import { downloadBlob, setProgressState, disableControls } from './utils/ui.js';
 import { loadBauartMap, bauartDetailsMap } from './bauartMap.js';
 import { calculateChecksum, findChecksumOffset, preserveChecksum } from './bcheck.js';
 const { crc32 } = crc;
+const { Buffer } = buffer;
 export { convertDate };
 // Global state
 let romBuffer = new Uint8Array();
