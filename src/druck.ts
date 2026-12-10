@@ -3,7 +3,7 @@ import { SerialPort } from './types/webserial.js';
 import { assembleChunks, readLoop } from './utils/serial.js';
 import { downloadBlob, setButtonState } from './utils/ui.js';
 import {
-    buildVdaiCode, formatVdaiComputerReadout, formatVdaiPrintout,
+    buildVdaiBooking, buildVdaiCode, formatVdaiComputerReadout, formatVdaiPrintout, VdaiComputerSession,
     receiveVdaiComputerReadout, receiveVdaiPrintout
 } from './utils/vdai.js';
 import { AdpSusCommand, buildAdpSusCommand } from './utils/adpSus.js';
@@ -16,6 +16,7 @@ let serviceReader: ReturnType<typeof readLoop> | null = null;
 let serviceChunks: Uint8Array[] = [];
 let serviceTimer: ReturnType<typeof setTimeout> | undefined;
 let logBuffer: string[] = [];
+let computerSession: VdaiComputerSession | null = null;
 
 const encoder = new TextEncoder();
 const logArea = document.getElementById('logArea') as HTMLTextAreaElement;
@@ -41,6 +42,7 @@ function disconnectPort(): Promise<void> {
     (document.getElementById('adpsusOptions') as HTMLFieldSetElement).disabled = true;
     (document.getElementById('sendBtn') as HTMLButtonElement).disabled = true;
     connectionAbort?.abort();
+    setComputerControls(false);
     closing = (async () => {
         try {
             // The read owns the stream locks; let its cancellation release them first.
@@ -52,6 +54,7 @@ function disconnectPort(): Promise<void> {
             port = null;
             connectionAbort = null;
             log('Verbindung geschlossen.');
+            lockComputerSettings(false);
             const connectBtn = document.getElementById('connectBtn') as HTMLButtonElement;
             connectBtn.disabled = false;
             setButtonState(connectBtn, 'default');
@@ -86,6 +89,67 @@ function updateVisibility(): void {
     (document.getElementById('adpaltOptions') as HTMLFieldSetElement).style.display = selected === 'adpalt' ? 'block' : 'none';
     (document.getElementById('adpsusOptions') as HTMLFieldSetElement).style.display = selected === 'adpsus' ? 'block' : 'none';
     (document.getElementById('sendBtn') as HTMLButtonElement).hidden = selected === 'adpsus';
+    (document.getElementById('sendBtn') as HTMLButtonElement).textContent = selected === 'vdai' && computerReadout ? 'Messung starten' : 'Auslesen';
+    const mode = (document.getElementById('vdaiComputerConfig') as HTMLSelectElement).value;
+    (document.getElementById('vdaiBookingControls') as HTMLFieldSetElement).hidden = !['1', '2'].includes(mode);
+    (document.getElementById('vdaiReplyControls') as HTMLFieldSetElement).hidden = mode !== '3';
+    document.getElementById('vdaiModeHelp')!.textContent = {
+        '1': 'A: Testbuchungen an die interne Kontrolleinrichtung senden, ohne deren Speicher zu löschen.',
+        '2': 'A: Die Speicher der Kontrolleinrichtung werden beim Einstieg und beim Verlassen gelöscht.',
+        '3': 'B: Die Spielsteuerung arbeitet mit dem Messcomputer als externer Kontrolleinrichtung. Anfragen manuell genehmigen oder ablehnen.',
+        '4': 'C: Buchungsanfragen, KE-Antworten und Geldspeicherstände fortlaufend beobachten.'
+    }[mode] ?? '';
+    updateBookingKind();
+}
+
+function lockComputerSettings(locked: boolean): void {
+    for (const id of ['vdaiProtocol', 'vdaiComputerConfig', 'vdaiComputerBaud']) {
+        (document.getElementById(id) as HTMLSelectElement).disabled = locked;
+    }
+}
+
+function setComputerControls(ready: boolean): void {
+    (document.getElementById('vdaiBookingControls') as HTMLFieldSetElement).disabled = !ready;
+    (document.getElementById('vdaiReplyControls') as HTMLFieldSetElement).disabled = true;
+    (document.getElementById('vdaiComputerStop') as HTMLButtonElement).disabled = !ready;
+    (document.getElementById('vdaiBookingSend') as HTMLButtonElement).disabled = !ready;
+    if (!ready) computerSession = null;
+}
+
+function updateBookingKind(): void {
+    const win = (document.getElementById('vdaiBookingKind') as HTMLSelectElement).value === 'win';
+    (document.getElementById('vdaiBookingAmount') as HTMLInputElement).max = win ? '2999' : '299';
+    const paused = document.getElementById('vdaiBookingPaused') as HTMLInputElement;
+    paused.disabled = win;
+    if (win) paused.checked = false;
+}
+
+async function sendComputerBooking(): Promise<void> {
+    if (!computerSession) return;
+    try {
+        const timeField = document.getElementById('vdaiBookingTime') as HTMLInputElement;
+        const amountField = document.getElementById('vdaiBookingAmount') as HTMLInputElement;
+        if (!timeField.reportValidity() || !amountField.reportValidity()) return;
+        const input = timeField.value;
+        const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d)0{0,2})?)?$/.exec(input);
+        if (!match) throw new Error('Bitte einen Prüfzeitpunkt eingeben.');
+        const timestamp = match[1].slice(-2) + match[2] + match[3] + match[4] + match[5] + (match[6] ?? '00') + (match[7] ?? '0');
+        const record = buildVdaiBooking(
+            (document.getElementById('vdaiBookingKind') as HTMLSelectElement).value,
+            Number(amountField.value), timestamp,
+            (document.getElementById('vdaiBookingPaused') as HTMLInputElement).checked
+        );
+        await computerSession.sendBooking(record);
+        log('Buchungsanfrage gesendet: ' + record);
+    } catch (error) { log(String(error)); }
+}
+
+async function replyComputerBooking(allow: boolean): Promise<void> {
+    try {
+        if (!computerSession) return;
+        await computerSession.reply(allow);
+        log(allow ? 'Buchung genehmigt.' : 'Buchung abgelehnt.');
+    } catch (error) { log(String(error)); }
 }
 
 const baudRateMap: Record<string, number> = {
@@ -365,6 +429,12 @@ function setupEventListeners(): void {
 
     document.getElementsByName('size').forEach(el => el.addEventListener('change', updateVisibility));
     document.getElementById('vdaiProtocol')!.addEventListener('change', updateVisibility);
+    document.getElementById('vdaiComputerConfig')!.addEventListener('change', updateVisibility);
+    document.getElementById('vdaiBookingKind')!.addEventListener('change', updateBookingKind);
+    document.getElementById('vdaiBookingSend')!.addEventListener('click', () => { void sendComputerBooking(); });
+    document.getElementById('vdaiReplyYes')!.addEventListener('click', () => { void replyComputerBooking(true); });
+    document.getElementById('vdaiReplyNo')!.addEventListener('click', () => { void replyComputerBooking(false); });
+    document.getElementById('vdaiComputerStop')!.addEventListener('click', () => { void disconnectPort(); });
 
     document.getElementById('adpaltTimeBtn')!.addEventListener('click', syncTime);
     document.getElementById('ramsetDumpBtn')!.addEventListener('click', startRamsetDump);
@@ -387,6 +457,7 @@ function setupEventListeners(): void {
         const sendBtn = document.getElementById('sendBtn') as HTMLButtonElement;
 
         lockDeviceSelection();
+        lockComputerSettings(true);
         connectBtn.disabled = true;
         try {
             log('Serieller Port anfordern...');
@@ -416,6 +487,7 @@ function setupEventListeners(): void {
             sendBtn.disabled = !abCheck();
         } catch (error) {
             port = null;
+            lockComputerSettings(false);
             connectBtn.disabled = false;
             log(`Fehler: ${error}`);
             setButtonState(connectBtn, 'failure');
@@ -485,20 +557,45 @@ async function readComputerOutput(signal: AbortSignal): Promise<void> {
     let totalLength = 0;
     let complete = false;
     const configuration = (document.getElementById('vdaiComputerConfig') as HTMLSelectElement).value;
+    (document.getElementById('vdaiComputerStop') as HTMLButtonElement).disabled = false;
+    const traffic = document.getElementById('vdaiComputerTraffic')!;
+    traffic.textContent = '';
     try {
         await receiveVdaiComputerReadout(port, configuration, chunk => {
-            chunks.push(chunk);
-            totalLength += chunk.length;
-        }, log, 5000, signal);
+            traffic.textContent = (traffic.textContent + formatVdaiComputerReadout(chunk) + '\n').slice(-20000);
+            traffic.scrollTop = traffic.scrollHeight;
+        }, text => {
+            log(text);
+            document.getElementById('vdaiComputerStatus')!.textContent = text;
+        }, 5000, signal, {
+            onReceive: chunk => {
+                chunks.push(chunk);
+                totalLength += chunk.length;
+            },
+            onReady: session => {
+                computerSession = session;
+                setComputerControls(true);
+            },
+            onAwaitingAnswer: waiting => {
+                (document.getElementById('vdaiBookingSend') as HTMLButtonElement).disabled = waiting;
+            },
+            onBooking: record => {
+                document.getElementById('vdaiPendingBooking')!.textContent = record ?? 'Keine offene Anfrage.';
+                (document.getElementById('vdaiReplyControls') as HTMLFieldSetElement).disabled = !record;
+            }
+        });
         complete = true;
     } finally {
+        setComputerControls(false);
+        if (complete) document.getElementById('vdaiComputerStatus')!.textContent = 'Messung beendet.';
         if (totalLength) {
             const fullData = assembleChunks(chunks, totalLength);
             log(`--- ${complete ? 'VDAI-Messrechner-Ausgabe' : 'Unvollständige VDAI-Messrechner-Ausgabe'} ---`);
             log(formatVdaiComputerReadout(fullData));
             log(`--- Ende ---`);
             log(`Insgesamt ${fullData.length} Bytes empfangen.`);
-            downloadResult(fullData);
+            downloadBlob(new Blob([fullData.buffer as ArrayBuffer], { type: 'application/octet-stream' }),
+                `messcomputer_${new Date().toISOString().substring(0, 10)}.bin`);
         }
     }
 }

@@ -7,6 +7,7 @@ jest.mock('../src/utils/ui', () => ({
 }));
 
 let dom: JSDOM;
+let download: jest.Mock;
 const globals = ['window', 'document', 'navigator'] as const;
 const originals = globals.map(name => Object.getOwnPropertyDescriptor(globalThis, name));
 
@@ -15,7 +16,10 @@ beforeEach(() => {
     for (const name of globals) {
         Object.defineProperty(globalThis, name, { value: dom.window[name], configurable: true });
     }
-    jest.isolateModules(() => { require('../src/druck'); });
+    jest.isolateModules(() => {
+        require('../src/druck');
+        download = require('../src/utils/ui').downloadBlob;
+    });
 });
 
 afterEach(() => {
@@ -172,4 +176,108 @@ test('Eurotec computer-readout mode opens with the documented serial format and 
     expect(port.open).toHaveBeenCalledWith({ baudRate: 19200, dataBits: 7, stopBits: 1, parity: 'even' });
     button('disconnectBtn').click();
     await settle();
+});
+
+async function startComputer(mode: string, initial?: string, identification?: string) {
+    const device = mockPort();
+    const identity = '\x1bPPTB/' + 'TEST DEVICE'.padEnd(30) + '/SPG001261210KE0001261210100000\x03\n';
+    device.write.mockImplementation((data: Uint8Array) => {
+        const command = new TextDecoder().decode(data);
+        if (command === '\x05\n') device.controller.enqueue(new TextEncoder().encode(identification ?? identity));
+        if (command === '\x1bM' + mode + '\n') device.controller.enqueue(data);
+        if (command === '\x11\n') device.controller.enqueue(new TextEncoder().encode(initial ??
+            (['1', '2'].includes(mode) ? '\x1bE\n' : '\x1bD\nT001001234567\x03')));
+    });
+    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(device.port) } });
+    const protocol = dom.window.document.getElementById('vdaiProtocol') as HTMLSelectElement;
+    protocol.value = 'computer';
+    const configuration = dom.window.document.getElementById('vdaiComputerConfig') as HTMLSelectElement;
+    configuration.value = mode;
+    protocol.dispatchEvent(new dom.window.Event('change'));
+    button('connectBtn').click();
+    await settle();
+    button('sendBtn').click();
+    await settle();
+    return device;
+}
+
+function computerWrites(device: ReturnType<typeof mockPort>): string[] {
+    return device.write.mock.calls.map(([data]) => new TextDecoder().decode(data));
+}
+
+test('C shows live traffic, locks settings, and saves on protocol-aware stop', async () => {
+    const device = await startComputer('4');
+    expect((dom.window.document.getElementById('vdaiBookingControls') as HTMLFieldSetElement).hidden).toBe(true);
+    expect((dom.window.document.getElementById('vdaiReplyControls') as HTMLFieldSetElement).hidden).toBe(true);
+    expect((dom.window.document.getElementById('vdaiProtocol') as HTMLSelectElement).disabled).toBe(true);
+    expect(button('vdaiComputerStop').disabled).toBe(false);
+    expect(device.port.close).not.toHaveBeenCalled();
+    expect(dom.window.document.getElementById('vdaiComputerTraffic')!.textContent).toContain('T001001234567[ETX]');
+    button('vdaiComputerStop').click();
+    await settle();
+    expect(computerWrites(device)).toEqual(['\x05\n', '\x1bM4\n', '\x11\n', '\x04\n']);
+    expect(device.port.close).toHaveBeenCalledTimes(1);
+    expect(button('connectBtn').disabled).toBe(false);
+    expect(button('vdaiComputerStop').disabled).toBe(true);
+    expect((dom.window.document.getElementById('vdaiProtocol') as HTMLSelectElement).disabled).toBe(false);
+    expect(download).toHaveBeenCalledTimes(1);
+    expect(dom.window.document.getElementById('vdaiComputerStatus')!.textContent).toBe('Messung beendet.');
+});
+
+test('A sends GUI booking fields, prevents concurrent requests, and re-enables sending on a KE answer', async () => {
+    const device = await startComputer('2');
+    (dom.window.document.getElementById('vdaiBookingAmount') as HTMLInputElement).value = '20';
+    (dom.window.document.getElementById('vdaiBookingTime') as HTMLInputElement).value = '2026-12-10T12:34:56.700';
+    button('vdaiBookingSend').click();
+    await settle();
+    expect(computerWrites(device)).toContain('020261210123456700\x03');
+    expect(button('vdaiBookingSend').disabled).toBe(true);
+    device.controller.enqueue(new TextEncoder().encode('Y020261210123456\x03'));
+    await settle();
+    expect(button('vdaiBookingSend').disabled).toBe(false);
+    button('vdaiComputerStop').click();
+    await settle();
+    expect(computerWrites(device)[computerWrites(device).length - 1]).toBe('\x04\n');
+});
+
+test('B enables reply controls only for a pending request and sends the selected KE response', async () => {
+    const device = await startComputer('3');
+    const controls = dom.window.document.getElementById('vdaiReplyControls') as HTMLFieldSetElement;
+    expect(controls.hidden).toBe(false);
+    expect(controls.disabled).toBe(true);
+    device.controller.enqueue(new TextEncoder().encode('ABCD261210123456700\x03'));
+    await settle();
+    expect(controls.disabled).toBe(false);
+    expect(dom.window.document.getElementById('vdaiPendingBooking')!.textContent).toContain('ABCD');
+    button('vdaiReplyYes').click();
+    await settle();
+    expect(computerWrites(device)).toContain('YABCD261210123456\x03');
+    expect(controls.disabled).toBe(true);
+    button('disconnectBtn').click();
+    await settle();
+    expect(device.port.close).toHaveBeenCalledTimes(1);
+    expect(computerWrites(device)[computerWrites(device).length - 1]).toBe('\x04\n');
+});
+
+test('a protocol error exits with EOT and restores the GUI', async () => {
+    const device = await startComputer('4', '\x1bF\n');
+    expect(device.port.close).toHaveBeenCalledTimes(1);
+    expect(computerWrites(device)[computerWrites(device).length - 1]).toBe('\x04\n');
+    expect(button('connectBtn').disabled).toBe(false);
+    expect(button('vdaiComputerStop').disabled).toBe(true);
+    expect(dom.window.document.getElementById('vdaiComputerStatus')!.textContent).toContain('Ungültige Bereitschaftsmeldung');
+});
+
+
+test('shows the actual Mega Fifty-Five printer response and preserves its six raw bytes', async () => {
+    const device = await startComputer('4', undefined, '\x11\x1bS\x1a\x01\n');
+    expect(computerWrites(device)).toEqual(['\x05\n', '\x04\n']);
+    expect(device.port.close).toHaveBeenCalledTimes(1);
+    expect(dom.window.document.getElementById('vdaiComputerStatus')!.textContent).toContain('VDAI-Druckerantwort statt PTB-Gerätekenndaten');
+    expect(dom.window.document.getElementById('vdaiComputerTraffic')!.textContent).toContain('[0x11][ESC]S[0x1A][0x01]');
+    const log = (dom.window.document.getElementById('logArea') as HTMLTextAreaElement).value;
+    expect(log).toContain('11 1B 53 1A 01 0A');
+    expect(download).toHaveBeenCalledTimes(1);
+    expect(download.mock.calls[0][0].size).toBe(6);
+    expect(download.mock.calls[0][1]).toMatch(/^messcomputer_.*\.bin$/);
 });
