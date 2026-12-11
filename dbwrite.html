@@ -79,29 +79,32 @@
                 <div class="btn-group" id="sizeSelector"></div>
 
                 <h3>Automaten auswählen</h3>
+                <p class="alert alert-warning py-2">
+                    Die bereitgestellten Dateien sind derzeit nicht verfügbar. Bitte eine eigene XC-Datei hochladen.
+                </p>
 
                 <div id="db" class="db-31415900">
                     <span id="sealo">❂</span>
-                    <input type="text" id="fileSelect" list="fileList" class="dbname">
+                    <input type="text" id="fileSelect" list="fileList" class="dbname" disabled>
                     <datalist id="fileList"></datalist>
                     <span id="datenbank-text">DATENBANK</span>
                     <span id="sealu">❂</span>
                 </div>
 
                 <div id="fileInfo" class="small text-body-secondary">_</div>
-                <button id="loadFileBtn" class="btn btn-primary">Aus Liste laden</button>
+                <button id="loadFileBtn" class="btn btn-primary" disabled>Aus Liste laden</button>
                 <button id="loadCustomXcBtn" class="btn btn-primary">Eigene XC-Datei...</button>
                 <button id="fullFlashBtn" disabled class="btn btn-success">Komplett flashen</button>
 
             </div>
 
             <div>
-                <details class="accordion-hint">
+                <details class="accordion-hint" open>
                     <summary>Erweiterte Einstellungen</summary>
                     <fieldset>
                         <legend>Loader</legend>
-                        <div id="loaderInfo" class="small text-body-secondary">Automatisch basierend auf Größe</div>
-                        <button id="resetLoaderBtn" class="btn btn-primary">Loader zurücksetzen</button>
+                        <div id="loaderInfo" class="small text-body-secondary">Automatisch basierend auf Größe (derzeit nicht verfügbar)</div>
+                        <button id="resetLoaderBtn" class="btn btn-primary" disabled>Loader zurücksetzen</button>
                         <button id="loadCustomLoaderBtn" class="btn btn-primary">Eigenen Loader...</button>
                     </fieldset>
 
@@ -113,8 +116,8 @@
 
                     <fieldset>
                         <legend>Factory Reset</legend>
-                        <div id="factoryInfo" class="small text-body-secondary">Automatisch basierend auf Größe</div>
-                        <button id="resetFactoryBtn" class="btn btn-primary">Factory zurücksetzen</button>
+                        <div id="factoryInfo" class="small text-body-secondary">Automatisch basierend auf Größe (derzeit nicht verfügbar)</div>
+                        <button id="resetFactoryBtn" class="btn btn-primary" disabled>Factory zurücksetzen</button>
                         <button id="loadCustomFactoryBtn" class="btn btn-primary">Eigenes Factory...</button>
                     </fieldset>
                 </details>

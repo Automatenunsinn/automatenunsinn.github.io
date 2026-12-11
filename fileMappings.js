@@ -36,13 +36,6 @@ export const deviceConfig = {
         factoryFile: '31415926_L5.0a.bin',
         compatibleFiles: ['31415902', '31415926'],
         isFast: true
-    },
-    '61640400': {
-        displayName: '🟪 2MB',
-        loaderFile: '61640400.bin',
-        factoryFile: '61640403.bin',
-        compatibleFiles: ['61640403'],
-        isFast: true
     }
 };
 // File mappings by device type
@@ -58,9 +51,9 @@ export const fileMappings = {
     '61640804': ["MERKUR_MAGIE_217_HD_CC2.bin", "MERKUR_MAGIE_217_HD_CC3.bin", "MERKUR_MAGIE_219_CC3.bin", "MERKUR_MAGIE_223_HD_CC2.bin", "MERKUR_MAGIE_223_HD_CC3.bin", "MERKUR_MAGIE_226_HD_CC3.bin", "MERKUR_MAGIE_226_HD_CC5.bin", "MERKUR_MAGIE_228_HD_CC3.bin", "MERKUR_MAGIE_232_CC2.bin", "MERKUR_MAGIE_232_CC3.bin", "MERKUR_MAGIE_234_HD_CC2.bin", "MERKUR_MAGIE_234_HD_CC4.bin"],
     '61647002': ["ADP1052_CC1.bin", "ADP1052_CC4.bin", "ADP1101_CC2.bin", "ADP_1167_CC3.bin", "MERKUR_MAGIE_IV_C_CC8.bin", "MERKUR_MAGIE_IV_CC10.bin", "RAPTOR_CC1.bin"]
 };
-export const BASE_URL = "https://yellow-cheerful-carp-910.mypinata.cloud/ipfs/bafybeifjdk5sztb7faqaw7bk3r7veok2uvmjeibiiadj3byfgtnejoqmz4";
+export const BASE_URL = "https://eu.orbitor.dev/ipfs/bafybeifjdk5sztb7faqaw7bk3r7veok2uvmjeibiiadj3byfgtnejoqmz4";
 // Sound-card images. Replace the CID once the files have been uploaded to IPFS.
-export const SOUND_BASE_URL = "https://yellow-cheerful-carp-910.mypinata.cloud/ipfs/bafybeif4esv3ubzumse2imacb5jt3bdaryi77sv46vnbsbg4mte7l5d444";
+export const SOUND_BASE_URL = "https://eu.orbitor.dev/ipfs/bafybeif4esv3ubzumse2imacb5jt3bdaryi77sv46vnbsbg4mte7l5d444";
 export const soundFileMappings = [
     'Allfred.bin',
     'Alsuna.bin',
