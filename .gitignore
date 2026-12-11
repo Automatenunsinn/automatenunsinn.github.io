@@ -15,7 +15,8 @@
 /.nyc_output
 /.jest-cache
 /public/*.html
-/public/*.js
+/public/**/*.js
+/public/**/*.map
 /public/*.css
 /public/*.*sv
 /public/*.txt
