@@ -43,14 +43,6 @@ export const deviceConfig: Record<string, {
         factoryFile: '31415926_L5.0a.bin',
         compatibleFiles: ['31415902','31415926'],
         isFast: true
-    },
-
-    '61640400': {
-        displayName: '🟪 2MB',
-        loaderFile: '61640400.bin',
-        factoryFile: '61640403.bin',
-        compatibleFiles: ['61640403'],
-        isFast: true
     }
 };
 
@@ -68,10 +60,10 @@ export const fileMappings: Record<string, string[]> = {
     '61647002': ["ADP1052_CC1.bin", "ADP1052_CC4.bin", "ADP1101_CC2.bin", "ADP_1167_CC3.bin", "MERKUR_MAGIE_IV_C_CC8.bin", "MERKUR_MAGIE_IV_CC10.bin", "RAPTOR_CC1.bin"]
 };
 
-export const BASE_URL = "https://yellow-cheerful-carp-910.mypinata.cloud/ipfs/bafybeifjdk5sztb7faqaw7bk3r7veok2uvmjeibiiadj3byfgtnejoqmz4";
+export const BASE_URL = "https://eu.orbitor.dev/ipfs/bafybeifjdk5sztb7faqaw7bk3r7veok2uvmjeibiiadj3byfgtnejoqmz4";
 
 // Sound-card images. Replace the CID once the files have been uploaded to IPFS.
-export const SOUND_BASE_URL = "https://yellow-cheerful-carp-910.mypinata.cloud/ipfs/bafybeif4esv3ubzumse2imacb5jt3bdaryi77sv46vnbsbg4mte7l5d444";
+export const SOUND_BASE_URL = "https://eu.orbitor.dev/ipfs/bafybeif4esv3ubzumse2imacb5jt3bdaryi77sv46vnbsbg4mte7l5d444";
 export const soundFileMappings: string[] = [
     'Allfred.bin',
     'Alsuna.bin',
