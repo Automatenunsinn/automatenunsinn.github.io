@@ -10,29 +10,31 @@
     "dev": "npm run build && eleventy --serve --quiet"
   },
   "dependencies": {
-    "bootstrap": "^5.3.8",
+    "bootstrap": "^5.3.9",
     "crc": "^4.3.2",
     "crypto-js": "^4.2.0",
+    "eslint": "^10.17.0",
     "intel-hex": "^0.2.0",
-    "jquery": "^3.7.1",
-    "papaparse": "^5.5.3",
+    "jquery": "^3.8.0",
+    "papaparse": "^5.7.1",
+    "prettier": "^3.10.2",
     "stk500": "^2.0.3"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",
     "@types/crypto-js": "^4.2.2",
     "@types/jest": "^30.0.0",
-    "@types/jquery": "^3.5.33",
-    "@types/node": "^24.10.10",
+    "@types/jquery": "^3.5.34",
+    "@types/node": "^24.19.5",
     "@types/papaparse": "^5.5.2",
     "buffer": "^6.0.3",
     "esbuild": "^0.28.2",
     "events": "^3.3.0",
-    "jest": "^30.2.0",
-    "jest-environment-jsdom": "^30.2.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "sass": "1.77.6",
     "stream-browserify": "^3.0.0",
-    "ts-jest": "^29.4.6",
+    "ts-jest": "^29.4.15",
     "typescript": "^5.9.3"
   }
 }
