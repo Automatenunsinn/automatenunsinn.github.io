@@ -16,28 +16,33 @@
     "bootstrap": "^5.3.9",
     "crc": "^4.3.2",
     "crypto-js": "^4.2.0",
-    "eslint": "^10.17.0",
     "intel-hex": "^0.2.0",
     "jquery": "^3.8.0",
     "papaparse": "^5.7.1",
-    "prettier": "^3.10.2",
     "stk500": "^2.0.3"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",
+    "@eslint/js": "^10.0.1",
     "@types/crypto-js": "^4.2.2",
     "@types/jest": "^30.0.0",
     "@types/jquery": "^3.5.34",
     "@types/node": "^24.19.5",
     "@types/papaparse": "^5.5.2",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "buffer": "^6.0.3",
     "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "events": "^3.3.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "prettier": "^3.10.2",
     "sass": "1.77.6",
     "stream-browserify": "^3.0.0",
     "ts-jest": "^29.4.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
   }
 }
