@@ -16,7 +16,6 @@
 /.jest-cache
 /public/*.html
 /public/**/*.js
-/public/**/*.map
 /public/*.css
 /public/*.*sv
 /public/*.txt
@@ -30,5 +29,6 @@
 .cspellcache
 package-lock.json
 bun.lock
+**.map
 *.xc
 *.bin
