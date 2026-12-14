@@ -12,12 +12,17 @@ export function readTimekeeper(image: Uint8Array): string | null {
         image[0x1FFB] & 0x3F, image[0x1FFA] & 0x7F, image[0x1FF9] & 0x7F
     ];
     if (registers.some(value => (value & 15) > 9 || (value >> 4) > 9)) return null;
-    const parts = registers.map(value => ((value >> 4) * 10 + (value & 15)).toString().padStart(2, '0'));
-    const [year, month, day, hour, minute, second] = parts;
+    const [year, month, day, hour, minute, second] = registers.map(value => 
+        ((value >> 4) * 10 + (value & 15)).toString().padStart(2, '0')
+    );
+    // M48T18 uses 2-digit year with rollover at 2069-1970:
+    // Years 00-69 display as 2000-2069, years 70-99 display as 1970-1999.
+    const fullYear = parseInt('20' + year, 10);
     try {
-        parseCompactDate('20' + year + month + day);
+        parseCompactDate(fullYear.toString() + month + day);
         if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59) return null;
-        return `20${year}-${month}-${day}T${hour}:${minute}:${second}`;
+        const prefix = parseInt(year, 10) >= 70 ? '19' : '20';
+        return `${prefix}${year}-${month}-${day}T${hour}:${minute}:${second}`;
     } catch (_) {
         return null;
     }
@@ -34,16 +39,19 @@ export function patchTimekeeper(image: Uint8Array, clock: string): Uint8Array {
     const hour = Number(match[4]);
     const minute = Number(match[5]);
     const second = Number(match[6] || '0');
-    if (date.getUTCFullYear() < 2000 || date.getUTCFullYear() > 2099 ||
+    // Accept years 1970-2069 with rollover at 2069-1970.
+    // Years 1970-1999 map to BCD 70-99, years 2000-2069 map to BCD 00-69.
+    if (date.getUTCFullYear() < 1970 || date.getUTCFullYear() > 2069 ||
         hour > 23 || minute > 59 || second > 59) {
-        throw new Error('Die Timekeeper-Uhrzeit muss zwischen 2000 und 2099 liegen und gültig sein.');
+        throw new Error('Die Timekeeper-Uhrzeit muss zwischen 1970 und 2069 liegen und gültig sein.');
     }
     // M48T18 register map (datasheet p. 15): preserve calibration,
     // release R/W latches, clear STOP and frequency-test flags.
     result[0x1FF8] &= 0x3F;
+    const year = date.getUTCFullYear() % 100;  // 2000-2069 → 00-69, 1970-1999 → 70-99
     result.set([
         toBcd(second), toBcd(minute), toBcd(hour), date.getUTCDay() + 1,
-        toBcd(date.getUTCDate()), toBcd(date.getUTCMonth() + 1), toBcd(date.getUTCFullYear() % 100)
+        toBcd(date.getUTCDate()), toBcd(date.getUTCMonth() + 1), toBcd(year)
     ], 0x1FF9);
     return result;
 }
