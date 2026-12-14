@@ -1,5 +1,5 @@
 import { toBcd } from './utils/binary.js';
-import { getInputValue, setInputValue, setupNvramEditor } from './utils/ui.js';
+import { getInputValue, setInputValue, setupNvramEditor, setElementText } from './utils/ui.js';
 import { parseCompactDate } from './utils/date.js';
 
 const IMAGE_SIZES = [0x0800, 0x2000, 0x8000] as const;
@@ -67,7 +67,18 @@ export function patchTimekeeper(image: Uint8Array, clock: string): Uint8Array {
 }
 
 setupNvramEditor({
-    patch: image => patchTimekeeper(image, getInputValue('timeInput')),
+    patch: image => {
+        const currentTime = document.getElementById('currentTimeCheckbox') as HTMLInputElement | null;
+        if (currentTime?.checked) {
+            const now = new Date();
+            const localClock = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+                .toISOString().slice(0, 19);
+            setInputValue('timeInput', localClock);
+            setElementText('statusText', `Aktuelle Gerätezeit wird verwendet: ${localClock.replace('T', ' ')}.`);
+            return patchTimekeeper(image, localClock);
+        }
+        return patchTimekeeper(image, getInputValue('timeInput'));
+    },
     suffix: '_tk',
     validateSize: isSupportedImageSize,
     sizeError: 'Bitte eine NVRAM-Datei mit 2048, 8192 oder 32768 Bytes auswählen.',
