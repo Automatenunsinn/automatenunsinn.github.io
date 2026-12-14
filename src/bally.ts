@@ -245,22 +245,33 @@ export function copyCode() {
 }
 
 export function parseCode() {
-  const code: string = (<HTMLInputElement>document.getElementById("code1")).value +
-    (<HTMLInputElement>document.getElementById("code2")).value +
-    (<HTMLInputElement>document.getElementById("code3")).value +
-    (<HTMLInputElement>document.getElementById("code4")).value +
-    (<HTMLInputElement>document.getElementById("code5")).value;
   try {
+    const codeEl1 = document.getElementById("code1") as HTMLInputElement | null;
+    const codeEl2 = document.getElementById("code2") as HTMLInputElement | null;
+    const codeEl3 = document.getElementById("code3") as HTMLInputElement | null;
+    const codeEl4 = document.getElementById("code4") as HTMLInputElement | null;
+    const codeEl5 = document.getElementById("code5") as HTMLInputElement | null;
+    
+    if (!codeEl1 || !codeEl2 || !codeEl3 || !codeEl4 || !codeEl5) {
+      return; // Exit if DOM elements not found
+    }
+    
+    const code: string = codeEl1.value + codeEl2.value + codeEl3.value + codeEl4.value + codeEl5.value;
     bcrypto.decrypt(code);
     (<HTMLInputElement>document.getElementById("date")).valueAsDate = bcrypto.Date;
     for (let i = 1; i <= 5; i++) {
       const input = <HTMLInputElement>document.getElementById("code" + i);
-      setValidationState(input, true);
+      if (input) setValidationState(input, true);
     }
   } catch(e) {
+    const codeEl1 = document.getElementById("code1") as HTMLInputElement | null;
+    const codeEl2 = document.getElementById("code2") as HTMLInputElement | null;
+    const codeEl3 = document.getElementById("code3") as HTMLInputElement | null;
+    const codeEl4 = document.getElementById("code4") as HTMLInputElement | null;
+    const codeEl5 = document.getElementById("code5") as HTMLInputElement | null;
     for (let i = 1; i <= 5; i++) {
       const input = <HTMLInputElement>document.getElementById("code" + i);
-      setValidationState(input, false);
+      if (input) setValidationState(input, false);
     }
   }
 }
