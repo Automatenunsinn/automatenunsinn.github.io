@@ -206,7 +206,7 @@ if (typeof window !== 'undefined') {
         writer.releaseLock();
         await port.close();
         await port.open({ baudRate: 19200 });
-        readData();
+        await readData();
     });
 
     document.getElementById('downloadBtn')!.addEventListener('click', () => {
