@@ -432,7 +432,8 @@ async function loadCustomFile(accept: string, onLoad: (file: File, data: Uint8Ar
     input.type = 'file';
     input.accept = accept;
 
-    input.onchange = async (event: Event) => {
+    // Use onchange event listener that fires after the file selection completes
+    input.addEventListener('change', async (event: Event) => {
         const file = (event.target as HTMLInputElement).files?.[0];
         if (!file) return;
 
@@ -444,7 +445,7 @@ async function loadCustomFile(accept: string, onLoad: (file: File, data: Uint8Ar
         } catch (e) {
             log('Fehler beim Laden der Datei: ' + e);
         }
-    };
+    });
 
     input.click();
 }
