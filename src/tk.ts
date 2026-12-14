@@ -2,14 +2,23 @@ import { toBcd } from './utils/binary.js';
 import { getInputValue, setInputValue, setupNvramEditor } from './utils/ui.js';
 import { parseCompactDate } from './utils/date.js';
 
-const IMAGE_SIZE = 0x2000;
+const IMAGE_SIZES = [0x0800, 0x2000, 0x8000] as const;
+
+function isSupportedImageSize(size: number): boolean {
+    return IMAGE_SIZES.includes(size as typeof IMAGE_SIZES[number]);
+}
+
+function clockBase(image: Uint8Array): number {
+    return image.length - 8;
+}
 
 export function readTimekeeper(image: Uint8Array): string | null {
-    if (image.length !== IMAGE_SIZE) return null;
+    if (!isSupportedImageSize(image.length)) return null;
+    const base = clockBase(image);
     // Mask the oscillator STOP bit and reserved bits before decoding BCD.
     const registers = [
-        image[0x1FFF], image[0x1FFE] & 0x1F, image[0x1FFD] & 0x3F,
-        image[0x1FFB] & 0x3F, image[0x1FFA] & 0x7F, image[0x1FF9] & 0x7F
+        image[base + 7], image[base + 6] & 0x1F, image[base + 5] & 0x3F,
+        image[base + 3] & 0x3F, image[base + 2] & 0x7F, image[base + 1] & 0x7F
     ];
     if (registers.some(value => (value & 15) > 9 || (value >> 4) > 9)) return null;
     const [year, month, day, hour, minute, second] = registers.map(value => 
@@ -29,10 +38,11 @@ export function readTimekeeper(image: Uint8Array): string | null {
 }
 
 export function patchTimekeeper(image: Uint8Array, clock: string): Uint8Array {
-    if (image.length !== IMAGE_SIZE) {
-        throw new Error('Die NVRAM-Datei muss genau 8192 Bytes (0x2000) groß sein.');
+    if (!isSupportedImageSize(image.length)) {
+        throw new Error('Die NVRAM-Datei muss 2048, 8192 oder 32768 Bytes groß sein.');
     }
     const result = new Uint8Array(image);
+    const base = clockBase(result);
     const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.000)?)?$/.exec(clock);
     if (!match) throw new Error('Bitte ein gültiges Timekeeper-Datum mit Uhrzeit eingeben.');
     const date = parseCompactDate(match[1] + match[2] + match[3]);
@@ -47,20 +57,20 @@ export function patchTimekeeper(image: Uint8Array, clock: string): Uint8Array {
     }
     // M48T18 register map (datasheet p. 15): preserve calibration,
     // release R/W latches, clear STOP and frequency-test flags.
-    result[0x1FF8] &= 0x3F;
+    result[base] &= 0x3F;
     const year = date.getUTCFullYear() % 100;  // 2000-2069 → 00-69, 1970-1999 → 70-99
     result.set([
         toBcd(second), toBcd(minute), toBcd(hour), date.getUTCDay() + 1,
         toBcd(date.getUTCDate()), toBcd(date.getUTCMonth() + 1), toBcd(year)
-    ], 0x1FF9);
+    ], base + 1);
     return result;
 }
 
 setupNvramEditor({
     patch: image => patchTimekeeper(image, getInputValue('timeInput')),
     suffix: '_tk',
-    validateSize: size => size === IMAGE_SIZE,
-    sizeError: 'Bitte eine NVRAM-Datei mit genau 8192 Bytes (0x2000) auswählen.',
+    validateSize: isSupportedImageSize,
+    sizeError: 'Bitte eine NVRAM-Datei mit 2048, 8192 oder 32768 Bytes auswählen.',
     populateFields: image => {
         const storedDate = readTimekeeper(image);
         setInputValue('timeInput', storedDate ?? '');

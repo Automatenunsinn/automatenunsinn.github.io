@@ -24,6 +24,14 @@ describe('Timekeeper clock editor', () => {
         expect(readTimekeeper(image)).toBeNull();
     });
 
+    it.each([0x0800, 0x8000])('reads and writes the clock for image size %i', size => {
+        const image = patchTimekeeper(new Uint8Array(size), '2024-02-29T23:58:47');
+        expect(readTimekeeper(image)).toBe('2024-02-29T23:58:47');
+        expect(Array.from(image.slice(size - 8))).toEqual([
+            0x00, 0x47, 0x58, 0x23, 0x05, 0x29, 0x02, 0x24
+        ]);
+    });
+
     it('writes the BCD clock registers and keeps calibration while clearing latch and stop flags', () => {
         const image = new Uint8Array(0x2000).fill(0xFF);
         const result = patchTimekeeper(image, '2024-02-29T23:58:47');
@@ -34,8 +42,8 @@ describe('Timekeeper clock editor', () => {
         expect(image.every(byte => byte === 0xFF)).toBe(true);
     });
 
-    it.each([0, 0x1FFF, 0x2001])('rejects image size %i', size => {
-        expect(() => patchTimekeeper(new Uint8Array(size), '2024-02-29T23:58:47')).toThrow('8192');
+    it.each([0, 0x07FF, 0x0801, 0x0FFF, 0x1000, 0x1FFF, 0x2001, 0x7FFF, 0x8001])('rejects image size %i', size => {
+        expect(() => patchTimekeeper(new Uint8Array(size), '2024-02-29T23:58:47')).toThrow('2048, 8192 oder 32768');
     });
 
     it.each([
