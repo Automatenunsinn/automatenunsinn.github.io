@@ -5777,7 +5777,7 @@ var require_papaparse = __commonJS({
         if (config.escapeChar !== void 0) {
           escapeChar = config.escapeChar;
         }
-        if (typeof delim !== "string" || Papa.BAD_DELIMITERS.indexOf(delim) > -1)
+        if (typeof delim !== "string" || delim === "" || Papa.BAD_DELIMITERS.indexOf(delim) > -1)
           delim = ",";
         if (comments === delim)
           throw new Error("Comment character same as delimiter");
@@ -5945,7 +5945,7 @@ var require_papaparse = __commonJS({
             var spaceLength = 0;
             if (index !== -1) {
               var textBetweenClosingQuoteAndIndex = input.substring(quoteSearch + 1, index);
-              if (textBetweenClosingQuoteAndIndex && textBetweenClosingQuoteAndIndex.trim() === "") {
+              if (textBetweenClosingQuoteAndIndex && textBetweenClosingQuoteAndIndex.trimStart() === "") {
                 spaceLength = textBetweenClosingQuoteAndIndex.length;
               }
             }
@@ -5991,7 +5991,7 @@ var require_papaparse = __commonJS({
                   } while (usedHeaders.has(newHeader));
                   usedHeaders.add(newHeader);
                   result[i2] = newHeader;
-                  headerCount[header]++;
+                  headerCount[header] = suffixCount;
                   duplicateHeaders = true;
                   if (renamedHeaders === null) {
                     renamedHeaders = {};
@@ -6146,7 +6146,7 @@ safe-buffer/index.js:
 papaparse/papaparse.js:
   (* @license
   Papa Parse
-  v5.7.1
+  v5.7.2
   https://github.com/mholt/PapaParse
   License: MIT
   *)

@@ -390,7 +390,8 @@ async function loadCustomFile(accept, onLoad) {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = accept;
-    input.onchange = async (event) => {
+    // Use onchange event listener that fires after the file selection completes
+    input.addEventListener('change', async (event) => {
         const file = event.target.files?.[0];
         if (!file)
             return;
@@ -404,7 +405,7 @@ async function loadCustomFile(accept, onLoad) {
         catch (e) {
             log('Fehler beim Laden der Datei: ' + e);
         }
-    };
+    });
     input.click();
 }
 // Load custom factory reset file from user's computer

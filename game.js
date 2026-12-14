@@ -77,8 +77,11 @@ export class SlotMachine {
             let symbolsMatrix = [];
             // Iterate through each row and collect the symbols from .symbol elements
             for (let i = 0; i < this.symbolsVisible; i++) {
-                const rowSymbols = this.wheelElements.map(wheel => Array.from(wheel.childNodes)
-                    .filter(node => node.nodeType === Node.ELEMENT_NODE && node.classList.contains('symbol'))[i]?.textContent || '');
+                const rowSymbols = this.wheelElements.map(wheel => {
+                    const symbolNodes = Array.from(wheel.childNodes)
+                        .filter(node => node.nodeType === Node.ELEMENT_NODE && node.classList.contains('symbol'));
+                    return symbolNodes[i]?.textContent || '';
+                });
                 symbolsMatrix.push(rowSymbols);
             }
             this.score += this.calculateScore(symbolsMatrix);

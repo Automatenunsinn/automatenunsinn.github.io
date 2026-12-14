@@ -186,23 +186,34 @@ export function copyCode() {
     });
 }
 export function parseCode() {
-    const code = document.getElementById("code1").value +
-        document.getElementById("code2").value +
-        document.getElementById("code3").value +
-        document.getElementById("code4").value +
-        document.getElementById("code5").value;
     try {
+        const codeEl1 = document.getElementById("code1");
+        const codeEl2 = document.getElementById("code2");
+        const codeEl3 = document.getElementById("code3");
+        const codeEl4 = document.getElementById("code4");
+        const codeEl5 = document.getElementById("code5");
+        if (!codeEl1 || !codeEl2 || !codeEl3 || !codeEl4 || !codeEl5) {
+            return; // Exit if DOM elements not found
+        }
+        const code = codeEl1.value + codeEl2.value + codeEl3.value + codeEl4.value + codeEl5.value;
         bcrypto.decrypt(code);
         document.getElementById("date").valueAsDate = bcrypto.Date;
         for (let i = 1; i <= 5; i++) {
             const input = document.getElementById("code" + i);
-            setValidationState(input, true);
+            if (input)
+                setValidationState(input, true);
         }
     }
     catch (e) {
+        const codeEl1 = document.getElementById("code1");
+        const codeEl2 = document.getElementById("code2");
+        const codeEl3 = document.getElementById("code3");
+        const codeEl4 = document.getElementById("code4");
+        const codeEl5 = document.getElementById("code5");
         for (let i = 1; i <= 5; i++) {
             const input = document.getElementById("code" + i);
-            setValidationState(input, false);
+            if (input)
+                setValidationState(input, false);
         }
     }
 }
