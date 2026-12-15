@@ -34,6 +34,14 @@ jobs:
       - name: Build project
         run: bun run build
 
+      - name: Upload built site
+        uses: actions/upload-artifact@v6
+        with:
+          name: github-pages-site
+          path: _site/
+          if-no-files-found: error
+          include-hidden-files: true
+
       - name: Deploy
         if: github.ref == 'refs/heads/main'
         uses: JamesIves/github-pages-deploy-action@v4
