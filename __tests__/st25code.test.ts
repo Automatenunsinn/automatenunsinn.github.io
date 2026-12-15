@@ -1,4 +1,4 @@
-import { generateNsmCode } from '../src/nsmcode';
+import { generateNsmCode } from '../src/st25code';
 
 describe('generateNsmCode', () => {
     it.each([

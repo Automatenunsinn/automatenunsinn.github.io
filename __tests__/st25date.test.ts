@@ -1,4 +1,4 @@
-import { encodeExpiryDate, patchExpiryDate, readExpiryDate } from '../src/st25';
+import { encodeExpiryDate, patchExpiryDate, readExpiryDate } from '../src/st25date';
 
 describe('ST25 timekeeper images', () => {
     it('reads the Calypso dump layout and leaves the bytes surrounding the expiry unchanged', () => {
