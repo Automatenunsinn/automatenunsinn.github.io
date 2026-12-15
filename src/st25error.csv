@@ -1,0 +1,26 @@
+Fehler;Ursache
+E21;Separatorkabel
+E46;Röhre leer
+E49;Röhren
+E60;Zwangsauswertung
+E61;Uhr gestört
+E63;Schiebekette
+E64;NSM - Bus
+E65;Lampenkurzschluß
+E66;Münzprüfer
+E67;Banknotenprüfer
+E68;Auszahlung allgemein
+E71;Falsche Münzanlage
+E75;Füllhöhenmessung
+E80;Motorsteuerung
+E81;Drehkörper links
+E82;Drehkörper mitte
+E83;Drehkörper rechts
+E84;Zusatzdrehkörper
+E85;EPROM defekt
+E86;RAM defekt
+E87;Batterie-RAM defekt
+E88;Batterie RAM
+E89;CPU - ROM
+E90;CPU - RAM
+E92;Ausschalt-Timing

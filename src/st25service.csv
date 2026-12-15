@@ -1,0 +1,63 @@
+Programm;Schritt
+100;Bezahlte Spiele im Gesamtzeitraum (GR)
+102;Bezahlte Spiele im Kassierzeitraum (KR)
+103;Freispiele im Kassierzeitraum
+110;Blockauszahlquotenliste
+112;Auszahlquote im Kassierzeitraum
+123;akzeptierte Scheine im Kassierzeitraum
+121;Inhalt der Münzröhren
+122;Gelddifferenz im Kassierzeitraum
+128;Fehlgeldintervalle
+125;Geldeingang bei offener Tür im Kassierzeitraum
+127;Geldrückgabe bei offener Tür im Kassierzeitraum
+130;Datum letzte Auswertung
+131;Elektronisch gezählte Kasse seit der letzten Auswertung
+133;Löschung der Daten des KR (vorher zuerst Kasse notieren)
+134;Tagesrolle in DM, mit der # Taste durchtasten
+135;Die 20 letzten Kassenauswertungen
+137;Vorletzte Kasse elektronisch gezählt
+140;Statistik löschen
+141;Neuaufstellung, bzw. Platzwechsel (x)
+144;Flexible Einstellung Erstbefüllung
+145;Standardeinstellung aller Optionen
+150;Speicherkennzahl anzeigen und programmieren
+160;Autorisieren
+170;Gerätekennzahl anzeigen und programmieren
+171;Platzkennzahl anzeigen und programmieren
+172;Zulassungsnummer anzeigen
+173;Beginndatum u. Codenummer der Zulassung programmieren (x)
+180;Fehleranzeige
+181;Fehlerlöschung
+182;Fehleranzeige im Kassierzeitraum
+190;Gewinneinstellung
+191;Kredit- und Sonderspielespeicher löschen
+192;Erweiterte Gewinneinstellung
+200;Münztest / Banknotentest
+210;Anzeigentest
+220;Tongeneratortest
+221;Abgleich der gespeicherten Klänge
+230 - 233;Motortest
+240 - 242;Lampentest in Gruppen
+244 - 245;Lampentest Matrix 1
+246 - 247;Lampentest Matrix 2
+250;Tastentest
+260 / 261;Datum / Uhrzeit auslesen / einstellen
+270;Dauerlauf
+500;Münzannahme gesperrt ab 1,-DM
+510;Einstellen der Animationsmelodie
+520;Weniger Akustik
+570;"Banknotenannahme; bei leeren Röhren / ab 130,-DM in Röhren"
+571;Banknotenannahme ab 260,-DM in Röhren
+572;Banknotenannahme ab 520,-DM in Röhren
+573;5,-DM Rückzahlung bei Banknotenannahme
+574;Banknotenprüferfreigabe nach Handauffüllung der Röhren
+575;Gesteuerte Auszahlung
+586;100,-DM Banknoten annehmen
+588;Eingeschränkter Betrieb auf Solo-Perfekt
+591 - 593;10,-DM, 20,-DM und 50,-DM Banknoten annehmen
+594;Flexible Einstellung Maximalpegel bzw. Kassenüberlauf
+595 - 599;10Pf, 50Pf, 1,-DM, 2,-DM, 5,-DM Münzen annehmen
+600;Wirtespeicheranzeige
+601;Wirtespeicherlöschung
+602;Nachfüllspeicheranzeige
+603;Nachfüllspeicherlöschung
