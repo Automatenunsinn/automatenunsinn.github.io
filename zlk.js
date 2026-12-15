@@ -41,6 +41,19 @@ function validateEndDate() {
         return false;
     }
 }
+function readMachineBytes() {
+    const input = document.getElementById('machinebyte');
+    const value = input?.value.trim() ?? '';
+    clearValidationState(input);
+    if (/^[0-9a-f]{2}\s*[0-9a-f]{2}$/i.test(value)) {
+        return Uint8Array.from(Buffer.from(value.replace(/\s/g, ''), 'hex'));
+    }
+    setValidationState(input, false);
+    const status = document.getElementById('statusText');
+    if (status)
+        status.textContent = 'Der Maschinen-Code muss aus zwei Hex-Bytes bestehen (z. B. 02 87).';
+    return undefined;
+}
 const cardBoards = {
     v1: AT90S1200_BOARD,
     v2: ATMEGA48P_BOARD
@@ -134,15 +147,14 @@ export function applyCardType() {
 /** Patch machine code, registration number and date into a V1 firmware image. */
 export function patchV1Firmware(buffer, serial, machineBytes, endDate = DEFAULT_ZLK_END_DATE) {
     // The machine code is the PTB number, e.g. "0287" for an ADP 1002.
-    const caseId = bytesToHex(machineBytes).toUpperCase()
-        .padStart(4, '0')
-        .slice(0, 4);
+    const caseId = bytesToHex(machineBytes).padStart(4, '0').slice(0, 4);
+    const [first, second, third, fourth] = Array.from(caseId, digit => parseInt(digit, 16));
     const newBuffer = new Uint8Array(buffer);
     // Machine code (case ID) at offset 534.
-    newBuffer[534] = 0x90 + (caseId.charCodeAt(1) - 48 & 0x0F);
-    newBuffer[535] = 0xE0 + (caseId.charCodeAt(0) - 48 & 0x0F);
-    newBuffer[536] = 0xA0 + (caseId.charCodeAt(3) - 48 & 0x0F);
-    newBuffer[537] = 0xE0 + (caseId.charCodeAt(2) - 48 & 0x0F);
+    newBuffer[534] = 0x90 + second;
+    newBuffer[535] = 0xE0 + first;
+    newBuffer[536] = 0xA0 + fourth;
+    newBuffer[537] = 0xE0 + third;
     // Registration number at offset 556.
     newBuffer[556] = 0x90 + (serial.charCodeAt(0) - 48 & 0x0F);
     newBuffer[557] = 0xE0;
@@ -177,22 +189,22 @@ async function loadV1Firmware(serial, machineBytes) {
     }
     return { ok: true, firmware: patchV1Firmware(buffer, serial, machineBytes, selectedEndDate()) };
 }
-function generatePatchData(serial, key, endDate) {
+function generatePatchData(serial, machineBytes, endDate) {
     const hexBytes = Uint8Array.from(Buffer.from('0' + serial, 'hex')); // 5 bytes
-    const machineBytes = allMachines[key];
-    if (!machineBytes)
-        throw new Error('Unbekannter Automat.');
     return {
         patch1: new Uint8Array([...hexBytes, ...encodeZlkDate(endDate), ...machineBytes]),
         patch2: new TextEncoder().encode(serial)
     };
 }
 /** Build the 256 byte EEPROM image of a V2 card. */
-export function buildV2Eeprom(serial, key, endDate = DEFAULT_ZLK_END_DATE) {
+export function buildV2Eeprom(serial, machine, endDate = DEFAULT_ZLK_END_DATE) {
+    const machineBytes = typeof machine === 'string' ? allMachines[machine] : machine;
+    if (!machineBytes)
+        throw new Error('Unbekannter Automat.');
     const eeprom = new Uint8Array(EEPROM_SIZE).fill(0xFF);
     if (abCheck())
         eeprom.fill(0x00, 0, 0x4E);
-    const { patch1, patch2 } = generatePatchData(serial, key, endDate);
+    const { patch1, patch2 } = generatePatchData(serial, machineBytes, endDate);
     let patched = patchEEPROM({ file: eeprom.buffer, startOffset: 0x40, newData: patch1 });
     patched = patchEEPROM({ file: patched.buffer, startOffset: 0x28, newData: patch2 });
     return patched;
@@ -249,7 +261,7 @@ async function flashV1(wrapper, stk, firmware) {
     await exitProgrammingMode(stk, wrapper);
 }
 /** Program firmware and EEPROM of a V2 card. */
-async function flashV2(wrapper, stk, board, serial, key) {
+async function flashV2(wrapper, stk, board, serial, key, machineBytes) {
     const statusText = readStatusText();
     const progressBar = readProgressBar();
     if (statusText)
@@ -294,7 +306,7 @@ async function flashV2(wrapper, stk, board, serial, key) {
     });
     if (statusText)
         statusText.textContent = 'Flashing EEPROM...';
-    const eeprom = Buffer.from(buildV2Eeprom(serial, key, selectedEndDate()));
+    const eeprom = Buffer.from(buildV2Eeprom(serial, machineBytes, selectedEndDate()));
     await uploadEeprom(wrapper, stk, eeprom, (status, pct) => {
         if (statusText)
             statusText.textContent = status;
@@ -312,12 +324,10 @@ async function flashV2(wrapper, stk, board, serial, key) {
 /** Generate the file for the selected card type and download it. */
 export async function patchCode() {
     const serialInput = document.getElementById('serialInput');
-    const machineSelect = document.getElementById('machineSelect');
     const statusText = document.getElementById('statusText');
     if (statusText)
         statusText.textContent = '';
     clearValidationState(serialInput);
-    clearValidationState(machineSelect);
     const serial = serialInput ? serialInput.value.trim() : '';
     if (!/^\d{9}$/.test(serial)) {
         if (statusText)
@@ -328,14 +338,9 @@ export async function patchCode() {
     if (!validateEndDate())
         return;
     const cardType = currentCardType();
-    const key = machineSelect ? machineSelect.value : '';
-    const machineBytes = key ? machinesForCardType(cardType)[key] : undefined;
-    if (!machineBytes) {
-        if (statusText)
-            statusText.textContent = 'Bitte wählen Sie eine Maschine aus.';
-        setValidationState(machineSelect, false);
+    const machineBytes = readMachineBytes();
+    if (!machineBytes)
         return;
-    }
     if (cardType === 'v1') {
         if (statusText)
             statusText.textContent = 'Basis-Firmware laden...';
@@ -350,7 +355,7 @@ export async function patchCode() {
             statusText.textContent = `ZLK V1 Firmware für ${serial} erstellt.`;
         return;
     }
-    downloadUint8Array(buildV2Eeprom(serial, key, selectedEndDate()), 'eeprom.bin');
+    downloadUint8Array(buildV2Eeprom(serial, machineBytes, selectedEndDate()), 'eeprom.bin');
     if (statusText)
         statusText.textContent = `ZLK V2 EEPROM für ${serial} erstellt.`;
 }
@@ -384,6 +389,9 @@ export async function flashCard() {
         setValidationState(machineSelect, false);
         return;
     }
+    const machineBytes = readMachineBytes();
+    if (!machineBytes)
+        return;
     let wrapper = null;
     try {
         if (progressBar) {
@@ -426,8 +434,7 @@ export async function flashCard() {
         if (statusText) {
             statusText.textContent = `${board.name} erkannt: ZLK ${cardType === 'v1' ? 'V1' : 'V2'} wird geschrieben...`;
         }
-        const machineBytes = machinesForCardType(cardType)[key];
-        if (!machineBytes) {
+        if (!machinesForCardType(cardType)[key]) {
             throw new Error(`Den Automaten "${key}" gibt es für eine ZLK ${cardType === 'v1' ? 'V1' : 'V2'} nicht.`);
         }
         if (cardType === 'v1') {
@@ -439,7 +446,7 @@ export async function flashCard() {
             await flashV1(wrapper, stk, result.firmware);
         }
         else {
-            await flashV2(wrapper, stk, board, serial, key);
+            await flashV2(wrapper, stk, board, serial, key, machineBytes);
         }
         if (progressBar)
             progressBar.value = 100;
