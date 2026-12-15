@@ -29,22 +29,23 @@ module.exports = function (eleventyConfig) {
     collectionApi.getFilteredByGlob('**/*.html')
   );
   eleventyConfig.addFilter('isoDate', (date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z'));
-  eleventyConfig.addGlobalData('foulErrors', () => {
-    const result = require('papaparse').parse(
-      fs.readFileSync(path.join(root, 'src/foul.csv'), 'utf8'),
-      { delimiter: ';', header: true, skipEmptyLines: true }
-    );
-    if (result.errors.length) throw new Error('Invalid foul.csv: ' + JSON.stringify(result.errors));
-    return result.data;
-  });
-  eleventyConfig.addGlobalData('systemErrors', () => {
-    const result = require('papaparse').parse(
-      fs.readFileSync(path.join(root, 'src/system_error.csv'), 'utf8'),
-      { delimiter: ';', header: true, skipEmptyLines: true }
-    );
-    if (result.errors.length) throw new Error('Invalid system_error.csv: ' + JSON.stringify(result.errors));
-    return result.data;
-  });
+  for (const [dataName, filename] of [
+    ['foulErrors', 'foul.csv'],
+    ['systemErrors', 'system_error.csv'],
+    ['st25Errors', 'st25error.csv'],
+    ['st25ServiceSteps', 'st25service.csv']
+  ]) {
+    const sourcePath = `src/${filename}`;
+    eleventyConfig.addGlobalData(dataName, () => {
+      const result = require('papaparse').parse(
+        fs.readFileSync(path.join(root, sourcePath), 'utf8'),
+        { delimiter: ';', header: true, skipEmptyLines: true }
+      );
+      if (result.errors.length) throw new Error(`Invalid ${filename}: ${JSON.stringify(result.errors)}`);
+      return result.data;
+    });
+    eleventyConfig.addPassthroughCopy({ [sourcePath]: filename });
+  }
 
   eleventyConfig.addPassthroughCopy({ 'public/img': 'img' });
   eleventyConfig.addPassthroughCopy({ 'public/hex': 'hex' });
@@ -57,8 +58,6 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ 'src/sw.js': 'sw.js' });
   eleventyConfig.addPassthroughCopy({ 'src/listcrc.tsv': 'listcrc.tsv' });
   eleventyConfig.addPassthroughCopy({ 'src/ptb.csv': 'ptb.csv' });
-  eleventyConfig.addPassthroughCopy({ 'src/system_error.csv': 'system_error.csv' });
-  eleventyConfig.addPassthroughCopy({ 'src/foul.csv': 'foul.csv' });
 
   eleventyConfig.addTransform('site-shell', function (content) {
     if (!this.page.outputPath || !this.page.outputPath.endsWith('.html')) return content;
