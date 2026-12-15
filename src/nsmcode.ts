@@ -1,5 +1,6 @@
 import { loadBauartMap } from './bauartMap.js';
-import { lookupBauartApprovalDate, lookupMachineName } from './utils/bauartLookup.js';
+import { lookupBauartApprovalDate } from './utils/bauartLookup.js';
+import { updateIdentificationPlate } from './utils/identificationPlate.js';
 import { setValidationState } from './utils/ui.js';
 
 const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -43,12 +44,11 @@ if (typeof document !== 'undefined') {
         if (!form) return;
 
         const registration = form.querySelector<HTMLInputElement>('#zlNr')!;
-        const machineName = form.querySelector<HTMLInputElement>('#machinename')!;
         const startMonth = form.querySelector<HTMLInputElement>('#date')!;
         const output = form.querySelector<HTMLInputElement>('#out')!;
         let startMonthEdited = false;
         const updateMachineDetails = () => {
-            machineName.value = lookupMachineName(registration.value);
+            updateIdentificationPlate(registration.value, registration.id, { expectedManufacturer: /NSM/i });
             if (startMonthEdited) return;
 
             const approvalDate = lookupBauartApprovalDate(registration.value);

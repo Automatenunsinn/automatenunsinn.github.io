@@ -14,18 +14,26 @@ keywords: "NSM, Löwen, Rotamint Alpha, Rechner, Generator, Spielautomat"
       <div class="card-body">
         <h1 style="background-color: firebrick;color: white;border: ridge darkred;padding: 1em;">CODE</h1>
         <form id="nsmcode-form" novalidate>
-          <div class="mb-3">
-            <label for="zlNr" class="form-label">172 – Zulassungsnummer</label>
-            <input type="tel" inputmode="numeric" name="zlNr" id="zlNr" pattern="[0-9]{9}" maxlength="9" required
-              placeholder="123456789" class="form-control">
-            <div class="invalid-feedback">Bitte neun Ziffern eingeben.</div>
-          </div>
-          <div class="mb-3">
-            <input type="text" id="machinename" readonly placeholder="Maschinenname" class="form-control">
+          <div class="atu-identification mb-3" role="group" aria-label="ATU Gerätekennzeichnung">
+            <div class="atu-heading"><span class="atu-seal" aria-hidden="true">ATU</span><span>Gerätekennzeichnung<br>Automatenunsinn</span></div>
+            <div class="atu-identification-number">
+              <label for="zlNr">172 – Zulassungsnummer</label>
+              <div>
+                <input type="tel" inputmode="numeric" name="zlNr" id="zlNr" pattern="[0-9]{9}" maxlength="9" required
+                  placeholder="123456789" class="form-control">
+                <div class="invalid-feedback">Bitte neun Ziffern eingeben.</div>
+              </div>
+            </div>
+            <div class="atu-identification-name">
+              <label for="atuMachinename">Spielgerät:</label>
+              <input type="text" id="atuMachinename" readonly placeholder="Maschinenname" class="form-control">
+            </div>
+            <div class="atu-detail"><span>Inhaber der Zulassung:</span><span id="plateManufacturer">-</span></div>
+            <div class="atu-detail"><span>Bauartzulassung:</span><span id="plateApprovalDate">-</span></div>
           </div>
           <div class="mb-3">
             <label for="date" class="form-label">173 – Zulassungsbeginn</label>
-            <input type="month" name="date" id="date" min="0001-01" max="9995-12" placeholder="JJJJ-MM" required class="form-control" aria-describedby="startMonthHelp">
+            <input type="month" name="date" id="date" min="0001-01" max="9995-12" placeholder="JJJJ-MM" required class="form-control">
             <div class="invalid-feedback">Ungültiges Datum.</div>
           </div>
           <button type="submit" class="btn btn-primary">Code berechnen</button>
