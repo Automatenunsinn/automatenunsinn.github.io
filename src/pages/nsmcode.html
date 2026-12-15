@@ -1,0 +1,60 @@
+---
+title: "NSM Code Rechner - Automatenunsinn"
+description: "Kostenloser Online-Rechner zur Generierung von Codes für NSM/Löwen/Panther/Rotamint Geräte (ST25)."
+keywords: "NSM, Löwen, Rotamint Alpha, Rechner, Generator, Spielautomat"
+---
+<!DOCTYPE html>
+<html lang="de">
+
+{% include "head.njk" %}
+
+<body>
+  <main class="container">
+    <div class="card border-secondary shadow-lg">
+      <div class="card-body">
+        <h1 style="background-color: firebrick;color: white;border: ridge darkred;padding: 1em;">CODE</h1>
+        <form id="nsmcode-form" novalidate>
+          <div class="mb-3">
+            <label for="zlNr" class="form-label">172 – Zulassungsnummer</label>
+            <input type="tel" inputmode="numeric" name="zlNr" id="zlNr" pattern="[0-9]{9}" maxlength="9" required
+              placeholder="123456789" class="form-control">
+            <div class="invalid-feedback">Bitte neun Ziffern eingeben.</div>
+          </div>
+          <div class="mb-3">
+            <input type="text" id="machinename" readonly placeholder="Maschinenname" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label for="date" class="form-label">173 – Zulassungsbeginn</label>
+            <input type="month" name="date" id="date" min="0001-01" max="9995-12" placeholder="JJJJ-MM" required class="form-control" aria-describedby="startMonthHelp">
+            <div class="invalid-feedback">Ungültiges Datum.</div>
+          </div>
+          <button type="submit" class="btn btn-primary">Code berechnen</button>
+          <br>
+          <br>
+          <div class="output card text-bg-primary text-light">
+            <div class="card-header">
+              <label for="out" class="h2">173 – Codenummer</label>
+            </div>
+            <div class="card-body">
+            <input type="text" name="out" id="out" readonly
+              style="letter-spacing: 1em;"
+              class="form-control text-bg-primary text-light"><br>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+              <a href="index.html" class="btn btn-secondary text-dark">weiter</a>
+              <a href="index.html" class="btn btn-secondary text-dark">Ende</a>
+            </div>
+            </div>
+          </div>
+        </form>
+        <br>
+        <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/archive/refs/heads/gh-pages.zip"
+          class="btn btn-info float-end">⤓ Generator Download</a>
+        <br>
+        <br>
+        <a href="index.html" class="btn btn-secondary">Zurück</a>
+      </div>
+    </div>
+  </main>
+</body>
+
+</html>
