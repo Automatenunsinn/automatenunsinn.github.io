@@ -88,11 +88,6 @@ export function populateMachines() {
     if (previous && previous in machines)
         machineSelect.value = previous;
 }
-function updateMachineByteDisplay(input) {
-    const display = document.getElementById('machinebyteDisplay');
-    if (display)
-        display.textContent = input.value.replace(/^(.{2})(.+)$/, '$1 $2');
-}
 export function updateMachineInfo() {
     const machineSelect = document.getElementById('machineSelect');
     const machineByteInput = document.getElementById('machinebyte');
@@ -104,7 +99,6 @@ export function updateMachineInfo() {
         machineByteInput.value = machineBytes
             ? bytesToHex(machineBytes).toUpperCase()
             : '';
-        updateMachineByteDisplay(machineByteInput);
     }
     // The firmware generation is only of interest for a V2 card.
     if (machineTypeInput) {
@@ -506,7 +500,6 @@ if (typeof window !== 'undefined') {
             const machineByteInput = document.getElementById('machinebyte');
             machineByteInput?.addEventListener('input', () => {
                 machineByteInput.value = machineByteInput.value.replace(/[^0-9a-f]/gi, '');
-                updateMachineByteDisplay(machineByteInput);
             });
             const machineSelect = document.getElementById('machineSelect');
             if (machineSelect)
