@@ -44,24 +44,33 @@ if (typeof document !== 'undefined') {
         if (!form) return;
 
         const registration = form.querySelector<HTMLInputElement>('#zlNr')!;
+        const lcdEntry = form.querySelector<HTMLElement>('.nsm-lcd-entry')!;
+        const plateRegistration = form.querySelector<HTMLInputElement>('#atuZlInput')!;
         const startMonth = form.querySelector<HTMLInputElement>('#date')!;
         const output = form.querySelector<HTMLInputElement>('#out')!;
+        const updateLcdCursor = () => {
+            lcdEntry.style.setProperty('--lcd-cursor-column', String(registration.selectionEnd ?? 0));
+        };
+        registration.addEventListener('focus', updateLcdCursor);
+        registration.addEventListener('selectionchange', updateLcdCursor);
+        registration.addEventListener('input', updateLcdCursor);
         let startMonthEdited = false;
-        const updateMachineDetails = () => {
-            updateIdentificationPlate(registration.value, registration.id, { expectedManufacturer: /NSM/i });
+        const updateMachineDetails = (source = registration) => {
+            updateIdentificationPlate(source.value, registration.id, { expectedManufacturer: /NSM/i });
             if (startMonthEdited) return;
 
             const approvalDate = lookupBauartApprovalDate(registration.value);
-            const [, month, year] = approvalDate.split('.');
+            const [day, month, year] = approvalDate.split('.');
             const defaultMonth = year ? `${year}-${month}` : `${approvalDate}-01`;
-            startMonth.value = isStartMonth(defaultMonth) ? defaultMonth : '';
+            startMonth.value = isStartMonth(defaultMonth) ? `${defaultMonth}-${year ? day : '01'}` : '';
         };
         const updateCode = () => {
             setValidationState(registration, registration.validity.valid);
-            const validMonth = isStartMonth(startMonth.value);
+            const month = startMonth.value.slice(0, -3);
+            const validMonth = startMonth.validity.valid && isStartMonth(month);
             setValidationState(startMonth, validMonth);
             output.value = registration.validity.valid && validMonth
-                ? generateNsmCode(registration.value, startMonth.value)
+                ? generateNsmCode(registration.value, month)
                 : '';
         };
 
@@ -69,7 +78,8 @@ if (typeof document !== 'undefined') {
             event.preventDefault();
             updateCode();
         });
-        registration.addEventListener('input', updateMachineDetails);
+        registration.addEventListener('input', () => updateMachineDetails(registration));
+        plateRegistration.addEventListener('input', () => updateMachineDetails(plateRegistration));
         startMonth.addEventListener('input', () => {
             startMonthEdited = startMonth.value !== '';
             if (!startMonthEdited) return;
