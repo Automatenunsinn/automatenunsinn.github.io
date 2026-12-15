@@ -10,7 +10,7 @@ import * as ui from '../src/utils/ui';
 beforeEach(() => {
     document.body.innerHTML = `<select id="cardTypeSelect"><option value="v2">V2</option></select>
         <input id="serialInput"><input id="machinename"><select id="machineSelect"></select>
-        <input id="machinebyte"><span id="machinebyteDisplay"></span><input id="machinetype">`;
+        <input id="machinebyte"><input id="machinetype">`;
     for (const key of Object.keys(bauartMap)) delete bauartMap[key];
     for (const key of Object.keys(bauartZlkMap)) delete bauartZlkMap[key];
     const rows = Papa.parse<Record<string, string>>(readFileSync('src/ptb.csv', 'utf8'), {
@@ -45,7 +45,6 @@ test.each([
     autoSelectMachine();
     expect((document.getElementById('machineSelect') as HTMLSelectElement).value).toBe(name);
     expect((document.getElementById('machinebyte') as HTMLInputElement).value).toBe(bytes.replace(' ', ''));
-    expect(document.getElementById('machinebyteDisplay')?.textContent).toBe(bytes);
 });
 
 test('removes redundant ALSUNA and LED aliases', () => {
