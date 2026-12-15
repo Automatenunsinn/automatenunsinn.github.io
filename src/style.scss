@@ -273,6 +273,65 @@ $utilities: map-remove(
   }
 }
 
+.lcd-field {
+  max-width: 100%;
+
+  &:has(.is-invalid) .invalid-feedback { display: block; }
+}
+
+.lcd-screen {
+  box-sizing: content-box;
+  width: 16ch;
+  max-width: calc(100% - 1.7rem);
+  padding: 0.45rem;
+  border: 0.4rem solid #243126;
+  border-radius: 0.35rem;
+  background: #b3dc65 repeating-linear-gradient(90deg, #203c1926 0 1px, transparent 1px 1ch) content-box;
+  box-shadow: inset 0 0 0 0.45rem #b3dc65;
+  color: #203c19;
+  font: 700 1.2rem/1.35 monospace;
+
+  label { display: block; }
+  input[type="date"] { color-scheme: light; }
+
+  .form-control {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    box-shadow: none;
+
+    &:focus-visible { outline: 1px solid currentColor; }
+  }
+
+  .lcd-block-cursor {
+    position: relative;
+
+    input:focus { caret-color: transparent; }
+
+    &:has(input:focus)::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--lcd-cursor-column, 0) * 1ch);
+      width: 1ch;
+      background: currentColor;
+      opacity: 0.65;
+      pointer-events: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: lcd-cursor-blink 1s step-end infinite;
+      }
+    }
+  }
+}
+
+@keyframes lcd-cursor-blink {
+  50% { opacity: 0; }
+}
+
 .glow-red {
   border-radius: 2px;
   outline: 1px solid rgba(140,0,0,.9);
@@ -328,7 +387,7 @@ $utilities: map-remove(
     border-radius: 0.15rem;
     background-color: transparent;
     color: #39372f;
-    font: bold 0.85rem/1.3 'Courier New', monospace;
+    font: bold 0.85rem/1.3 monospace;
     text-align: center;
     &::placeholder { color: #77705e; opacity: 1; }
     &:focus { border-color: #6c623f; background-color: #fff8e7; color: #39372f; box-shadow: 0 0 0 2px #6c623f40; }
@@ -358,7 +417,7 @@ $utilities: map-remove(
     background: linear-gradient(110deg, #444b46, #656a60 60%, #454b46);
     box-shadow: 2px 0 3px #0007, inset 0 0 0 2px #85897a;
     color: #292e2b;
-    font: 0.8rem/1.4 'Courier New', monospace;
+    font: 0.8rem/1.4 monospace;
     span:last-child { width: 82%; margin-top: 0.1rem; padding: 0.5rem 0; border: 4px solid #262c28; border-radius: 0.4rem; font-size: 2.5rem; text-align: center; }
   }
 }

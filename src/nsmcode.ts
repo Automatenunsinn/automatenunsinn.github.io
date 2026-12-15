@@ -44,7 +44,7 @@ if (typeof document !== 'undefined') {
         if (!form) return;
 
         const registration = form.querySelector<HTMLInputElement>('#zlNr')!;
-        const lcdEntry = form.querySelector<HTMLElement>('.nsm-lcd-entry')!;
+        const lcdEntry = form.querySelector<HTMLElement>('.lcd-block-cursor')!;
         const plateRegistration = form.querySelector<HTMLInputElement>('#atuZlInput')!;
         const startMonth = form.querySelector<HTMLInputElement>('#date')!;
         const output = form.querySelector<HTMLInputElement>('#out')!;

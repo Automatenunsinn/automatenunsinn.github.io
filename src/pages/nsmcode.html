@@ -15,10 +15,10 @@ keywords: "NSM, Löwen, Rotamint Alpha, Rechner, Generator, Spielautomat"
         <h1 class="mb-3"><span class="error-code-display fs-1">CODE</span></h1>
         <form id="nsmcode-form" novalidate>
           <div class="row g-3 align-items-start mb-3">
-            <div class="col-12 col-sm-auto nsm-lcd">
-              <div class="nsm-lcd-screen">
+            <div class="col-12 col-sm-auto lcd-field">
+              <div class="lcd-screen">
                 <label for="zlNr">172 ZLnr</label>
-                <div class="nsm-lcd-entry">
+                <div class="lcd-block-cursor">
                   <input type="tel" inputmode="numeric" name="zlNr" id="zlNr" pattern="[0-9]{9}" maxlength="9"
                     required class="form-control" aria-label="172 – Zulassungsnummer" aria-describedby="zlNr-feedback">
                 </div>
@@ -31,7 +31,8 @@ keywords: "NSM, Löwen, Rotamint Alpha, Rechner, Generator, Spielautomat"
                 <div class="atu-identification-number">
                   <label for="atuZlInput">Zulassungsnummer</label>
                   <input type="tel" inputmode="numeric" id="atuZlInput" maxlength="9"
-                    placeholder="?????????" class="form-control" aria-describedby="zlNr-feedback">
+                    placeholder="?????????" class="form-control" aria-describedby="zlNr-feedback"
+                    style="padding-inline: 0.4rem; border: 1px solid #64765a; background: #ffffff66;">
                 </div>
                 <div class="atu-identification-name">
                   <label for="atuMachinename">Spielgerät:</label>
@@ -43,16 +44,16 @@ keywords: "NSM, Löwen, Rotamint Alpha, Rechner, Generator, Spielautomat"
             </div>
           </div>
           <div class="row g-3 align-items-start mb-3">
-            <div class="col-12 col-sm-auto nsm-lcd">
-              <div class="nsm-lcd-screen">
+            <div class="col-12 col-sm-auto lcd-field">
+              <div class="lcd-screen">
                 <label for="date">173 Beginn</label>
                 <input type="date" name="date" id="date" min="0001-01-01" max="9995-12-31" required
                   class="form-control" aria-describedby="start-date-feedback">
               </div>
               <div id="start-date-feedback" class="invalid-feedback">Ungültiges Datum.</div>
             </div>
-            <div class="col-12 col-sm-auto nsm-lcd">
-              <div class="nsm-lcd-screen">
+            <div class="col-12 col-sm-auto lcd-field">
+              <div class="lcd-screen">
                 <label for="out">173 CodE</label>
                 <input type="text" name="out" id="out" readonly class="form-control">
               </div>
