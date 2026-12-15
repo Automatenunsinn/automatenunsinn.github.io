@@ -10,16 +10,16 @@ const teileTableHtml = renderTeileTable(
 );
 const importMap = {
   imports: {
-    crc: '/vendor/crc.js',
-    'crypto-js/core': '/vendor/crypto-core.js',
-    'crypto-js/md5': '/vendor/crypto-md5.js',
-    events: '/vendor/events.js',
-    'intel-hex': '/vendor/intel-hex.js',
-    jquery: '/vendor/jquery.js',
-    papaparse: '/vendor/papaparse.js',
-    stk500: '/vendor/stk500.js',
-    'stk500/lib/statics': '/vendor/stk500-statics.js',
-    buffer: '/vendor/buffer.js'
+    crc: './vendor/crc.js',
+    'crypto-js/core': './vendor/crypto-core.js',
+    'crypto-js/md5': './vendor/crypto-md5.js',
+    events: './vendor/events.js',
+    'intel-hex': './vendor/intel-hex.js',
+    jquery: './vendor/jquery.js',
+    papaparse: './vendor/papaparse.js',
+    stk500: './vendor/stk500.js',
+    'stk500/lib/statics': './vendor/stk500-statics.js',
+    buffer: './vendor/buffer.js'
   }
 };
 
