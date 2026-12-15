@@ -9,7 +9,7 @@ module.exports = {
         mathSolver: (data) => data.mathSolver || ['zl.html', 'pt.html', 'roul.html'].includes(data.page.inputPath.split('/').pop()),
         script: (data) => {
             const file = data.page.inputPath.split('/').pop();
-            const scripts = { atmega: 'atmega.js', bpatcher: 'bpatcher.js', bw: 'bally.js', dbwrite: 'dbwrite.js', druck: 'druck.js', game: 'game.js', isp: 'isp.js', pt: 'pt.js', readout: 'readout.js', roul: 'roul.js', sound: 'sound.js', splitter: 'splitter.js', st25: 'st25.js', teileliste: 'teileliste.js', tk: 'tk.js', zl: 'zl.js', zlk: 'zlk.js' };
+            const scripts = { atmega: 'atmega.js', bpatcher: 'bpatcher.js', bw: 'bally.js', dbwrite: 'dbwrite.js', druck: 'druck.js', game: 'game.js', isp: 'isp.js', st25code: 'st25code.js', pt: 'pt.js', readout: 'readout.js', roul: 'roul.js', sound: 'sound.js', splitter: 'splitter.js', st25date: 'st25date.js', teileliste: 'teileliste.js', tk: 'tk.js', zl: 'zl.js', zlk: 'zlk.js' };
             return scripts[file.replace('.html', '')];
         },
         defer: true,

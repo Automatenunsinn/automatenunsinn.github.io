@@ -1,10 +1,10 @@
-import { bauartMap } from '../bauartMap.js';
+import { bauartDetailsMap, bauartMap } from '../bauartMap.js';
+function getBauartPrefix(value) {
+    return value.length >= 4 ? value.slice(0, Number(value[0]) > 4 ? 3 : 4) : '';
+}
 export function lookupMachineName(value) {
-    if (value.length >= 4) {
-        const firstDigit = parseInt(value[0], 10);
-        const prefixLength = firstDigit > 4 ? 3 : 4;
-        const prefix = value.slice(0, prefixLength);
-        return bauartMap[prefix] ?? '';
-    }
-    return '';
+    return bauartMap[getBauartPrefix(value)] ?? '';
+}
+export function lookupBauartApprovalDate(value) {
+    return bauartDetailsMap[getBauartPrefix(value)]?.date ?? '';
 }

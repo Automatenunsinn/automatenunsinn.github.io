@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+
+    function updateTheme() {
+      document.documentElement.setAttribute('data-bs-theme', prefersLight && prefersLight.matches ? 'light' : 'dark');
+    }
+
+    updateTheme();
+    if (prefersLight && prefersLight.addEventListener) {
+      prefersLight.addEventListener('change', updateTheme);
+    }
+  })();
+</script>
+
+<script type="importmap">{"imports":{"crc":"./vendor/crc.js","crypto-js/core":"./vendor/crypto-core.js","crypto-js/md5":"./vendor/crypto-md5.js","events":"./vendor/events.js","intel-hex":"./vendor/intel-hex.js","jquery":"./vendor/jquery.js","papaparse":"./vendor/papaparse.js","stk500":"./vendor/stk500.js","stk500/lib/statics":"./vendor/stk500-statics.js","buffer":"./vendor/buffer.js"}}</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NSM Code Rechner - Automatenunsinn</title>
+  <meta name="description" content="Kostenloser Online-Rechner zur Generierung von Codes für NSM/Löwen/Panther/Rotamint Geräte (ST25).">
+  <meta name="keywords" content="NSM, Löwen, Rotamint Alpha, Rechner, Generator, Spielautomat">
+  <meta property="og:title" content="NSM Code Rechner - Automatenunsinn">
+  <meta property="og:description" content="Kostenloser Online-Rechner zur Generierung von Codes für NSM/Löwen/Panther/Rotamint Geräte (ST25).">
+  <meta property="og:type" content="website">
+  
+  <meta property="og:url" content="https://automatenunsinn.github.io/st25code.html">
+  <link rel="canonical" href="https://automatenunsinn.github.io/st25code.html">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script type="module" src="st25code.js" defer></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "url": "https://automatenunsinn.github.io/st25code.html",
+      "name": "NSM Code Rechner - Automatenunsinn",
+      "description": "Kostenloser Online-Rechner zur Generierung von Codes für NSM/Löwen/Panther/Rotamint Geräte (ST25).",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://automatenunsinn.github.io/#website",
+        "name": "Automatenunsinn",
+        "url": "https://automatenunsinn.github.io/"
+      },
+      "author": {
+        "@type": "Organization",
+        "@id": "https://automatenunsinn.github.io/#organization",
+        "name": "Automatenunsinn"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    }
+  </script>
+  <link rel="manifest" href="manifest.json">
+</head>
+
+
+<body>
+  <main class="container">
+    <div class="card border-secondary shadow-lg">
+      <div class="card-body">
+        <h1 class="mb-3"><span class="error-code-display fs-1">NSM COdE</span></h1>
+        <form id="nsmcode-form" novalidate>
+          <div class="row g-3 align-items-start mb-3">
+            <h2 class="fs-5">Zulassungsnummer</h2>
+            <div class="col-12 col-sm-auto lcd-field">
+              <div class="lcd-screen">
+                <label for="zlNr">172 ZLnr</label>
+                <div class="lcd-block-cursor">
+                  <input type="tel" inputmode="numeric" name="zlNr" id="zlNr" pattern="[0-9]{9}" maxlength="9"
+                    required class="form-control" aria-label="172 – Zulassungsnummer" aria-describedby="zlNr-feedback">
+                </div>
+              </div>
+              <div id="zlNr-feedback" class="invalid-feedback">Bitte neun Ziffern eingeben.</div>
+            </div>
+            <div class="col-12 col-sm">
+              <div class="atu-identification" role="group" aria-label="ATU Gerätekennzeichnung">
+                <div class="atu-heading"><span class="atu-seal" aria-hidden="true">ATU</span><span>Gerätekennzeichnung<br>Automatenunsinn</span></div>
+                <div class="atu-identification-number">
+                  <label for="atuZlInput">Zulassungsnummer</label>
+                  <input type="tel" inputmode="numeric" id="atuZlInput" maxlength="9"
+                    placeholder="?????????" class="form-control" aria-describedby="zlNr-feedback"
+                    style="padding-inline: 0.4rem; border: 1px solid #64765a; background: #ffffff66;">
+                </div>
+                <div class="atu-identification-name">
+                  <label for="atuMachinename">Spielgerät:</label>
+                  <input type="text" id="atuMachinename" readonly placeholder="Maschinenname" class="form-control">
+                </div>
+                <div class="atu-detail"><span>Inhaber der Zulassung:</span><span id="plateManufacturer">-</span></div>
+                <div class="atu-detail"><span>Bauartzulassung:</span><span id="plateApprovalDate">-</span></div>
+              </div>
+            </div>
+          </div>
+          <h2>Zulassungsbeginn</h2>
+          <div class="lcd-field mb-3">
+            <div class="lcd-screen">
+              <label for="date">173 Beginn</label>
+              <input type="date" name="date" id="date" min="0001-01-01" max="9995-12-31" required
+                class="form-control" aria-describedby="start-date-feedback">
+            </div>
+            <div id="start-date-feedback" class="invalid-feedback">Ungültiges Datum.</div>
+          </div>
+          <button type="submit" class="btn btn-primary">Code berechnen</button>
+          <div class="lcd-field mt-3">
+            <div class="lcd-screen">
+              <label for="out">173 CodE</label>
+              <input type="text" name="out" id="out" readonly class="form-control">
+            </div>
+          </div>
+        </form>
+        <br>
+        <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/archive/refs/heads/gh-pages.zip"
+          class="btn btn-info float-end">⤓ Generator Download</a>
+        <br>
+        <br>
+        <a href="index.html" class="btn btn-secondary">Zurück</a>
+      </div>
+    </div>
+  </main>
+<footer class="footer">
+  <div class="container">
+    <p class="text-body-secondary">2024-2026 Automatenunsinn</p>
+    <p class="small text-body-secondary mt-3">Dieses Program ist freie Software; In den <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
+    <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a> nachlesen.
+    Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der
+    MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.</p>
+    <p class="small text-body-secondary">Alle auf dieser Website verwendeten Markennamen werden lediglich informativ und für Bezeichnungszwecke verwendet.</p>
+    <p class="small text-body-secondary">Discord: <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a></p>
+    <p class="small text-body-secondary">Impressum: <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a></p>
+  </div>
+</footer></body>
+
+</html>

@@ -1,0 +1,98 @@
+Fehler;Ursache
+E10;Münzprüfer 0,05
+E11;Münzprüfer  0,1
+E12;Münzprüfer  0,5
+E13;Münzprüfer  1,0
+E14;Münzprüfer  2,0
+E15;Münzprüfer  0,1
+E16;Münzprüfer  1,0
+E17;Münzprüfer  0,5
+E18;Münzprüfer  2,0
+E1A;ZeitArr
+E1B;MotArr
+E1C;LspRam
+E1E;FehlerAr
+E21;Separatorkabel
+E2A;Division
+E31;Banknotenprüfer   5
+E32;Banknotenprüfer  10
+E33;Banknotenprüfer  20
+E34;Banknotenprüfer  ROM
+E35;Banknotenprüfer  STK
+E36;Banknotenprüfer  MOT
+E37;Banknotenprüfer  SEN
+E38;Banknotenprüfer  50
+E39;Banknotenprüfer 100
+E3A;Zulassungsbeginn (ZulBegin)
+E3B;Zulassungsende (ZulEnde)
+E41;Auszahleinheit 1I0
+E42;Auszahleinheit 2I0
+E43;Auszahleinheit 1IK
+E44;Auszahleinheit 2IK
+E46;Röhre leer
+E47;Münzprüfer Opto
+E48;Auszahleinheit SEN
+E49;Röhren
+E51;Auszahleinheit ROM
+E52;LCD: Er1 SchImLift
+E53;LCD: Er2 DippGeaen
+E54;LCD: Er3 Dis Vers. / Er3 DippUnpla
+E55;LCD: Er4 DisDefekt
+E56;LCD: Er5 Com Error
+E60;Zwangsauswertung
+E61;Uhr gestört
+E62;Ton
+E63;Schiebekette
+E64;NSM - Bus
+E65;Lampenkurzschluß
+E66;Münzprüfer
+E67;Banknotenprüfer
+E68;Auszahlung allgemein
+E69;Alarm
+E70;ADP-Line
+E71;Falsche Münzanlage
+E72;Netz
+E73;Flh elek
+E74;MA ? Err
+E75;Füllhöhenmessung
+E76;Manipulation
+E79;Motorsteuerung
+E80;Motorsteuerung
+E81;Drehkörper links
+E82;Drehkörper mitte
+E83;Drehkörper rechts
+E84;Zusatzdrehkörper
+E85;EPROM defekt
+E86;RAM defekt
+E87;Batterie-RAM defekt
+E88;Batterie RAM
+E89;CPU - ROM
+E90;CPU - RAM
+E91;Interner Fehler
+E92;Ausschalt-Timing
+EA1;Task Nr
+EA2;Sema Nr
+EA3;Mail Nr
+EA4;Delay Nr
+EA5;Priorit
+EA6;Clockpri
+EA7;Ram Ov
+EA9;Neg Val
+EAA;Neg Cap
+EAB;CurrTask
+EAC;DelSlot
+EAD;TaskInit
+EAE;TaskStrt
+EAF;TaskOper
+EB0;NestOver
+EB1;NestUndr
+EB2;WaitReg
+EB3;WaitBG
+EB4;MsgOverf
+EB5;TaskEnd
+EB9;TermBG
+EBA;TimCntNr
+EBB;UnitNr
+EBC;IO Func
+EBD;DMA
+EC0;DatCrash

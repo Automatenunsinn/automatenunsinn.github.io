@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+
+    function updateTheme() {
+      document.documentElement.setAttribute('data-bs-theme', prefersLight && prefersLight.matches ? 'light' : 'dark');
+    }
+
+    updateTheme();
+    if (prefersLight && prefersLight.addEventListener) {
+      prefersLight.addEventListener('change', updateTheme);
+    }
+  })();
+</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ST25 Fehlerliste - Automatenunsinn</title>
+  <meta name="description" content="Fehlercodes und ihre Ursachen für NSM ST25 Spielautomaten.">
+  <meta name="keywords" content="NSM, ST25, Fehlercodes, Fehlermeldungen">
+  <meta property="og:title" content="ST25 Fehlerliste - Automatenunsinn">
+  <meta property="og:description" content="Fehlercodes und ihre Ursachen für NSM ST25 Spielautomaten.">
+  <meta property="og:type" content="website">
+  
+  <meta property="og:url" content="https://automatenunsinn.github.io/st25error.html">
+  <link rel="canonical" href="https://automatenunsinn.github.io/st25error.html">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "url": "https://automatenunsinn.github.io/st25error.html",
+      "name": "ST25 Fehlerliste - Automatenunsinn",
+      "description": "Fehlercodes und ihre Ursachen für NSM ST25 Spielautomaten.",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://automatenunsinn.github.io/#website",
+        "name": "Automatenunsinn",
+        "url": "https://automatenunsinn.github.io/"
+      },
+      "author": {
+        "@type": "Organization",
+        "@id": "https://automatenunsinn.github.io/#organization",
+        "name": "Automatenunsinn"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    }
+  </script>
+  <link rel="manifest" href="manifest.json">
+</head>
+
+
+<body>
+  <main class="container py-5">
+    <div class="card border-secondary shadow-lg">
+      <div class="card-body">
+        <h1 class="mb-4 text-center">ST25 Fehlerliste</h1>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+          <a href="st25error.csv" class="btn btn-outline-primary" download>CSV herunterladen</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped table-bordered align-middle">
+            <caption>ST25-Fehlercodes und ihre Ursachen</caption>
+            <thead>
+              <tr>
+                <th scope="col">Code</th>
+                <th scope="col">Fehlerursache</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E10</span></th>
+                <td>Münzprüfer 0,05</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E11</span></th>
+                <td>Münzprüfer  0,1</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E12</span></th>
+                <td>Münzprüfer  0,5</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E13</span></th>
+                <td>Münzprüfer  1,0</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E14</span></th>
+                <td>Münzprüfer  2,0</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E15</span></th>
+                <td>Münzprüfer  0,1</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E16</span></th>
+                <td>Münzprüfer  1,0</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E17</span></th>
+                <td>Münzprüfer  0,5</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E18</span></th>
+                <td>Münzprüfer  2,0</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E1A</span></th>
+                <td>ZeitArr</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E1B</span></th>
+                <td>MotArr</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E1C</span></th>
+                <td>LspRam</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E1E</span></th>
+                <td>FehlerAr</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E21</span></th>
+                <td>Separatorkabel</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E2A</span></th>
+                <td>Division</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E31</span></th>
+                <td>Banknotenprüfer   5</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E32</span></th>
+                <td>Banknotenprüfer  10</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E33</span></th>
+                <td>Banknotenprüfer  20</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E34</span></th>
+                <td>Banknotenprüfer  ROM</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E35</span></th>
+                <td>Banknotenprüfer  STK</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E36</span></th>
+                <td>Banknotenprüfer  MOT</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E37</span></th>
+                <td>Banknotenprüfer  SEN</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E38</span></th>
+                <td>Banknotenprüfer  50</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E39</span></th>
+                <td>Banknotenprüfer 100</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E3A</span></th>
+                <td>Zulassungsbeginn (ZulBegin)</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E3B</span></th>
+                <td>Zulassungsende (ZulEnde)</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E41</span></th>
+                <td>Auszahleinheit 1I0</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E42</span></th>
+                <td>Auszahleinheit 2I0</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E43</span></th>
+                <td>Auszahleinheit 1IK</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E44</span></th>
+                <td>Auszahleinheit 2IK</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E46</span></th>
+                <td>Röhre leer</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E47</span></th>
+                <td>Münzprüfer Opto</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E48</span></th>
+                <td>Auszahleinheit SEN</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E49</span></th>
+                <td>Röhren</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E51</span></th>
+                <td>Auszahleinheit ROM</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E52</span></th>
+                <td>LCD: Er1 SchImLift</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E53</span></th>
+                <td>LCD: Er2 DippGeaen</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E54</span></th>
+                <td>LCD: Er3 Dis Vers. / Er3 DippUnpla</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E55</span></th>
+                <td>LCD: Er4 DisDefekt</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E56</span></th>
+                <td>LCD: Er5 Com Error</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E60</span></th>
+                <td>Zwangsauswertung</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E61</span></th>
+                <td>Uhr gestört</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E62</span></th>
+                <td>Ton</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E63</span></th>
+                <td>Schiebekette</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E64</span></th>
+                <td>NSM - Bus</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E65</span></th>
+                <td>Lampenkurzschluß</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E66</span></th>
+                <td>Münzprüfer</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E67</span></th>
+                <td>Banknotenprüfer</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E68</span></th>
+                <td>Auszahlung allgemein</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E69</span></th>
+                <td>Alarm</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E70</span></th>
+                <td>ADP-Line</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E71</span></th>
+                <td>Falsche Münzanlage</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E72</span></th>
+                <td>Netz</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E73</span></th>
+                <td>Flh elek</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E74</span></th>
+                <td>MA ? Err</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E75</span></th>
+                <td>Füllhöhenmessung</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E76</span></th>
+                <td>Manipulation</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E79</span></th>
+                <td>Motorsteuerung</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E80</span></th>
+                <td>Motorsteuerung</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E81</span></th>
+                <td>Drehkörper links</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E82</span></th>
+                <td>Drehkörper mitte</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E83</span></th>
+                <td>Drehkörper rechts</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E84</span></th>
+                <td>Zusatzdrehkörper</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E85</span></th>
+                <td>EPROM defekt</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E86</span></th>
+                <td>RAM defekt</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E87</span></th>
+                <td>Batterie-RAM defekt</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E88</span></th>
+                <td>Batterie RAM</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E89</span></th>
+                <td>CPU - ROM</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E90</span></th>
+                <td>CPU - RAM</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E91</span></th>
+                <td>Interner Fehler</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">E92</span></th>
+                <td>Ausschalt-Timing</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EA1</span></th>
+                <td>Task Nr</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EA2</span></th>
+                <td>Sema Nr</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EA3</span></th>
+                <td>Mail Nr</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EA4</span></th>
+                <td>Delay Nr</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EA5</span></th>
+                <td>Priorit</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EA6</span></th>
+                <td>Clockpri</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EA7</span></th>
+                <td>Ram Ov</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EA9</span></th>
+                <td>Neg Val</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EAA</span></th>
+                <td>Neg Cap</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EAB</span></th>
+                <td>CurrTask</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EAC</span></th>
+                <td>DelSlot</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EAD</span></th>
+                <td>TaskInit</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EAE</span></th>
+                <td>TaskStrt</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EAF</span></th>
+                <td>TaskOper</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EB0</span></th>
+                <td>NestOver</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EB1</span></th>
+                <td>NestUndr</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EB2</span></th>
+                <td>WaitReg</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EB3</span></th>
+                <td>WaitBG</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EB4</span></th>
+                <td>MsgOverf</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EB5</span></th>
+                <td>TaskEnd</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EB9</span></th>
+                <td>TermBG</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EBA</span></th>
+                <td>TimCntNr</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EBB</span></th>
+                <td>UnitNr</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EBC</span></th>
+                <td>IO Func</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EBD</span></th>
+                <td>DMA</td>
+              </tr>
+              
+              <tr>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">EC0</span></th>
+                <td>DatCrash</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+<footer class="footer">
+  <div class="container">
+    <p class="text-body-secondary">2024-2026 Automatenunsinn</p>
+    <p class="small text-body-secondary mt-3">Dieses Program ist freie Software; In den <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
+    <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a> nachlesen.
+    Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der
+    MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.</p>
+    <p class="small text-body-secondary">Alle auf dieser Website verwendeten Markennamen werden lediglich informativ und für Bezeichnungszwecke verwendet.</p>
+    <p class="small text-body-secondary">Discord: <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a></p>
+    <p class="small text-body-secondary">Impressum: <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a></p>
+  </div>
+</footer></body>
+
+</html>
