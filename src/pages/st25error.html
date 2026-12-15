@@ -29,7 +29,7 @@ keywords: "NSM, ST25, Fehlercodes, Fehlermeldungen"
             <tbody>
               {% for row in st25Errors %}
               <tr>
-                <th scope="row"><span class="error-code-display">{{ row.Fehler | escape }}</span></th>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">{{ row.Fehler | escape }}</span></th>
                 <td>{{ row.Ursache | escape }}</td>
               </tr>
               {% endfor %}

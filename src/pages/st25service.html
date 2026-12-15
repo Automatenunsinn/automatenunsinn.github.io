@@ -29,7 +29,7 @@ keywords: "NSM, ST25, Serviceprogramm, Servicetastatur"
             <tbody>
               {% for row in st25ServiceSteps %}
               <tr>
-                <th scope="row"><span class="error-code-display">{{ row.Programm | escape }}</span></th>
+                <th scope="row"><span class="lcd-screen lcd-screen-code">{{ row.Programm | escape }}</span></th>
                 <td>{{ row.Schritt | escape }}</td>
               </tr>
               {% endfor %}

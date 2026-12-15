@@ -291,6 +291,13 @@ $utilities: map-remove(
   color: #203c19;
   font: 700 1.2rem/1.35 monospace;
 
+  &.lcd-screen-code {
+    display: inline-block;
+    width: auto;
+    max-width: none;
+    white-space: nowrap;
+  }
+
   label { display: block; }
   input[type="date"] { color-scheme: light; }
 
