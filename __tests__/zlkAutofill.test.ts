@@ -1,9 +1,11 @@
 /** @jest-environment jsdom */
-import { autoSelectMachine, populateMachines } from '../src/zlk';
+import { autoSelectMachine, patchCode, populateMachines } from '../src/zlk';
 import { bauartMap, bauartZlkMap } from '../src/bauartMap';
 import { v2Machines } from '../src/zlkMappings';
 import { readFileSync } from 'fs';
 import Papa from 'papaparse';
+import { TextEncoder } from 'node:util';
+import * as ui from '../src/utils/ui';
 
 beforeEach(() => {
     document.body.innerHTML = `<select id="cardTypeSelect"><option value="v2">V2</option></select>
@@ -65,4 +67,25 @@ test('uses the PTB ID when different models share a game name', () => {
     (document.getElementById('serialInput') as HTMLInputElement).value = '208112345';
     autoSelectMachine();
     expect((document.getElementById('machinebyte') as HTMLInputElement).value).toBe('02 65');
+});
+
+test.each(['AB cd', 'abcd'])('downloads the typed machine code %s', async code => {
+    const download = jest.spyOn(ui, 'downloadUint8Array').mockImplementation(() => {});
+    const originalEncoder = globalThis.TextEncoder;
+    Object.assign(globalThis, { TextEncoder });
+    try {
+        (document.getElementById('serialInput') as HTMLInputElement).value = '115212345';
+        autoSelectMachine();
+        (document.getElementById('machinebyte') as HTMLInputElement).value = code;
+
+        await patchCode();
+
+        expect(download).toHaveBeenCalledTimes(1);
+        const [[image, filename]] = download.mock.calls;
+        expect(filename).toBe('eeprom.bin');
+        expect(Array.from(image.slice(0x47, 0x49))).toEqual([0xAB, 0xCD]);
+    } finally {
+        Object.assign(globalThis, { TextEncoder: originalEncoder });
+        download.mockRestore();
+    }
 });

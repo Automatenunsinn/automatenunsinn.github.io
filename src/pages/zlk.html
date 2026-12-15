@@ -78,7 +78,8 @@ keywords: "Zulassungskarte, ZLK, V1, V2, EEPROM, AT90S1200, ATmega48, Patcher, M
           </div>
           <div class="mb-3">
             <label for="machinebyte" class="form-label">Maschinen-Code:</label>
-            <input type="text" id="machinebyte" readonly placeholder="Nummer" class="form-control">
+            <input type="text" id="machinebyte" placeholder="z. B. 02 87" spellcheck="false" class="form-control">
+            <div class="invalid-feedback">Bitte geben Sie zwei Hex-Bytes ein (z. B. 02 87).</div>
           </div>
           <div class="mb-3" id="machinetypeWrapper">
             <label for="machinetype" class="form-label">Firmware-Generation:</label>
