@@ -43,15 +43,15 @@ function validateEndDate() {
 }
 function readMachineBytes() {
     const input = document.getElementById('machinebyte');
-    const value = input?.value.trim() ?? '';
+    const value = input?.value ?? '';
     clearValidationState(input);
-    if (/^[0-9a-f]{2}\s*[0-9a-f]{2}$/i.test(value)) {
-        return Uint8Array.from(Buffer.from(value.replace(/\s/g, ''), 'hex'));
+    if (/^[0-9a-f]{4}$/i.test(value)) {
+        return Uint8Array.from(Buffer.from(value, 'hex'));
     }
     setValidationState(input, false);
     const status = document.getElementById('statusText');
     if (status)
-        status.textContent = 'Der Maschinen-Code muss aus zwei Hex-Bytes bestehen (z. B. 02 87).';
+        status.textContent = 'Der Maschinen-Code muss aus zwei Hex-Bytes bestehen (z. B. 0287).';
     return undefined;
 }
 const cardBoards = {
@@ -88,6 +88,11 @@ export function populateMachines() {
     if (previous && previous in machines)
         machineSelect.value = previous;
 }
+function updateMachineByteDisplay(input) {
+    const display = document.getElementById('machinebyteDisplay');
+    if (display)
+        display.textContent = input.value.replace(/^(.{2})(.+)$/, '$1 $2');
+}
 export function updateMachineInfo() {
     const machineSelect = document.getElementById('machineSelect');
     const machineByteInput = document.getElementById('machinebyte');
@@ -97,8 +102,9 @@ export function updateMachineInfo() {
     const machineBytes = key ? machinesForCardType(cardType)[key] : undefined;
     if (machineByteInput) {
         machineByteInput.value = machineBytes
-            ? bytesToHex(machineBytes, ' ').toUpperCase()
+            ? bytesToHex(machineBytes).toUpperCase()
             : '';
+        updateMachineByteDisplay(machineByteInput);
     }
     // The firmware generation is only of interest for a V2 card.
     if (machineTypeInput) {
@@ -496,6 +502,11 @@ if (typeof window !== 'undefined') {
                 if (serialInput)
                     serialInput.value = atuInput.value;
                 autoSelectMachine();
+            });
+            const machineByteInput = document.getElementById('machinebyte');
+            machineByteInput?.addEventListener('input', () => {
+                machineByteInput.value = machineByteInput.value.replace(/[^0-9a-f]/gi, '');
+                updateMachineByteDisplay(machineByteInput);
             });
             const machineSelect = document.getElementById('machineSelect');
             if (machineSelect)
