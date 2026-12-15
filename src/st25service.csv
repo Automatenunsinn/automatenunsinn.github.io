@@ -32,20 +32,56 @@ Programm;Schritt
 190;Gewinneinstellung
 191;Kredit- und Sonderspielespeicher löschen
 192;Erweiterte Gewinneinstellung
+195;Kraus & Heinzen
 200;Münztest / Banknotentest
 210;Anzeigentest
 220;Tongeneratortest
 221;Abgleich der gespeicherten Klänge
+222;Neuer Tontest
 230 - 233;Motortest
+238;Lichtspieltest
+239;Lampennummer eingeben
 240 - 242;Lampentest in Gruppen
 244 - 245;Lampentest Matrix 1
 246 - 247;Lampentest Matrix 2
+248;Lampennummer
 250;Tastentest
 260 / 261;Datum / Uhrzeit auslesen / einstellen
 270;Dauerlauf
+300;Schiebekettentest
+301;Schiebekette: Eingangsmessung
+302;Schiebekette: Ausgangsmessung
+304;Parallele Schnittstelle testen
+305;Serielle Schnittstelle testen
+320;Port-Ausgangstest
+331;Reserve-Eingänge P15
+332;Sensoren in Mittelstellung
+333;Sensoren oben
+334;Überlaufsensoren
+335;Sensoren unten
+336;Auszahlsensoren
+337;Münzprüfersensoren
+340;ROM-Test
+450;PTB-Schnittstelle
+455;Statistik / Schnellspiel
 500;Münzannahme gesperrt ab 1,-DM
+501;Annahmeengpass: 5 Cent
+502;Annahmeengpass: 10 Cent
+503;Annahmeengpass: 50 Cent
+504;Annahmeengpass: 1 Euro
+505;Annahmeengpass: 2 Euro
+507;Euro-/DM-Anzeige
 510;Einstellen der Animationsmelodie
 520;Weniger Akustik
+521;Keine Sprachausgabe für Zahlen
+522;Weniger Sprache / keine Sprachansagen
+523;Keine Akustik im Standby
+530;Ohne Standby-Lichtspiel
+531;Kurze Risikospielzeit / gedimmte Lampen aus
+532;Keine Auszahlanimation
+533;Ohne U-Spiele
+540;Spielzähler: Nein = 0
+551;Spielzähler einschalten
 570;"Banknotenannahme; bei leeren Röhren / ab 130,-DM in Röhren"
 571;Banknotenannahme ab 260,-DM in Röhren
 572;Banknotenannahme ab 520,-DM in Röhren
@@ -53,7 +89,10 @@ Programm;Schritt
 574;Banknotenprüferfreigabe nach Handauffüllung der Röhren
 575;Gesteuerte Auszahlung
 586;100,-DM Banknoten annehmen
+587;Scheine sperren
 588;Eingeschränkter Betrieb auf Solo-Perfekt
+589;Reststapel
+590;Überwachung
 591 - 593;10,-DM, 20,-DM und 50,-DM Banknoten annehmen
 594;Flexible Einstellung Maximalpegel bzw. Kassenüberlauf
 595 - 599;10Pf, 50Pf, 1,-DM, 2,-DM, 5,-DM Münzen annehmen
@@ -61,3 +100,14 @@ Programm;Schritt
 601;Wirtespeicherlöschung
 602;Nachfüllspeicheranzeige
 603;Nachfüllspeicherlöschung
+610;Aktionsspiel
+611;Zeitlimit für Aktionsspiel
+681;Dispenser: normale Auszahlung
+682;Dispenser: minimaler Münzvorrat
+683;Dispenser: maximaler Inhalt
+684;Dispenser: Fehleranzeige
+685;Dispenser: Transportsicherung
+686;Dispenser: Magazin auf/ab
+687;Dispenser: Schieber
+688;Dispenser: Schieber manuell
+689;Dispenser: Lift fahren
