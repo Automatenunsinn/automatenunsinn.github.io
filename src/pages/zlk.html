@@ -78,8 +78,11 @@ keywords: "Zulassungskarte, ZLK, V1, V2, EEPROM, AT90S1200, ATmega48, Patcher, M
           </div>
           <div class="mb-3">
             <label for="machinebyte" class="form-label">Maschinen-Code:</label>
-            <input type="text" id="machinebyte" placeholder="z. B. 02 87" spellcheck="false" class="form-control">
-            <div class="invalid-feedback">Bitte geben Sie zwei Hex-Bytes ein (z. B. 02 87).</div>
+            <div class="position-relative">
+              <input type="text" id="machinebyte" maxlength="4" pattern="[0-9A-Fa-f]{4}" placeholder="z. B. 0287" spellcheck="false" class="form-control">
+              <span id="machinebyteDisplay" class="form-control" aria-hidden="true"></span>
+              <div class="invalid-feedback">Bitte geben Sie vier Hex-Ziffern ein (z. B. 0287).</div>
+            </div>
           </div>
           <div class="mb-3" id="machinetypeWrapper">
             <label for="machinetype" class="form-label">Firmware-Generation:</label>
@@ -110,6 +113,9 @@ keywords: "Zulassungskarte, ZLK, V1, V2, EEPROM, AT90S1200, ATmega48, Patcher, M
         <p>Signatur ungültig? Verkabelung prüfen.</p>
         <br>
         <a href="index.html" class="btn btn-secondary">Zurück</a>
+        <br>
+        <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/archive/refs/heads/gh-pages.zip"
+          class="btn btn-info float-end">⤓ Generator Download</a>
       </div>
     </div>
   </main>
