@@ -44,23 +44,22 @@ keywords: "NSM, Löwen, Rotamint Alpha, Rechner, Generator, Spielautomat"
               </div>
             </div>
           </div>
-          <div class="row g-3 align-items-start mb-3">
-            <div class="col-12 col-sm-auto lcd-field">
-              <div class="lcd-screen">
-                <label for="date">173 Beginn</label>
-                <input type="date" name="date" id="date" min="0001-01-01" max="9995-12-31" required
-                  class="form-control" aria-describedby="start-date-feedback">
-              </div>
-              <div id="start-date-feedback" class="invalid-feedback">Ungültiges Datum.</div>
+          <h2>Zulassungsbeginn</h2>
+          <div class="lcd-field mb-3">
+            <div class="lcd-screen">
+              <label for="date">173 Beginn</label>
+              <input type="date" name="date" id="date" min="0001-01-01" max="9995-12-31" required
+                class="form-control" aria-describedby="start-date-feedback">
             </div>
-            <div class="col-12 col-sm-auto lcd-field">
-              <div class="lcd-screen">
-                <label for="out">173 CodE</label>
-                <input type="text" name="out" id="out" readonly class="form-control">
-              </div>
-            </div>
+            <div id="start-date-feedback" class="invalid-feedback">Ungültiges Datum.</div>
           </div>
           <button type="submit" class="btn btn-primary">Code berechnen</button>
+          <div class="lcd-field mt-3">
+            <div class="lcd-screen">
+              <label for="out">173 CodE</label>
+              <input type="text" name="out" id="out" readonly class="form-control">
+            </div>
+          </div>
         </form>
         <br>
         <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/archive/refs/heads/gh-pages.zip"
