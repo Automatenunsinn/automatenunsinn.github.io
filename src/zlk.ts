@@ -62,16 +62,16 @@ function validateEndDate(): boolean {
 
 function readMachineBytes(): Uint8Array | undefined {
   const input = document.getElementById('machinebyte') as HTMLInputElement | null;
-  const value = input?.value.trim() ?? '';
+  const value = input?.value ?? '';
   clearValidationState(input);
 
-  if (/^[0-9a-f]{2}\s*[0-9a-f]{2}$/i.test(value)) {
-    return Uint8Array.from(Buffer.from(value.replace(/\s/g, ''), 'hex'));
+  if (/^[0-9a-f]{4}$/i.test(value)) {
+    return Uint8Array.from(Buffer.from(value, 'hex'));
   }
 
   setValidationState(input, false);
   const status = document.getElementById('statusText');
-  if (status) status.textContent = 'Der Maschinen-Code muss aus zwei Hex-Bytes bestehen (z. B. 02 87).';
+  if (status) status.textContent = 'Der Maschinen-Code muss aus zwei Hex-Bytes bestehen (z. B. 0287).';
   return undefined;
 }
 
@@ -116,6 +116,11 @@ export function populateMachines(): void {
   if (previous && previous in machines) machineSelect.value = previous;
 }
 
+function updateMachineByteDisplay(input: HTMLInputElement): void {
+  const display = document.getElementById('machinebyteDisplay');
+  if (display) display.textContent = input.value.replace(/^(.{2})(.+)$/, '$1 $2');
+}
+
 export function updateMachineInfo(): void {
   const machineSelect = <HTMLSelectElement>document.getElementById('machineSelect');
   const machineByteInput = <HTMLInputElement>document.getElementById('machinebyte');
@@ -126,8 +131,9 @@ export function updateMachineInfo(): void {
 
   if (machineByteInput) {
     machineByteInput.value = machineBytes
-      ? bytesToHex(machineBytes, ' ').toUpperCase()
+      ? bytesToHex(machineBytes).toUpperCase()
       : '';
+    updateMachineByteDisplay(machineByteInput);
   }
 
   // The firmware generation is only of interest for a V2 card.
@@ -550,6 +556,12 @@ if (typeof window !== 'undefined') {
       atuInput?.addEventListener('input', () => {
         if (serialInput) serialInput.value = atuInput.value;
         autoSelectMachine();
+      });
+
+      const machineByteInput = document.getElementById('machinebyte') as HTMLInputElement | null;
+      machineByteInput?.addEventListener('input', () => {
+        machineByteInput.value = machineByteInput.value.replace(/[^0-9a-f]/gi, '');
+        updateMachineByteDisplay(machineByteInput);
       });
 
       const machineSelect = <HTMLSelectElement>document.getElementById('machineSelect');

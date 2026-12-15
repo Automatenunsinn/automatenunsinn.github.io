@@ -31,6 +31,6 @@ test('ZLK and ATU synchronize names, manufacturer and dates from either number',
     atu.value = '117112345';
     atu.dispatchEvent(new Event('input'));
     expect((document.getElementById('machineSelect') as HTMLSelectElement).value).toBe('MERKUR ALSUNA');
-    expect((document.getElementById('machinebyte') as HTMLInputElement).value).toBe('00 89');
+    expect((document.getElementById('machinebyte') as HTMLInputElement).value).toBe('0089');
     expect(end.value).toBe('2085-12-31');
 });

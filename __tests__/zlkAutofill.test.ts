@@ -10,7 +10,7 @@ import * as ui from '../src/utils/ui';
 beforeEach(() => {
     document.body.innerHTML = `<select id="cardTypeSelect"><option value="v2">V2</option></select>
         <input id="serialInput"><input id="machinename"><select id="machineSelect"></select>
-        <input id="machinebyte"><input id="machinetype">`;
+        <input id="machinebyte"><span id="machinebyteDisplay"></span><input id="machinetype">`;
     for (const key of Object.keys(bauartMap)) delete bauartMap[key];
     for (const key of Object.keys(bauartZlkMap)) delete bauartZlkMap[key];
     const rows = Papa.parse<Record<string, string>>(readFileSync('src/ptb.csv', 'utf8'), {
@@ -44,7 +44,8 @@ test.each([
     (document.getElementById('serialInput') as HTMLInputElement).value = prefix + '12345';
     autoSelectMachine();
     expect((document.getElementById('machineSelect') as HTMLSelectElement).value).toBe(name);
-    expect((document.getElementById('machinebyte') as HTMLInputElement).value).toBe(bytes);
+    expect((document.getElementById('machinebyte') as HTMLInputElement).value).toBe(bytes.replace(' ', ''));
+    expect(document.getElementById('machinebyteDisplay')?.textContent).toBe(bytes);
 });
 
 test('removes redundant ALSUNA and LED aliases', () => {
@@ -63,13 +64,13 @@ test('selects mixed-case keys from PTB names', () => {
 test('uses the PTB ID when different models share a game name', () => {
     (document.getElementById('serialInput') as HTMLInputElement).value = '208312345';
     autoSelectMachine();
-    expect((document.getElementById('machinebyte') as HTMLInputElement).value).toBe('92 17');
+    expect((document.getElementById('machinebyte') as HTMLInputElement).value).toBe('9217');
     (document.getElementById('serialInput') as HTMLInputElement).value = '208112345';
     autoSelectMachine();
-    expect((document.getElementById('machinebyte') as HTMLInputElement).value).toBe('02 65');
+    expect((document.getElementById('machinebyte') as HTMLInputElement).value).toBe('0265');
 });
 
-test.each(['AB cd', 'abcd'])('downloads the typed machine code %s', async code => {
+test.each(['ABcd', 'abcd'])('downloads the typed machine code %s', async code => {
     const download = jest.spyOn(ui, 'downloadUint8Array').mockImplementation(() => {});
     const originalEncoder = globalThis.TextEncoder;
     Object.assign(globalThis, { TextEncoder });
