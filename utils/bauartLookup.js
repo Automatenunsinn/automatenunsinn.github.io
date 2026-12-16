@@ -8,3 +8,6 @@ export function lookupMachineName(value) {
 export function lookupBauartApprovalDate(value) {
     return bauartDetailsMap[getBauartPrefix(value)]?.date ?? '';
 }
+export function lookupBauartTrVersion(value) {
+    return bauartDetailsMap[getBauartPrefix(value)]?.trVersion ?? '';
+}

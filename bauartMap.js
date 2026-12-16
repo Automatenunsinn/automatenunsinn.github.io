@@ -20,6 +20,7 @@ export async function loadBauartMap() {
             bauartDetailsMap[num.padStart(3, '0')] = {
                 manufacturer: (row['Zulassungsinhaber'] ?? '').trim(),
                 date: (row['Datum'] ?? '').trim(),
+                trVersion: (row['TR-Version'] ?? '').trim(),
             };
             const id = (row['ZL-Daten'] ?? '').trim();
             if (/^0x[0-9a-f]{4}$/i.test(id))
