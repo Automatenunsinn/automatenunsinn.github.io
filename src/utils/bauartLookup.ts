@@ -11,3 +11,7 @@ export function lookupMachineName(value: string): string {
 export function lookupBauartApprovalDate(value: string): string {
     return bauartDetailsMap[getBauartPrefix(value)]?.date ?? '';
 }
+
+export function lookupBauartTrVersion(value: string): string {
+    return bauartDetailsMap[getBauartPrefix(value)]?.trVersion ?? '';
+}

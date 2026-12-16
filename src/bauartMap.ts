@@ -2,7 +2,7 @@ import Papa from 'papaparse';
 
 export const bauartMap: Record<string, string> = {};
 export const bauartZlkMap: Record<string, string> = {};
-export const bauartDetailsMap: Record<string, { manufacturer: string; date: string }> = {};
+export const bauartDetailsMap: Record<string, { manufacturer: string; date: string; trVersion?: string }> = {};
 
 export async function loadBauartMap(): Promise<void> {
   const res = await fetch('ptb.csv');
@@ -22,6 +22,7 @@ export async function loadBauartMap(): Promise<void> {
       bauartDetailsMap[num.padStart(3, '0')] = {
         manufacturer: (row['Zulassungsinhaber'] ?? '').trim(),
         date: (row['Datum'] ?? '').trim(),
+        trVersion: (row['TR-Version'] ?? '').trim(),
       };
       const id = (row['ZL-Daten'] ?? '').trim();
       if (/^0x[0-9a-f]{4}$/i.test(id)) bauartZlkMap[num.padStart(3, '0')] = id.slice(2).toUpperCase();
