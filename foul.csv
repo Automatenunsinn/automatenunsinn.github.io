@@ -14,7 +14,7 @@ F_AA;Fehler im Banknotenakzeptor-Modul. Störung beziehungsweise Unterbrechung i
 FAdEn;Fadenalarm: möglicher Manipulationsversuch beziehungsweise anhaltendes Signal der Münzerkennung. Münzprüfer reinigen.
 F_AE;Störung der Münz-/Auszahleinheit, Lichtschranken reinigen.
 F_AP;Fehlercode im Initialisierungs-/Startbereich.
-F_AS / AS;Störung im Bereich der Akzeptor-/Auszahlungssignale. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.
+F_AS;Störung im Bereich der Akzeptor-/Auszahlungssignale. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.
 F_bA;Der Merkur Dispenser wurde getauscht. Freischalten mit dem Servicemenü + Ausdruck mit Löschen.
 F_bd;Eine Unterbrechung der Kommunikation zwischen Dispenser und CPU wurde festgestellt. Abhilfe: Staplerkasse raus/rein
 F_C;Fehler-/Statuscode der Karten-/Berechtigungsverwaltung. Falsche Kartengruppe, FALSCHE GRP.
@@ -36,6 +36,7 @@ F_n;Kurzcode im Banknoten-/Dispenserbereich.
 F_nA1;Fehler im banknotenbezogenen Modul, Variante 1.
 F_nA2;Fehler im banknotenbezogenen Modul, Variante 2.
 F_nA3;Fehler im banknotenbezogenen Modul, Variante 3.
+F_PP;
 F_Pr / Pr;Fehler im Münzprüferbereich. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.
 F_r1;Fehler der Maschine/Rolle 1.
 F_r2;Fehler der Maschine/Rolle 2.
@@ -47,7 +48,7 @@ F_S;Fehler-/Statuscode im Kartenbereich. Karte voll.
 F_t;Fehler-/Statuscode im Karten-/Berechtigungsbereich.
 F_UAF;unverschlüsselter Akzeptor eingebaut, verschlüsselten einsetzen
 F_UE;Störung der Münzeinheit. Fehler der Überlauflichtschranke in der Münzeinheit.
-F_UHr / UHr;Uhr-/Zeitfehler, Echtzeituhr beziehungsweise Zeitdaten prüfen. Mögliche Ursache: leere Batterie, fehlerhafter Uhrbaustein.
+F_UHr;Uhr-/Zeitfehler, Echtzeituhr beziehungsweise Zeitdaten prüfen. Mögliche Ursache: leere Batterie, fehlerhafter Uhrbaustein.
 GS_FE;Störung des Geldscheinakzeptors, AKZEPTOR KOMMUNIKATIONSFEHLER.
 H1AZ;Hopper 1: Auszahlungsfehler.
 H1MA;Hopper 1: Maximalstand-/Überfüllungsfehler.

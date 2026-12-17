@@ -71,31 +71,34 @@
   <main class="container">
     <div class="card border-secondary shadow-lg">
       <div class="card-body">
-        <h1 style="background-color: firebrick;color: white;border: ridge darkred;padding: 1em;">Code / NEU</h1>
-        <h2>Inbetriebnahme</h2>
-        <h3>System</h3>
-        <div class="mb-3">
-          <label for="zlNr" class="form-label">Zulassungsnummer:</label>
+        <h1 style="background-color: firebrick;color: white;border: ridge darkred;padding: 1em;font-weight: bold;">Code / NEU</h1>
+        <h2>Testprogramme</h2>
+        <h3>Info</h3>
+        <div class="mb-3" style="background-color: lightgray;color: black;border: ridge gray;padding: 0.2em;">
+          <label for="machinename" class="form-label">Geräte Name :</label>
+          <input type="text" id="machinename" readonly class="form-control" style="display: inline;width: auto;">
+        </div>
+        <div class="mb-3" style="background-color: lightgray;color: black;border: ridge gray;padding: 0.2em;">
+          <label for="zlNr" class="form-label">Zulassungs-Nr :</label>
           <input type="tel" inputmode="numeric" name="zlNr" id="zlNr" pattern="\d{9,9}" maxlength="9"
-            placeholder="123456789" class="form-control">
+            placeholder="123456789" class="form-control" style="display: inline;width: auto;">
         </div>
         <div class="mb-3">
-          <input type="text" id="machinename" readonly placeholder="Maschinenname" class="form-control">
-        </div>
-        <div class="mb-3">
-          <label for="date" class="form-label">Startdatum:</label>
+          <label for="date" class="form-label">Systemdatum:</label>
           <input type="date" name="date" id="date" class="form-control">
           <div class="invalid-feedback">Ungültiges Datum.</div>
         </div>
         <div class="mb-3">
           <select name="version" id="version" class="form-select">
-            <option value="V2">Ältere Geräte</option>
             <option value="V3">Neuere Geräte</option>
+            <option value="V2">Ältere Geräte</option>
           </select>
         </div>
         <input type="button" value="weiter" onclick="main()" class="btn btn-primary">
         <br>
         <br>
+        <h2>Inbetriebnahme</h2>
+        <h3>System</h3>
         <div class="output card text-bg-primary text-light">
           <div class="card-header">
             <h2>Freischaltcode :</h2>

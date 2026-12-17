@@ -1,6 +1,6 @@
 import abCheck from './abCheck.js';
 import { loadBauartMap } from './bauartMap.js';
-import { lookupMachineName } from './utils/bauartLookup.js';
+import { lookupGameName } from './utils/bauartLookup.js';
 import { setValidationState } from './utils/ui.js';
 function blockAlgorithm(data, dataArray) {
     for (let i = 0; i < 12; ++i) {
@@ -80,7 +80,7 @@ export function rotateZlStr(zlStr, firstPart) {
 }
 function updateMachineName(zlNrInput) {
     const machineNameInput = document.getElementById('machinename');
-    machineNameInput.value = lookupMachineName(zlNrInput.value.trim());
+    machineNameInput.value = lookupGameName(zlNrInput.value.trim());
 }
 export default function main() {
     // Get input values

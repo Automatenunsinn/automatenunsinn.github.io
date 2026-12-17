@@ -2,6 +2,7 @@ import Papa from 'papaparse';
 export const bauartMap = {};
 export const bauartZlkMap = {};
 export const bauartDetailsMap = {};
+export const spielMap = {};
 export async function loadBauartMap() {
     const res = await fetch('ptb.csv');
     const text = await res.text();
@@ -16,7 +17,8 @@ export async function loadBauartMap() {
         const bauartname = (row['Bauartname'] ?? '').trim();
         const name = spielname || bauartname;
         if (num && name) {
-            bauartMap[num.padStart(3, '0')] = name;
+            bauartMap[num.padStart(3, '0')] = bauartname;
+            spielMap[num.padStart(3, '0')] = name;
             bauartDetailsMap[num.padStart(3, '0')] = {
                 manufacturer: (row['Zulassungsinhaber'] ?? '').trim(),
                 date: (row['Datum'] ?? '').trim(),
