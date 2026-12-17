@@ -1,6 +1,6 @@
 import abCheck from './abCheck.js';
 import { bauartMap, loadBauartMap } from './bauartMap.js';
-import { lookupMachineName } from './utils/bauartLookup.js';
+import { lookupGameName } from './utils/bauartLookup.js';
 import { setValidationState } from './utils/ui.js';
 
 declare global {
@@ -112,7 +112,7 @@ export function rotateZlStr(zlStr: number[], firstPart: string[]): void {
 
 function updateMachineName(zlNrInput: HTMLInputElement): void {
     const machineNameInput = document.getElementById('machinename') as HTMLInputElement;
-    machineNameInput.value = lookupMachineName(zlNrInput.value.trim());
+    machineNameInput.value = lookupGameName(zlNrInput.value.trim());
 }
 
 export default function main(): void {
