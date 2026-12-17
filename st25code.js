@@ -8,7 +8,7 @@ function isStartMonth(value) {
     return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) && value >= '0001-01' && value <= '9995-12';
 }
 function getCodeParameters(trVersion) {
-    if (/^TR\s*(?:3\.2|4\.)/i.test(trVersion)) {
+    if (/^TR\s*(?:3\.|4\.)/i.test(trVersion)) {
         return { durationYears: 2, baseYear: 2004 };
     }
     return { durationYears: 4, baseYear: 1997 };
