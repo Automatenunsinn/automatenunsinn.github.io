@@ -217,6 +217,10 @@ export const v2Machines = {
 }
 
 export const v3Machines = {
+  "ADP 2008":                                     new Uint8Array([0x20, 0x04]),
+  "ADP 2023":                                     new Uint8Array([0x20, 0x08]),
+  "ADP 2028":                                     new Uint8Array([0x20, 0x12]),
+  "ADP 2043":                                     new Uint8Array([0x20, 0x10]),
   "MERKUR MAGIE 88 Casinoline":                   new Uint8Array([0x11, 0x54]),
   "MERKUR MAGIE 88 Ergoline":                     new Uint8Array([0x12, 0x32]),
   "MERKUR MAGIE 88 SlantTop":                     new Uint8Array([0x11, 0x70]),
