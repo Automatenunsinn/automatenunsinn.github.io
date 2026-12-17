@@ -16,7 +16,7 @@ type NsmCodeParameters = {
 };
 
 function getCodeParameters(trVersion: string): NsmCodeParameters {
-    if (/^TR\s*(?:3\.2|4\.)/i.test(trVersion)) {
+    if (/^TR\s*(?:3\.|4\.)/i.test(trVersion)) {
         return { durationYears: 2, baseYear: 2004 };
     }
     return { durationYears: 4, baseYear: 1997 };
