@@ -1,5 +1,5 @@
 import { bauartDetailsMap } from '../bauartMap.js';
-import { lookupMachineName } from './bauartLookup.js';
+import { lookupGameName, lookupMachineName } from './bauartLookup.js';
 
 /** Synchronize a card/plate pair without changing either plate's end date. */
 export function updateIdentificationPlate(
@@ -12,11 +12,15 @@ export function updateIdentificationPlate(
         const input = document.getElementById(id) as HTMLInputElement | null;
         if (input && input.value !== serial) input.value = serial;
     }
-    const name = lookupMachineName(serial);
-    for (const id of ['machinename', 'atuMachinename']) {
-        const input = document.getElementById(id) as HTMLInputElement | null;
-        if (input) input.value = options.uppercase ? name.toUpperCase() : name;
-    }
+    const machinename = lookupMachineName(serial);
+    const gamename = lookupGameName(serial);
+
+    const gameinput = document.getElementById('gamename') as HTMLInputElement | null;
+    if (gameinput) gameinput.value = options.uppercase ? gamename.toUpperCase() : gamename;
+
+    const atuinput = document.getElementById('atuMachinename') as HTMLInputElement | null;
+    if (atuinput) atuinput.value = options.uppercase ? machinename.toUpperCase() : machinename;
+
     const prefix = serial.slice(0, Number(serial[0]) > 4 ? 3 : 4);
     const details = serial.length >= 4 ? bauartDetailsMap[prefix] : undefined;
     const manufacturer = document.getElementById('plateManufacturer');
