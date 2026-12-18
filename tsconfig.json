@@ -3,6 +3,7 @@
       "outDir": "./public/",
       "sourceMap": true,
       "strict": true,
+      "types": ["node", "jquery", "jest"],
       "noImplicitReturns": true,
       "noImplicitAny": true,
       "module": "ES2022",
