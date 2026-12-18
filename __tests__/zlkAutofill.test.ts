@@ -1,26 +1,21 @@
 /** @jest-environment jsdom */
 import { autoSelectMachine, patchCode, populateMachines } from '../src/zlk';
-import { bauartMap, bauartZlkMap } from '../src/bauartMap';
+import { bauartMap, loadBauartMap } from '../src/bauartMap';
 import { v2Machines } from '../src/zlkMappings';
 import { readFileSync } from 'fs';
-import Papa from 'papaparse';
 import { TextEncoder } from 'node:util';
 import * as ui from '../src/utils/ui';
 
+beforeAll(async () => {
+    const csv = readFileSync('src/ptb.csv', 'utf8');
+    global.fetch = jest.fn().mockResolvedValue({ text: async () => csv });
+    await loadBauartMap();
+});
+
 beforeEach(() => {
     document.body.innerHTML = `<select id="cardTypeSelect"><option value="v2">V2</option></select>
-        <input id="serialInput"><input id="machinename"><select id="machineSelect"></select>
+        <input id="serialInput"><input id="gamename"><select id="machineSelect"></select>
         <input id="machinebyte"><input id="machinetype">`;
-    for (const key of Object.keys(bauartMap)) delete bauartMap[key];
-    for (const key of Object.keys(bauartZlkMap)) delete bauartZlkMap[key];
-    const rows = Papa.parse<Record<string, string>>(readFileSync('src/ptb.csv', 'utf8'), {
-        header: true, skipEmptyLines: true
-    }).data;
-    for (const row of rows) {
-        const name = (row.Spielname || row.Bauartname || '').trim();
-        if (row.Bauartnummer && name) bauartMap[row.Bauartnummer.padStart(3, '0')] = name;
-        if (/^0x[0-9a-f]{4}$/i.test(row['ZL-Daten'])) bauartZlkMap[row.Bauartnummer.padStart(3, '0')] = row['ZL-Daten'].slice(2).toUpperCase();
-    }
     populateMachines();
 });
 
@@ -54,10 +49,10 @@ test('removes redundant ALSUNA and LED aliases', () => {
 });
 
 test('selects mixed-case keys from PTB names', () => {
-    bauartMap['1234'] = 'M88 ERGOLINE';
-    (document.getElementById('serialInput') as HTMLInputElement).value = '123412345';
+    bauartMap['4999'] = 'MERKUR MAGIE 88 ERGOLINE';
+    (document.getElementById('serialInput') as HTMLInputElement).value = '499912345';
     autoSelectMachine();
-    expect((document.getElementById('machineSelect') as HTMLSelectElement).value).toBe('M88 Ergoline');
+    expect((document.getElementById('machineSelect') as HTMLSelectElement).value).toBe('MERKUR MAGIE 88 Ergoline');
 });
 
 test('uses the PTB ID when different models share a game name', () => {
