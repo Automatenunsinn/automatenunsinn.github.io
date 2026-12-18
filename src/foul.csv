@@ -1,7 +1,7 @@
 Fehlercode;Bedeutung
 FOUL;Allgemeine Störungsanzeige, der eigentliche Fehler wird durch ein weiteres Anzeigefeld oder den aufrufenden Programmzweig bestimmt.
 8888;Kein Fehlercode. Anzeigen wurden nicht initialisiert durch Spielmodul/Datenbank.
-AUS LES / LES;Gerät will ausgelesen werden.
+AUS LES;Gerät will ausgelesen werden.
 dIPFE;Dispenserfehler.
 EPr;Fehler der EPROM-/Programmspeicherprüfung.
 F_100;Interner numerischer Fehlercode.
@@ -22,11 +22,11 @@ F_d;Fehler-/Statuscode im Karten-/Datenbereich. Datenbank voll.
 F_dA;Der Merkur Dispenser wurde getauscht. Freischalten mit dem Servicemenü + Ausdruck mit Löschen.
 F_db;Kurzcode im Banknoten-/Dispenserbereich.
 F_dd;Eine Unterbrechung der Kommunikation zwischen Dispenser und CPU wurde festgestellt. Abhilfe: Staplerkasse raus/rein
-F_dIP / dIP;Störung im Bereich des Banknoten-Dispensers.
+F_dIP;Störung im Bereich des Banknoten-Dispensers.
 F_dJ;Interner Code im Spiel-/Berechnungsmodul.
-F_dP / dP;Eine Unterbrechung der Kommunikation zwischen Geldwechsler und CPU wurde festgestellt. Abhilfe: freischaltung im Wechslermenü
+F_dP;Eine Unterbrechung der Kommunikation zwischen Geldwechsler und CPU wurde festgestellt. Abhilfe: freischaltung im Wechslermenü
 F_Gr;Kennungsprüfung fehlgeschlagen: gelesener 32-Bit-Wert weicht von erwartetem ab.
-F_In / In;Initialisierung mit Servicetastatur oder Inistecker erforderlich.
+F_In;Initialisierung mit Servicetastatur oder Inistecker erforderlich.
 F_L1;Lichtschranken-/Münzkanalfehler 1.
 F_L2;Lichtschranken-/Münzkanalfehler 2.
 F_L3;Lichtschranken-/Münzkanalfehler 3.
@@ -37,7 +37,7 @@ F_nA1;Fehler im banknotenbezogenen Modul, Variante 1.
 F_nA2;Fehler im banknotenbezogenen Modul, Variante 2.
 F_nA3;Fehler im banknotenbezogenen Modul, Variante 3.
 F_PP;
-F_Pr / Pr;Fehler im Münzprüferbereich. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.
+F_Pr;Fehler im Münzprüferbereich. Dieser muss evtl. mit der Servicetastatur freigeschaltet werden.
 F_r1;Fehler der Maschine/Rolle 1.
 F_r2;Fehler der Maschine/Rolle 2.
 F_r3;Fehler der Maschine/Rolle 3.
