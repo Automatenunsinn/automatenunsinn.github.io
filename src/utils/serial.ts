@@ -33,12 +33,17 @@ export async function readWithTimeout(
     reader: ReadableStreamDefaultReader<Uint8Array>,
     timeoutMs: number = 5000
 ): Promise<{ value?: Uint8Array; done?: boolean }> {
-    return Promise.race([
-        reader.read(),
-        new Promise<{ done: true }>((_, reject) => {
-            setTimeout(() => reject(new Error('Timeout')), timeoutMs);
-        })
-    ]);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race([
+            reader.read(),
+            new Promise<never>((_, reject) => {
+                timer = setTimeout(() => reject(new Error('Timeout')), timeoutMs);
+            })
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 export function readLoop(
