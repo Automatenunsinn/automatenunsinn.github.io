@@ -274,7 +274,7 @@ export async function receiveVdaiComputerReadout(port, configuration, onData, on
         }
     }
 }
-export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutMs = 5000, signal) {
+export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutMs = 5000, signal, waitForPrinter = false) {
     signal?.throwIfAborted();
     if (!/^S[0-9]{8}[lL][ eEgG][ S][ L][ K][ C] {2}$/.test(code)) {
         throw new Error('Ungültiger VDAI-Befehl. Bitte die Druckoptionen erneut auswählen.');
@@ -293,7 +293,7 @@ export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutM
         signal?.throwIfAborted();
         let timer;
         try {
-            const result = await Promise.race([
+            const result = ms === undefined ? await nextChunk() : await Promise.race([
                 nextChunk(),
                 new Promise(resolve => { timer = setTimeout(() => resolve(null), ms); })
             ]);
@@ -315,34 +315,69 @@ export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutM
             throw new Error('Zeitüberschreitung: Der Automat hat die Übertragung nicht abgeschlossen.');
         return chunk;
     }
-    try {
-        onStatus('Warte auf Antwort des Automaten...');
-        // UART1 can still carry startup messages such as ":MR" while the
-        // machine debounces printer detection. Retry only ENQ during this time.
+    // Keep a single read outstanding even if the cable is unplugged for a long time.
+    // Only manual reads allow the legacy fallback for machines without a greeting.
+    let nextEnquiry = 0;
+    async function identify() {
+        const deadline = waitForPrinter ? Infinity : Date.now() + Math.min(timeoutMs, 1000);
         const greeting = [];
-        const deadline = Date.now() + Math.min(timeoutMs, 1000);
-        let start = -1;
-        let nextEnquiry = 0;
-        while (Date.now() < deadline) {
-            if (start < 0 && Date.now() >= nextEnquiry) {
+        let timer;
+        let stopped = false;
+        let writeError;
+        async function enquire() {
+            if (stopped || signal?.aborted || Date.now() >= deadline)
+                return;
+            try {
                 await writer.write(new Uint8Array([0x05]));
                 nextEnquiry = Date.now() + 100;
+                if (!stopped)
+                    timer = setTimeout(enquire, 100);
             }
-            const until = start < 0 ? Math.min(nextEnquiry, deadline) : deadline;
-            const part = await poll(until - Date.now());
-            if (!part)
-                continue;
-            for (const byte of part)
-                greeting.push(byte);
-            start = greeting.findIndex((byte, i) => byte === 0x1b && greeting[i + 1] === 0x53);
-            if (start >= 0 && greeting.includes(0x0a, start))
-                break;
-            if (greeting.length >= 1024)
-                throw new Error('Keine gültige Druckerkennung empfangen.');
+            catch (error) {
+                writeError = error;
+                cancelRead();
+            }
         }
-        if (start >= 0 && !greeting.includes(0x0a, start)) {
-            throw new Error('Zeitüberschreitung: Unvollständige Druckerkennung.');
+        try {
+            await enquire();
+            while (Date.now() < deadline) {
+                const part = await poll(waitForPrinter ? undefined : deadline - Date.now());
+                if (!part)
+                    break;
+                for (const byte of part) {
+                    if (byte === 0x1b)
+                        greeting.length = 0;
+                    if (!greeting.length && byte !== 0x1b)
+                        continue;
+                    greeting.push(byte);
+                    if (greeting.length === 2 && byte !== 0x53)
+                        greeting.length = 0;
+                    if (byte === 0x0a) {
+                        if (greeting.length >= 5)
+                            return greeting;
+                        greeting.length = 0;
+                    }
+                    if (greeting.length > 64)
+                        greeting.length = 0;
+                }
+            }
+            if (greeting.length >= 2)
+                throw new Error('Zeitüberschreitung: Unvollständige Druckerkennung.');
+            return [];
         }
+        catch (error) {
+            throw writeError ?? error;
+        }
+        finally {
+            stopped = true;
+            clearTimeout(timer);
+        }
+    }
+    try {
+        onStatus(waitForPrinter
+            ? 'Bereit. Kabel am Automaten aufstecken. Warte auf VDAI-Druckerkennung...'
+            : 'Warte auf Antwort des Automaten...');
+        const greeting = await identify();
         // Keep the same ENQ-to-command delay for all printer identifiers.
         if (Date.now() < nextEnquiry) {
             await new Promise(resolve => setTimeout(resolve, nextEnquiry - Date.now()));

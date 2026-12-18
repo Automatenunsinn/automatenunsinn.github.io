@@ -79,8 +79,8 @@ function readOnConnect() {
         && document.getElementById('vdaiReadOnConnect').checked;
 }
 function updateVisibility() {
-    const immediate = readOnConnect();
-    document.getElementById('connectBtn').textContent = immediate ? 'Verbinden und auslesen' : 'Verbindung herstellen';
+    const automatic = readOnConnect();
+    document.getElementById('connectBtn').textContent = automatic ? 'Verbinden und warten' : 'Verbindung herstellen';
     const selected = document.querySelector('input[name="size"]:checked')?.value;
     const computerReadout = document.getElementById('vdaiProtocol').value === 'computer';
     document.getElementById('vdaiOptions').style.display = selected === 'vdai' ? 'block' : 'none';
@@ -88,7 +88,7 @@ function updateVisibility() {
     document.getElementById('vdaiPrinterOptions').hidden = computerReadout;
     document.getElementById('adpaltOptions').style.display = selected === 'adpalt' ? 'block' : 'none';
     document.getElementById('adpsusOptions').style.display = selected === 'adpsus' ? 'block' : 'none';
-    document.getElementById('sendBtn').hidden = selected === 'adpsus' || immediate;
+    document.getElementById('sendBtn').hidden = selected === 'adpsus' || automatic;
     document.getElementById('sendBtn').textContent = selected === 'vdai' && computerReadout ? 'Messung starten' : 'Auslesen';
     const mode = document.getElementById('vdaiComputerConfig').value;
     document.getElementById('vdaiBookingControls').hidden = !['1', '2'].includes(mode);
@@ -569,7 +569,7 @@ async function readPrintOutput(signal) {
         await receiveVdaiPrintout(port, sendCommandField.value, chunk => {
             chunks.push(chunk);
             totalLength += chunk.length;
-        }, log, 5000, signal);
+        }, log, 5000, signal, readOnConnect());
         complete = true;
     }
     finally {
