@@ -73,7 +73,14 @@ function updateVdaiCode() {
         checksum: document.getElementById('vdaiCheck').checked
     });
 }
+function readOnConnect() {
+    return document.getElementById('size-vdai').checked
+        && document.getElementById('vdaiProtocol').value === 'printer'
+        && document.getElementById('vdaiReadOnConnect').checked;
+}
 function updateVisibility() {
+    const immediate = readOnConnect();
+    document.getElementById('connectBtn').textContent = immediate ? 'Verbinden und auslesen' : 'Verbindung herstellen';
     const selected = document.querySelector('input[name="size"]:checked')?.value;
     const computerReadout = document.getElementById('vdaiProtocol').value === 'computer';
     document.getElementById('vdaiOptions').style.display = selected === 'vdai' ? 'block' : 'none';
@@ -81,7 +88,7 @@ function updateVisibility() {
     document.getElementById('vdaiPrinterOptions').hidden = computerReadout;
     document.getElementById('adpaltOptions').style.display = selected === 'adpalt' ? 'block' : 'none';
     document.getElementById('adpsusOptions').style.display = selected === 'adpsus' ? 'block' : 'none';
-    document.getElementById('sendBtn').hidden = selected === 'adpsus';
+    document.getElementById('sendBtn').hidden = selected === 'adpsus' || immediate;
     document.getElementById('sendBtn').textContent = selected === 'vdai' && computerReadout ? 'Messung starten' : 'Auslesen';
     const mode = document.getElementById('vdaiComputerConfig').value;
     document.getElementById('vdaiBookingControls').hidden = !['1', '2'].includes(mode);
@@ -95,6 +102,7 @@ function updateVisibility() {
     updateBookingKind();
 }
 function lockComputerSettings(locked) {
+    document.getElementById('vdaiReadOnConnect').disabled = locked;
     for (const id of ['vdaiProtocol', 'vdaiComputerConfig', 'vdaiComputerBaud']) {
         document.getElementById(id).disabled = locked;
     }
@@ -438,6 +446,14 @@ function setupEventListeners() {
     });
     document.getElementsByName('size').forEach(el => el.addEventListener('change', updateVisibility));
     document.getElementById('vdaiProtocol').addEventListener('change', updateVisibility);
+    document.getElementById('vdaiReadOnConnect').addEventListener('change', () => {
+        if (readOnConnect()) {
+            // Start the one-click readout without requesting deletion, preserving a custom key.
+            document.getElementById('vdaiDelete').checked = false;
+            sendCommandField.value = sendCommandField.value.replace(/^(S[0-9]{8})L/, '$1l');
+        }
+        updateVisibility();
+    });
     document.getElementById('vdaiComputerConfig').addEventListener('change', updateVisibility);
     document.getElementById('vdaiBookingKind').addEventListener('change', updateBookingKind);
     document.getElementById('vdaiBookingSend').addEventListener('click', () => { void sendComputerBooking(); });
@@ -491,6 +507,8 @@ function setupEventListeners() {
             setButtonState(connectBtn, 'success');
             log('Verbindung hergestellt.');
             sendBtn.disabled = !abCheck();
+            if (readOnConnect() && !sendBtn.disabled)
+                await startReadout();
         }
         catch (error) {
             port = null;
@@ -501,7 +519,8 @@ function setupEventListeners() {
             document.getElementsByName('size').forEach(r => r.disabled = false);
         }
     });
-    document.getElementById('sendBtn').addEventListener('click', async () => {
+    document.getElementById('sendBtn').addEventListener('click', startReadout);
+    async function startReadout() {
         if (!port?.writable || !connectionAbort || closing || activeRead)
             return;
         const signal = connectionAbort.signal;
@@ -538,7 +557,7 @@ function setupEventListeners() {
             await disconnectPort();
             activeRead = null;
         }
-    });
+    }
 }
 async function readPrintOutput(signal) {
     if (!port)

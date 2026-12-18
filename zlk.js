@@ -9,7 +9,7 @@ import { patchEEPROM } from './eeprom.js';
 import { v2Machines, v3Machines, allMachines } from './zlkMappings.js';
 import abCheck from './abCheck.js';
 import { loadBauartMap, bauartZlkMap } from './bauartMap.js';
-import { lookupMachineName } from './utils/bauartLookup.js';
+import { lookupGameName, lookupMachineName } from './utils/bauartLookup.js';
 import { clearValidationState, setValidationState, downloadUint8Array } from './utils/ui.js';
 import { loadFileFromUrl } from './utils/serial.js';
 const { Buffer } = buffer;
@@ -112,17 +112,20 @@ export function autoSelectMachine() {
     const machineSelect = document.getElementById('machineSelect');
     if (!serialInput)
         return;
-    const machineName = lookupMachineName(serialInput.value.trim()).toUpperCase();
-    updateIdentificationPlate(serialInput.value, 'serialInput', { uppercase: true });
-    if (!machineName || !machineSelect)
-        return;
     const serial = serialInput.value.trim();
+    const gameName = lookupGameName(serial).toUpperCase();
+    const machineName = lookupMachineName(serial).toUpperCase();
+    updateIdentificationPlate(serialInput.value, 'serialInput', { uppercase: true });
+    if (!machineSelect || (!gameName && !machineName))
+        return;
     const prefix = serial.slice(0, Number(serial[0]) > 4 ? 3 : 4);
     const id = bauartZlkMap[prefix];
     const machines = machinesForCardType(currentCardType());
     const matchesId = (name) => !id || bytesToHex(machines[name]).toUpperCase() === id;
-    const key = Object.keys(machines).find(name => name.toUpperCase() === machineName && matchesId(name))
-        ?? (id ? Object.keys(machines).find(matchesId) : undefined);
+    const names = Object.keys(machines).filter(matchesId);
+    const key = names.find(name => name.toUpperCase() === gameName)
+        ?? names.find(name => name.toUpperCase() === machineName)
+        ?? (id ? names[0] : undefined);
     if (key) {
         machineSelect.value = key;
         updateMachineInfo();

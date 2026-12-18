@@ -289,17 +289,17 @@ export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutM
     function nextChunk() {
         return pendingRead ??= reader.read();
     }
-    async function read() {
+    async function poll(ms) {
         signal?.throwIfAborted();
         let timer;
         try {
             const result = await Promise.race([
                 nextChunk(),
-                new Promise((_, reject) => {
-                    timer = setTimeout(() => reject(new Error('Zeitüberschreitung: Der Automat hat die Übertragung nicht abgeschlossen.')), timeoutMs);
-                })
+                new Promise(resolve => { timer = setTimeout(() => resolve(null), ms); })
             ]);
             signal?.throwIfAborted();
+            if (!result)
+                return null;
             pendingRead = undefined;
             if (result.done)
                 throw new Error('Die Verbindung wurde vor dem Übertragungsende geschlossen.');
@@ -309,40 +309,47 @@ export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutM
             clearTimeout(timer);
         }
     }
+    async function read() {
+        const chunk = await poll(timeoutMs);
+        if (!chunk)
+            throw new Error('Zeitüberschreitung: Der Automat hat die Übertragung nicht abgeschlossen.');
+        return chunk;
+    }
     try {
         onStatus('Warte auf Antwort des Automaten...');
-        await writer.write(new Uint8Array([0x05]));
-        // Keep the 100 ms ENQ delay even for printers that send no greeting.
-        // Reuse any outstanding read so the first print bytes cannot be lost.
+        // UART1 can still carry startup messages such as ":MR" while the
+        // machine debounces printer detection. Retry only ENQ during this time.
         const greeting = [];
-        const delay = new Promise(resolve => setTimeout(() => resolve(null), 100));
-        while (greeting.length < 5) {
-            const result = await Promise.race([nextChunk(), delay]);
-            signal?.throwIfAborted();
-            if (!result)
-                break;
-            pendingRead = undefined;
-            if (result.done)
-                throw new Error('Die Verbindung wurde vor dem Druckbefehl geschlossen.');
-            for (const byte of result.value)
+        const deadline = Date.now() + Math.min(timeoutMs, 1000);
+        let start = -1;
+        let nextEnquiry = 0;
+        while (Date.now() < deadline) {
+            if (start < 0 && Date.now() >= nextEnquiry) {
+                await writer.write(new Uint8Array([0x05]));
+                nextEnquiry = Date.now() + 100;
+            }
+            const until = start < 0 ? Math.min(nextEnquiry, deadline) : deadline;
+            const part = await poll(until - Date.now());
+            if (!part)
+                continue;
+            for (const byte of part)
                 greeting.push(byte);
+            start = greeting.findIndex((byte, i) => byte === 0x1b && greeting[i + 1] === 0x53);
+            if (start >= 0 && greeting.includes(0x0a, start))
+                break;
+            if (greeting.length >= 1024)
+                throw new Error('Keine gültige Druckerkennung empfangen.');
         }
-        await delay;
+        if (start >= 0 && !greeting.includes(0x0a, start)) {
+            throw new Error('Zeitüberschreitung: Unvollständige Druckerkennung.');
+        }
+        // Keep the same ENQ-to-command delay for all printer identifiers.
+        if (Date.now() < nextEnquiry) {
+            await new Promise(resolve => setTimeout(resolve, nextEnquiry - Date.now()));
+        }
         signal?.throwIfAborted();
-        const command = new TextEncoder().encode(`\x1b${code}\n`);
-        // ST25 greetings may include V or & before LF.
-        const st25 = [0x11, 0x1b, 0x53, 0x0e, 0x01].every((byte, i) => greeting[i] === byte);
-        if (st25) {
-            // ST25 checks for LF on a subsequent receive event. Allow a poll between writes.
-            await writer.write(command.subarray(0, -1));
-            await new Promise(resolve => setTimeout(resolve, 30));
-            signal?.throwIfAborted();
-            await writer.write(command.subarray(-1));
-        }
-        else {
-            await writer.write(command);
-        }
-        onStatus('Druckerausgabe wird empfangen...');
+        await writer.write(new TextEncoder().encode(`\x1b${code}\n`));
+        onStatus('Druckbefehl gesendet. Warte auf Druckbeginn...');
         let bytesReceived = 0;
         let chunk = new Uint8Array(greeting);
         let printoutStarted = false;
@@ -350,20 +357,18 @@ export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutM
             if (!printoutStarted) {
                 const sectionStart = chunk.findIndex((byte, index) => byte === 0x1b && chunk[index + 1] === 0x4b);
                 if (sectionStart < 0) {
-                    if (st25) {
-                        // ST25 sends ESC f1 or f2 when it rejects a print request.
-                        const error = chunk.findIndex((byte, i) => byte === 0x1b && chunk[i + 1] === 0x66);
-                        if (error >= 0 && chunk[error + 2] === 0x31)
-                            throw new Error('ST25: Druckerschlüssel abgelehnt (f1).');
-                        if (error >= 0 && chunk[error + 2] === 0x32)
-                            throw new Error('ST25: Druckauftrag abgelehnt (f2).');
-                    }
+                    const error = chunk.findIndex((byte, i) => byte === 0x1b && chunk[i + 1] === 0x66);
+                    if (error >= 0 && chunk[error + 2] === 0x31)
+                        throw new Error('Druckerschlüssel abgelehnt (f1).');
+                    if (error >= 0 && chunk[error + 2] === 0x32)
+                        throw new Error('Druckauftrag abgelehnt (f2).');
                     chunk = chunk.subarray(-2);
                     chunk = new Uint8Array([...chunk, ...await read()]);
                     continue;
                 }
                 chunk = chunk.subarray(sectionStart);
                 printoutStarted = true;
+                onStatus('Druckerausgabe wird empfangen...');
             }
             const end = chunk.indexOf(0x16);
             const data = end >= 0 ? chunk.subarray(0, end + 1) : chunk;

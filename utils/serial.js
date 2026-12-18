@@ -28,12 +28,18 @@ export function assembleChunks(chunks, totalLength) {
     return fullData;
 }
 export async function readWithTimeout(reader, timeoutMs = 5000) {
-    return Promise.race([
-        reader.read(),
-        new Promise((_, reject) => {
-            setTimeout(() => reject(new Error('Timeout')), timeoutMs);
-        })
-    ]);
+    let timer;
+    try {
+        return await Promise.race([
+            reader.read(),
+            new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('Timeout')), timeoutMs);
+            })
+        ]);
+    }
+    finally {
+        clearTimeout(timer);
+    }
 }
 export function readLoop(port, onData, onError) {
     let reader = null;

@@ -100,13 +100,15 @@ function fillFields(receivedData, calculateHashes = true) {
 }
 if (typeof window !== 'undefined') {
     let receivedData = new Uint8Array();
-    let fillFieldsCalled = false;
     let port = null;
     const readData = async () => {
-        if (!port || !port.readable)
-            return;
+        if (!port?.readable)
+            throw new Error('Serial port is not readable');
         const reader = port.readable.getReader();
-        let stop = !abCheck();
+        const progress = document.getElementById('progressBar');
+        const expectedSize = progress.max;
+        progress.value = 0;
+        let fillFieldsCalled = false;
         const chunks = [];
         let totalLength = 0;
         let consecutiveCount = 0;
@@ -114,7 +116,7 @@ if (typeof window !== 'undefined') {
         let readoutProtected = false;
         let protectedByte = 0;
         try {
-            while (!stop) {
+            while (totalLength < expectedSize) {
                 const result = await readWithTimeout(reader);
                 if (result.done)
                     break;
@@ -139,33 +141,23 @@ if (typeof window !== 'undefined') {
                 if (readoutProtected)
                     break;
                 totalLength += chunk.length;
-                document.getElementById('progressBar').value = totalLength;
+                progress.value = totalLength;
                 if (!fillFieldsCalled && totalLength > 0x100) {
                     const initialData = assembleChunks(chunks, totalLength);
                     fillFields(initialData, false);
                     fillFieldsCalled = true;
                 }
             }
-            if (!readoutProtected) {
-                receivedData = assembleChunks(chunks, totalLength);
-                fillFields(receivedData, true);
+            if (readoutProtected) {
+                throw new Error('Readout protection detected, repeated byte 0x' + protectedByte.toString(16));
             }
-            else {
-                console.warn("Readout protection detected: module returns >0x100 consecutive 0x" + protectedByte.toString(16).toUpperCase().padStart(2, "0") + " bytes after header.");
-                setButtonState(document.getElementById('sendBtn'), 'failure');
-                document.getElementById('downloadBtn').disabled = true;
-            }
-        }
-        catch (error) {
-            setButtonState(document.getElementById('sendBtn'), 'failure');
+            if (totalLength !== expectedSize)
+                throw new Error('Unexpected readout size');
+            receivedData = assembleChunks(chunks, totalLength);
+            fillFields(receivedData, true);
         }
         finally {
             reader.releaseLock();
-        }
-        document.getElementById('sendBtn').disabled = false;
-        if (!readoutProtected) {
-            setButtonState(document.getElementById('sendBtn'), 'success');
-            document.getElementById('downloadBtn').disabled = false;
         }
     };
     document.getElementById('connectBtn').addEventListener('click', async () => {
@@ -181,19 +173,39 @@ if (typeof window !== 'undefined') {
         }
     });
     document.getElementById('sendBtn').addEventListener('click', async () => {
-        if (!port || !port.writable)
+        if (!port?.writable || !abCheck())
             return;
-        document.getElementById('sendBtn').disabled = true;
-        const speed = document.querySelector('input[name="speed"]:checked').value;
-        const writer = port.writable.getWriter();
-        await writer.write(new Uint8Array([0x1B]));
-        await delay(25);
-        const command = 'X' + speed + '\n';
-        await writer.write(new TextEncoder().encode(command));
-        writer.releaseLock();
-        await port.close();
-        await port.open({ baudRate: 19200 });
-        await readData();
+        const send = document.getElementById('sendBtn');
+        const download = document.getElementById('downloadBtn');
+        send.disabled = true;
+        download.disabled = true;
+        try {
+            const speed = document.querySelector('input[name="speed"]:checked').value;
+            const writer = port.writable.getWriter();
+            try {
+                await writer.write(new Uint8Array([0x1B]));
+                await delay(25);
+                await writer.write(new TextEncoder().encode('X' + speed + '\n'));
+            }
+            finally {
+                writer.releaseLock();
+            }
+            await port.close();
+            await port.open({ baudRate: 19200 });
+            await readData();
+            setButtonState(send, 'success');
+            download.disabled = false;
+        }
+        catch (error) {
+            console.warn(error);
+            setButtonState(send, 'failure');
+            if (!port.writable) {
+                document.getElementById('connectBtn').disabled = false;
+            }
+        }
+        finally {
+            send.disabled = !port.writable;
+        }
     });
     document.getElementById('downloadBtn').addEventListener('click', () => {
         downloadUint8Array(receivedData, 'data.Xc');
