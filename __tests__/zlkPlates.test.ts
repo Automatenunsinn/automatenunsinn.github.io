@@ -16,7 +16,7 @@ test('ZLK and ATU synchronize names, manufacturer and dates from either number',
         input.dispatchEvent(new Event('input'));
         expect(serial.value).toBe(input.value);
         expect(atu.value).toBe(input.value);
-        expect((document.getElementById('machinename') as HTMLInputElement).value).toBe('BW3190');
+        expect((document.getElementById('gamename') as HTMLInputElement).value).toBe('BW3190');
         expect((document.getElementById('atuMachinename') as HTMLInputElement).value).toBe('BW3190');
         expect(document.getElementById('plateManufacturer')?.textContent).toContain('Bally Wulff');
         expect(document.getElementById('plateApprovalDate')?.textContent).toBe('05.08.2014');

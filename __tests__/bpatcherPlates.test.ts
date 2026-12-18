@@ -15,7 +15,7 @@ test('editing either plate synchronizes the number, machine name and ATU details
 
     const bally = document.getElementById('zlInput') as HTMLInputElement;
     const atu = document.getElementById('atuZlInput') as HTMLInputElement;
-    const ballyName = document.getElementById('machinename') as HTMLInputElement;
+    const ballyName = document.getElementById('gamename') as HTMLInputElement;
     const atuName = document.getElementById('atuMachinename') as HTMLInputElement;
     const fileIds = ['singleRom', 'oddRom', 'evenRom'];
     const expectNoFileGlow = () => fileIds.forEach(id => expect(document.getElementById(id)?.classList.contains('glow-green')).toBe(false));
