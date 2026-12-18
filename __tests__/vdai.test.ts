@@ -11,7 +11,7 @@ const encoder = new TextEncoder();
 const handshake = new Uint8Array([0x11, 0x1b, 0x53, 0x1a, 0x01, 0x0a]);
 const printout = encoder.encode('\x1bK!\nADP                00.02\n\x1bK"\nMEGA FIFTY-FIVE       F1\n\nENDE NC NL\n\n\x04\x16');
 
-function device({ fragmented = false, finish = true, answer = true, greeting = handshake, report = printout, split = false } = {}) {
+function device({ fragmented = false, finish = true, answer = true, greeting = handshake, report = printout, enquiries = 1 } = {}) {
     let controller!: ReadableStreamDefaultController<Uint8Array>;
     const writes: Uint8Array[] = [];
     const cancel = jest.fn();
@@ -25,8 +25,8 @@ function device({ fragmented = false, finish = true, answer = true, greeting = h
     const writable = new WritableStream<Uint8Array>({
         write(data) {
             writes.push(data.slice());
-            if (writes.length === 1 && answer) enqueue(greeting);
-            if (writes.length === (split ? 3 : 2)) enqueue(finish ? report : report.subarray(0, report.length - 1));
+            if (writes.length === enquiries && answer) enqueue(greeting);
+            if (writes.length === enquiries + 1 && data[0] === 0x1b) enqueue(finish ? report : report.subarray(0, report.length - 1));
         }
     });
     const port: SerialPort = {
@@ -272,13 +272,13 @@ test('disconnecting during a printout cancels the read without acknowledging it'
     await port.close();
 });
 
-test.each(['V', '&', ''])('splits the ST25 command before LF for greeting suffix "%s"', async suffix => {
+test.each(['V', '&', ''])('sends a complete command for greeting suffix "%s"', async suffix => {
     const greeting = encoder.encode(`\x11\x1bS\x0e\x01${suffix}\n`);
-    const { port, writes } = device({ greeting, split: true, fragmented: suffix !== '' });
+    const { port, writes } = device({ greeting, fragmented: suffix !== '' });
     const chunks: Uint8Array[] = [];
     await receiveVdaiPrintout(port, buildVdaiCode(options), chunk => chunks.push(chunk), jest.fn());
     expect(writes.map(data => new TextDecoder().decode(data))).toEqual([
-        '\x05', '\x1bS01010101lES     ', '\n', '\x16'
+        '\x05', '\x1bS01010101lES     \n', '\x16'
     ]);
     expect(chunks.flatMap(chunk => Array.from(chunk))).toEqual(Array.from(printout));
     await port.close();
@@ -287,8 +287,26 @@ test.each(['V', '&', ''])('splits the ST25 command before LF for greeting suffix
 test.each(['f1', 'f2'])('reports fragmented ST25 rejection %s without acknowledging', async error => {
     const greeting = encoder.encode('\x11\x1bS\x0e\x01\n');
     const report = encoder.encode(`\x1b${error}\n`);
-    const { port, writes } = device({ greeting, report, split: true, fragmented: true });
+    const { port, writes } = device({ greeting, report, fragmented: true });
     await expect(receiveVdaiPrintout(port, buildVdaiCode(options), jest.fn(), jest.fn())).rejects.toThrow(error);
-    expect(writes).toHaveLength(3);
+    expect(writes).toHaveLength(2);
+    await port.close();
+});
+
+test('retries only ENQ and accepts an ST25 identification without initial XON', async () => {
+    const greeting = encoder.encode('\x1bS\x0e\x01&\n');
+    const { port, writes } = device({ greeting, enquiries: 2, fragmented: true });
+    await receiveVdaiPrintout(port, buildVdaiCode(options), jest.fn(), jest.fn());
+    expect(writes.map(data => new TextDecoder().decode(data))).toEqual([
+        '\x05', '\x05', '\x1bS01010101lES     \n', '\x16'
+    ]);
+    await port.close();
+});
+
+test('does not send a command for a truncated ST25 identification', async () => {
+    const { port, writes } = device({ greeting: encoder.encode('\x11\x1bS\x0e\x01V') });
+    await expect(receiveVdaiPrintout(port, buildVdaiCode(options), jest.fn(), jest.fn(), 25))
+        .rejects.toThrow('LF fehlt');
+    expect(writes).toEqual([new Uint8Array([5])]);
     await port.close();
 });

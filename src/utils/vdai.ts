@@ -293,19 +293,18 @@ export async function receiveVdaiPrintout(
         return pendingRead ??= reader.read();
     }
 
-    async function read(): Promise<Uint8Array> {
+    let bytesReceived = 0;
+    const greeting: number[] = [];
+    async function poll(ms: number): Promise<Uint8Array | null> {
         signal?.throwIfAborted();
         let timer: ReturnType<typeof setTimeout> | undefined;
         try {
             const result = await Promise.race([
                 nextChunk(),
-                new Promise<never>((_, reject) => {
-                    timer = setTimeout(() => reject(new Error(
-                        'Zeitüberschreitung: Der Automat hat die Übertragung nicht abgeschlossen.'
-                    )), timeoutMs);
-                })
+                new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), ms); })
             ]);
             signal?.throwIfAborted();
+            if (!result) return null;
             pendingRead = undefined;
             if (result.done) throw new Error('Die Verbindung wurde vor dem Übertragungsende geschlossen.');
             return result.value;
@@ -314,37 +313,54 @@ export async function receiveVdaiPrintout(
         }
     }
 
+    async function read(): Promise<Uint8Array> {
+        const chunk = await poll(timeoutMs);
+        if (chunk) return chunk;
+        const reason = bytesReceived ? 'Übertragungsende (SYN) fehlt.' : 'Kein Druckbeginn (ESC K) empfangen.';
+        throw new Error('Zeitüberschreitung: ' + reason);
+    }
+
     try {
         onStatus('Warte auf Antwort des Automaten...');
-        await writer.write(new Uint8Array([0x05]));
-        // Keep the 100 ms ENQ delay even for printers that send no greeting.
-        // Reuse any outstanding read so the first print bytes cannot be lost.
-        const greeting: number[] = [];
-        const delay = new Promise<null>(resolve => setTimeout(() => resolve(null), 100));
-        while (greeting.length < 5) {
-            const result = await Promise.race([nextChunk(), delay]);
-            signal?.throwIfAborted();
-            if (!result) break;
-            pendingRead = undefined;
-            if (result.done) throw new Error('Die Verbindung wurde vor dem Druckbefehl geschlossen.');
-            for (const byte of result.value) greeting.push(byte);
+        // Dataprint repeats ENQ until the machine responds. Bound the wait
+        // for older machines that expect a command without a greeting.
+        const deadline = Date.now() + Math.min(timeoutMs, 1000);
+        do {
+            await writer.write(new Uint8Array([0x05]));
+            const reply = await poll(Math.min(100, Math.max(0, deadline - Date.now())));
+            if (reply) {
+                for (const byte of reply) greeting.push(byte);
+                break;
+            }
+        } while (Date.now() < deadline);
+
+        // A printer identification starts with optional XON, ESC S and two
+        // identifier bytes. Read any model-specific suffix through LF.
+        const start = greeting[0] === 0x11 ? 1 : 0;
+        const prefix = [0x1b, 0x53];
+        const identifying = () => prefix.every((byte, i) =>
+            start + i >= greeting.length || greeting[start + i] === byte);
+        const frameDeadline = Date.now() + timeoutMs;
+        while (greeting.length && identifying() && !greeting.includes(0x0a)) {
+            if (greeting.length >= 64 || Date.now() >= frameDeadline) {
+                throw new Error('Unvollständige Druckerkennung (LF fehlt).');
+            }
+            const part = await poll(frameDeadline - Date.now());
+            if (!part) throw new Error('Zeitüberschreitung: Unvollständige Druckerkennung (LF fehlt).');
+            for (const byte of part) greeting.push(byte);
         }
-        await delay;
-        signal?.throwIfAborted();
-        const command = new TextEncoder().encode(`\x1b${code}\n`);
-        // ST25 greetings may include V or & before LF.
-        const st25 = [0x11, 0x1b, 0x53, 0x0e, 0x01].every((byte, i) => greeting[i] === byte);
-        if (st25) {
-            // ST25 checks for LF on a subsequent receive event. Allow a poll between writes.
-            await writer.write(command.subarray(0, -1));
-            await new Promise<void>(resolve => setTimeout(resolve, 30));
-            signal?.throwIfAborted();
-            await writer.write(command.subarray(-1));
+        const st25 = identifying() && greeting[start + 2] === 0x0e && greeting[start + 3] === 0x01;
+        if (greeting.length) {
+            const hex = greeting.slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join(' ').toUpperCase();
+            onStatus(`Antwort auf ENQ (Hex): ${hex}`);
         } else {
-            await writer.write(command);
+            onStatus('Keine Antwort auf ENQ. Sende Druckbefehl ohne Kennung.');
         }
-        onStatus('Druckerausgabe wird empfangen...');
-        let bytesReceived = 0;
+        // Dataprint sends the whole line in one burst after a short delay.
+        if (greeting.length) await new Promise<void>(resolve => setTimeout(resolve, st25 ? 7 : 100));
+        signal?.throwIfAborted();
+        await writer.write(new TextEncoder().encode(`\x1b${code}\n`));
+        onStatus('Druckbefehl gesendet. Warte auf Druckbeginn...');
         let chunk: Uint8Array<ArrayBufferLike> = new Uint8Array(greeting);
         let printoutStarted = false;
         while (true) {
@@ -363,6 +379,7 @@ export async function receiveVdaiPrintout(
                 }
                 chunk = chunk.subarray(sectionStart);
                 printoutStarted = true;
+                onStatus('Druckerausgabe wird empfangen...');
             }
             const end = chunk.indexOf(0x16);
             const data = end >= 0 ? chunk.subarray(0, end + 1) : chunk;
@@ -373,6 +390,10 @@ export async function receiveVdaiPrintout(
             if (end >= 0) {
                 signal?.throwIfAborted();
                 if (bytesReceived < 8) throw new Error('Der Automat hat keinen Ausdruck gesendet.');
+                if (st25) {
+                    await new Promise<void>(resolve => setTimeout(resolve, 10));
+                    signal?.throwIfAborted();
+                }
                 await writer.write(new Uint8Array([0x16]));
                 onStatus('Übertragung abgeschlossen und bestätigt.');
                 return;
