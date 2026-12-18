@@ -274,7 +274,7 @@ export async function receiveVdaiComputerReadout(port, configuration, onData, on
         }
     }
 }
-export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutMs = 5000, signal, waitForPrinter = false) {
+export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutMs = 5000, signal) {
     signal?.throwIfAborted();
     if (!/^S[0-9]{8}[lL][ eEgG][ S][ L][ K][ C] {2}$/.test(code)) {
         throw new Error('Ungültiger VDAI-Befehl. Bitte die Druckoptionen erneut auswählen.');
@@ -289,17 +289,17 @@ export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutM
     function nextChunk() {
         return pendingRead ??= reader.read();
     }
-    async function poll(ms) {
+    async function read() {
         signal?.throwIfAborted();
         let timer;
         try {
-            const result = ms === undefined ? await nextChunk() : await Promise.race([
+            const result = await Promise.race([
                 nextChunk(),
-                new Promise(resolve => { timer = setTimeout(() => resolve(null), ms); })
+                new Promise((_, reject) => {
+                    timer = setTimeout(() => reject(new Error('Zeitüberschreitung: Der Automat hat die Übertragung nicht abgeschlossen.')), timeoutMs);
+                })
             ]);
             signal?.throwIfAborted();
-            if (!result)
-                return null;
             pendingRead = undefined;
             if (result.done)
                 throw new Error('Die Verbindung wurde vor dem Übertragungsende geschlossen.');
@@ -309,82 +309,40 @@ export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutM
             clearTimeout(timer);
         }
     }
-    async function read() {
-        const chunk = await poll(timeoutMs);
-        if (!chunk)
-            throw new Error('Zeitüberschreitung: Der Automat hat die Übertragung nicht abgeschlossen.');
-        return chunk;
-    }
-    // Keep a single read outstanding even if the cable is unplugged for a long time.
-    // Only manual reads allow the legacy fallback for machines without a greeting.
-    let nextEnquiry = 0;
-    async function identify() {
-        const deadline = waitForPrinter ? Infinity : Date.now() + Math.min(timeoutMs, 1000);
-        const greeting = [];
-        let timer;
-        let stopped = false;
-        let writeError;
-        async function enquire() {
-            if (stopped || signal?.aborted || Date.now() >= deadline)
-                return;
-            try {
-                await writer.write(new Uint8Array([0x05]));
-                nextEnquiry = Date.now() + 100;
-                if (!stopped)
-                    timer = setTimeout(enquire, 100);
-            }
-            catch (error) {
-                writeError = error;
-                cancelRead();
-            }
-        }
-        try {
-            await enquire();
-            while (Date.now() < deadline) {
-                const part = await poll(waitForPrinter ? undefined : deadline - Date.now());
-                if (!part)
-                    break;
-                for (const byte of part) {
-                    if (byte === 0x1b)
-                        greeting.length = 0;
-                    if (!greeting.length && byte !== 0x1b)
-                        continue;
-                    greeting.push(byte);
-                    if (greeting.length === 2 && byte !== 0x53)
-                        greeting.length = 0;
-                    if (byte === 0x0a) {
-                        if (greeting.length >= 5)
-                            return greeting;
-                        greeting.length = 0;
-                    }
-                    if (greeting.length > 64)
-                        greeting.length = 0;
-                }
-            }
-            if (greeting.length >= 2)
-                throw new Error('Zeitüberschreitung: Unvollständige Druckerkennung.');
-            return [];
-        }
-        catch (error) {
-            throw writeError ?? error;
-        }
-        finally {
-            stopped = true;
-            clearTimeout(timer);
-        }
-    }
     try {
-        onStatus(waitForPrinter
-            ? 'Bereit. Kabel am Automaten aufstecken. Warte auf VDAI-Druckerkennung...'
-            : 'Warte auf Antwort des Automaten...');
-        const greeting = await identify();
-        // Keep the same ENQ-to-command delay for all printer identifiers.
-        if (Date.now() < nextEnquiry) {
-            await new Promise(resolve => setTimeout(resolve, nextEnquiry - Date.now()));
+        onStatus('Warte auf Antwort des Automaten...');
+        await writer.write(new Uint8Array([0x05]));
+        // Keep the 100 ms ENQ delay even for printers that send no greeting.
+        // Reuse any outstanding read so the first print bytes cannot be lost.
+        const greeting = [];
+        const delay = new Promise(resolve => setTimeout(() => resolve(null), 100));
+        while (greeting.length < 5) {
+            const result = await Promise.race([nextChunk(), delay]);
+            signal?.throwIfAborted();
+            if (!result)
+                break;
+            pendingRead = undefined;
+            if (result.done)
+                throw new Error('Die Verbindung wurde vor dem Druckbefehl geschlossen.');
+            for (const byte of result.value)
+                greeting.push(byte);
         }
+        await delay;
         signal?.throwIfAborted();
-        await writer.write(new TextEncoder().encode(`\x1b${code}\n`));
-        onStatus('Druckbefehl gesendet. Warte auf Druckbeginn...');
+        const command = new TextEncoder().encode(`\x1b${code}\n`);
+        // ST25 greetings may include V or & before LF.
+        const st25 = [0x11, 0x1b, 0x53, 0x0e, 0x01].every((byte, i) => greeting[i] === byte);
+        if (st25) {
+            // ST25 checks for LF on a subsequent receive event. Allow a poll between writes.
+            await writer.write(command.subarray(0, -1));
+            await new Promise(resolve => setTimeout(resolve, 30));
+            signal?.throwIfAborted();
+            await writer.write(command.subarray(-1));
+        }
+        else {
+            await writer.write(command);
+        }
+        onStatus('Druckerausgabe wird empfangen...');
         let bytesReceived = 0;
         let chunk = new Uint8Array(greeting);
         let printoutStarted = false;
@@ -392,18 +350,20 @@ export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutM
             if (!printoutStarted) {
                 const sectionStart = chunk.findIndex((byte, index) => byte === 0x1b && chunk[index + 1] === 0x4b);
                 if (sectionStart < 0) {
-                    const error = chunk.findIndex((byte, i) => byte === 0x1b && chunk[i + 1] === 0x66);
-                    if (error >= 0 && chunk[error + 2] === 0x31)
-                        throw new Error('Druckerschlüssel abgelehnt (f1).');
-                    if (error >= 0 && chunk[error + 2] === 0x32)
-                        throw new Error('Druckauftrag abgelehnt (f2).');
+                    if (st25) {
+                        // ST25 sends ESC f1 or f2 when it rejects a print request.
+                        const error = chunk.findIndex((byte, i) => byte === 0x1b && chunk[i + 1] === 0x66);
+                        if (error >= 0 && chunk[error + 2] === 0x31)
+                            throw new Error('ST25: Druckerschlüssel abgelehnt (f1).');
+                        if (error >= 0 && chunk[error + 2] === 0x32)
+                            throw new Error('ST25: Druckauftrag abgelehnt (f2).');
+                    }
                     chunk = chunk.subarray(-2);
                     chunk = new Uint8Array([...chunk, ...await read()]);
                     continue;
                 }
                 chunk = chunk.subarray(sectionStart);
                 printoutStarted = true;
-                onStatus('Druckerausgabe wird empfangen...');
             }
             const end = chunk.indexOf(0x16);
             const data = end >= 0 ? chunk.subarray(0, end + 1) : chunk;
