@@ -6,7 +6,6 @@ import Stk500 from 'stk500';
 import buffer from 'buffer';
 import { AT90S1200_BOARD, ATMEGA48P_BOARD, SerialPortWrapper, buildStkOptions, eraseChip, fetchHex, findBoardBySignature, readDeviceSignature, resetFusesToFactoryDefaults, uploadEeprom, uploadFirmware, verifyDeviceSignature, verifyEeprom, verifyFirmware } from './stk500utils.js';
 import { patchEEPROM } from './eeprom.js';
-import { v2Machines, v3Machines, allMachines } from './zlkMappings.js';
 import abCheck from './abCheck.js';
 import { loadBauartMap, bauartZlkMap } from './bauartMap.js';
 import { lookupGameName, lookupMachineName } from './utils/bauartLookup.js';
@@ -62,50 +61,43 @@ function currentCardType() {
     const select = document.getElementById('cardTypeSelect');
     return select && select.value === 'v1' ? 'v1' : 'v2';
 }
-// A V1 card only knows the older V2 machine firmware, a V2 card also knows V3.
-function machinesForCardType(type) {
-    return (type === 'v1' ? v2Machines : allMachines);
-}
 function setCardType(type) {
     const select = document.getElementById('cardTypeSelect');
     if (select)
         select.value = type;
     applyCardType();
 }
-export function populateMachines() {
-    const machineSelect = document.getElementById('machineSelect');
-    if (!machineSelect)
+function machineGeneration(option) {
+    return option.closest('optgroup')?.dataset.generation;
+}
+function applyGeneration(preferred) {
+    const generation = document.querySelector('#machinetype');
+    const machines = document.querySelector('#machineSelect');
+    if (!generation || !machines)
         return;
-    const machines = machinesForCardType(currentCardType());
-    const previous = machineSelect.value;
-    machineSelect.innerHTML = '';
-    for (const key in machines) {
-        const option = document.createElement('option');
-        option.value = key;
-        option.textContent = key;
-        machineSelect.appendChild(option);
+    const isV1 = currentCardType() === 'v1';
+    const previous = preferred ?? machines.selectedOptions[0];
+    const requested = preferred ? machineGeneration(preferred) : generation.value;
+    const list = !isV1 && requested === '3' ? '3' : '2';
+    const firstGeneration = generation.querySelector('option[value="1"]');
+    if (firstGeneration)
+        firstGeneration.hidden = !isV1;
+    generation.value = isV1 ? '1' : list;
+    generation.disabled = isV1;
+    let first = -1;
+    for (const group of machines.querySelectorAll('optgroup')) {
+        group.hidden = group.disabled = group.dataset.generation !== list;
+        if (!group.disabled)
+            first = group.querySelector('option')?.index ?? -1;
     }
-    if (previous && previous in machines)
-        machineSelect.value = previous;
+    machines.selectedIndex = previous && machineGeneration(previous) === list ? previous.index : first;
+    updateMachineInfo();
 }
 export function updateMachineInfo() {
-    const machineSelect = document.getElementById('machineSelect');
-    const machineByteInput = document.getElementById('machinebyte');
-    const machineTypeInput = document.getElementById('machinetype');
-    const cardType = currentCardType();
-    const key = machineSelect ? machineSelect.value : '';
-    const machineBytes = key ? machinesForCardType(cardType)[key] : undefined;
-    if (machineByteInput) {
-        machineByteInput.value = machineBytes
-            ? bytesToHex(machineBytes).toUpperCase()
-            : '';
-    }
-    // The firmware generation is only of interest for a V2 card.
-    if (machineTypeInput) {
-        machineTypeInput.value = machineBytes && cardType === 'v2'
-            ? (key in v2Machines ? '2️⃣' : '3️⃣')
-            : '';
-    }
+    const option = document.querySelector('#machineSelect')?.selectedOptions[0];
+    const machineByteInput = document.querySelector('#machinebyte');
+    if (machineByteInput)
+        machineByteInput.value = option?.dataset.code?.slice(2) ?? '';
 }
 export function autoSelectMachine() {
     const serialInput = document.getElementById('serialInput');
@@ -120,32 +112,24 @@ export function autoSelectMachine() {
         return;
     const prefix = serial.slice(0, Number(serial[0]) > 4 ? 3 : 4);
     const id = bauartZlkMap[prefix];
-    const machines = machinesForCardType(currentCardType());
-    const matchesId = (name) => !id || bytesToHex(machines[name]).toUpperCase() === id;
-    const names = Object.keys(machines).filter(matchesId);
-    const key = names.find(name => name.toUpperCase() === gameName)
-        ?? names.find(name => name.toUpperCase() === machineName)
-        ?? (id ? names[0] : undefined);
-    if (key) {
-        machineSelect.value = key;
-        updateMachineInfo();
-    }
+    const isV1 = currentCardType() === 'v1';
+    const options = Array.from(machineSelect.options).filter(option => (!isV1 || machineGeneration(option) === '2') && (!id || option.dataset.code?.slice(2) === id));
+    const match = options.find(option => option.value.toUpperCase() === gameName)
+        ?? options.find(option => option.value.toUpperCase() === machineName)
+        ?? (id ? options[0] : undefined);
+    if (match)
+        applyGeneration(match);
 }
-/** Show only the fields the selected card type needs. */
 export function applyCardType() {
     const cardType = currentCardType();
-    const machineTypeWrapper = document.getElementById('machinetypeWrapper');
     const partNumber = document.getElementById('partNumber');
     const statusText = document.getElementById('statusText');
-    if (machineTypeWrapper)
-        machineTypeWrapper.style.display = cardType === 'v2' ? 'block' : 'none';
     if (partNumber)
         partNumber.textContent = cardType === 'v1' ? '3240/000201' : '3240/003001';
     if (statusText)
         statusText.textContent = '';
-    populateMachines();
+    applyGeneration();
     autoSelectMachine();
-    updateMachineInfo();
 }
 /** Patch machine code, registration number and date into a V1 firmware image. */
 export function patchV1Firmware(buffer, serial, machineBytes, endDate = DEFAULT_ZLK_END_DATE) {
@@ -200,10 +184,7 @@ function generatePatchData(serial, machineBytes, endDate) {
     };
 }
 /** Build the 256 byte EEPROM image of a V2 card. */
-export function buildV2Eeprom(serial, machine, endDate = DEFAULT_ZLK_END_DATE) {
-    const machineBytes = typeof machine === 'string' ? allMachines[machine] : machine;
-    if (!machineBytes)
-        throw new Error('Unbekannter Automat.');
+export function buildV2Eeprom(serial, machineBytes, endDate = DEFAULT_ZLK_END_DATE) {
     const eeprom = new Uint8Array(EEPROM_SIZE).fill(0xFF);
     if (abCheck())
         eeprom.fill(0x00, 0, 0x4E);
@@ -264,7 +245,7 @@ async function flashV1(wrapper, stk, firmware) {
     await exitProgrammingMode(stk, wrapper);
 }
 /** Program firmware and EEPROM of a V2 card. */
-async function flashV2(wrapper, stk, board, serial, key, machineBytes) {
+async function flashV2(wrapper, stk, board, serial, isV3, machineBytes) {
     const statusText = readStatusText();
     const progressBar = readProgressBar();
     if (statusText)
@@ -290,7 +271,6 @@ async function flashV2(wrapper, stk, board, serial, key, machineBytes) {
     await verifyDeviceSignature(wrapper, board.signature);
     if (statusText)
         statusText.textContent = 'Flashing firmware...';
-    const isV3 = key in v3Machines;
     const firmwareUrl = `./hex/firmware_${isV3 ? 'v3' : 'v2'}.bin`;
     const firmwareData = await fetchHex(firmwareUrl);
     await uploadFirmware(wrapper, stk, firmwareData, board.pageSize, board.timeout, (status, pct) => {
@@ -385,8 +365,8 @@ export async function flashCard() {
     if (!validateEndDate())
         return;
     const selectedType = currentCardType();
-    const key = machineSelect ? machineSelect.value : '';
-    if (!key || !machinesForCardType(selectedType)[key]) {
+    const machine = machineSelect?.selectedOptions[0];
+    if (!machine?.dataset.code) {
         if (statusText)
             statusText.textContent = 'Bitte wählen Sie eine Maschine aus.';
         setValidationState(machineSelect, false);
@@ -437,8 +417,9 @@ export async function flashCard() {
         if (statusText) {
             statusText.textContent = `${board.name} erkannt: ZLK ${cardType === 'v1' ? 'V1' : 'V2'} wird geschrieben...`;
         }
-        if (!machinesForCardType(cardType)[key]) {
-            throw new Error(`Den Automaten "${key}" gibt es für eine ZLK ${cardType === 'v1' ? 'V1' : 'V2'} nicht.`);
+        const isV3 = machineGeneration(machine) === '3';
+        if (cardType === 'v1' && isV3) {
+            throw new Error(`Den Automaten "${machine.value}" gibt es für eine ZLK V1 nicht.`);
         }
         if (cardType === 'v1') {
             if (statusText)
@@ -449,7 +430,7 @@ export async function flashCard() {
             await flashV1(wrapper, stk, result.firmware);
         }
         else {
-            await flashV2(wrapper, stk, board, serial, key, machineBytes);
+            await flashV2(wrapper, stk, board, serial, isV3, machineBytes);
         }
         if (progressBar)
             progressBar.value = 100;
@@ -507,6 +488,7 @@ if (typeof window !== 'undefined') {
             const machineSelect = document.getElementById('machineSelect');
             if (machineSelect)
                 machineSelect.addEventListener('change', updateMachineInfo);
+            document.getElementById('machinetype')?.addEventListener('change', () => applyGeneration());
         });
     }
 }

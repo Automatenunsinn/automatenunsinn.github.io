@@ -129,18 +129,587 @@
             </div>
           </div>
           <div class="mb-3">
+            <label for="machinetype" class="form-label">Firmware-Generation:</label>
+            <select id="machinetype" class="form-select">
+              <option value="1" disabled hidden>1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+          <div class="mb-3">
             <label for="machineSelect" class="form-label">Maschine auswählen:</label>
-            <select id="machineSelect" class="form-select"></select>
+            <select id="machineSelect" class="form-select">
+              <optgroup label="Firmware-Generation 2" data-generation="2">
+                
+                <option value="20 SPIELE" data-code="0x8202">20 SPIELE</option>
+                
+                <option value="ADDERS AND LADDERS" data-code="0x0132">ADDERS AND LADDERS</option>
+                
+                <option value="ADP 1003 (GOOD LUCK)" data-code="0x0265">ADP 1003 (GOOD LUCK)</option>
+                
+                <option value="ADP 1017 (MULTI MULTI)" data-code="0x0291">ADP 1017 (MULTI MULTI)</option>
+                
+                <option value="ADP 1023 (ROULETTE)" data-code="0x0380">ADP 1023 (ROULETTE)</option>
+                
+                <option value="ADP 1079 (ROULETTE)" data-code="0x0552">ADP 1079 (ROULETTE)</option>
+                
+                <option value="ADP 1167" data-code="0x8264">ADP 1167</option>
+                
+                <option value="ADP 1321 (CRUISER)" data-code="0x9269">ADP 1321 (CRUISER)</option>
+                
+                <option value="ADP-1019 (TRIO)" data-code="0x8120">ADP-1019 (TRIO)</option>
+                
+                <option value="ADP-1040 (WINNER JACKPOT)" data-code="0x8139">ADP-1040 (WINNER JACKPOT)</option>
+                
+                <option value="ADP-1089 (WINNER JACKPOT)" data-code="0x8143">ADP-1089 (WINNER JACKPOT)</option>
+                
+                <option value="ALEX" data-code="0x9218">ALEX</option>
+                
+                <option value="ALSUNA" data-code="0x0089">ALSUNA</option>
+                
+                <option value="ANNO TOBAK G" data-code="0x0084">ANNO TOBAK G</option>
+                
+                <option value="ASIAN SUN" data-code="0x4000">ASIAN SUN</option>
+                
+                <option value="ASTERIX BEST OF" data-code="0x6312">ASTERIX BEST OF</option>
+                
+                <option value="ASTERIX UND LATRAVIATA" data-code="0x6219">ASTERIX UND LATRAVIATA</option>
+                
+                <option value="AVANTI" data-code="0x8106">AVANTI</option>
+                
+                <option value="BLAZING STAR EINZELSPIEL" data-code="0x0321">BLAZING STAR EINZELSPIEL</option>
+                
+                <option value="BLAZING STAR" data-code="0x0329">BLAZING STAR</option>
+                
+                <option value="BLUE BALL" data-code="0x8048">BLUE BALL</option>
+                
+                <option value="BLUE DIAMOND" data-code="0x0360">BLUE DIAMOND</option>
+                
+                <option value="BLUE POWER" data-code="0x8094">BLUE POWER</option>
+                
+                <option value="BOBBY" data-code="0x0149">BOBBY</option>
+                
+                <option value="BRAVO" data-code="0x8005">BRAVO</option>
+                
+                <option value="BREAK OUT" data-code="0x0259">BREAK OUT</option>
+                
+                <option value="BRILLANT" data-code="0x0176">BRILLANT</option>
+                
+                <option value="BRISANT" data-code="0x8001">BRISANT</option>
+                
+                <option value="BUNGEE" data-code="0x8021">BUNGEE</option>
+                
+                <option value="CAIRO 150" data-code="0x8085">CAIRO 150</option>
+                
+                <option value="CARIBIC" data-code="0x8069">CARIBIC</option>
+                
+                <option value="CASH FUN" data-code="0x0218">CASH FUN</option>
+                
+                <option value="CASH HUNTER" data-code="0x4000">CASH HUNTER</option>
+                
+                <option value="CASTELL" data-code="0x0002">CASTELL</option>
+                
+                <option value="CHILI" data-code="0x8071">CHILI</option>
+                
+                <option value="CINEMA" data-code="0x8098">CINEMA</option>
+                
+                <option value="COCKTAILS" data-code="0x0259">COCKTAILS</option>
+                
+                <option value="CONFETTI" data-code="0x8119">CONFETTI</option>
+                
+                <option value="CRISS CROSS CAFE" data-code="0x9251">CRISS CROSS CAFE</option>
+                
+                <option value="CRISS-CROSS" data-code="0x8109">CRISS-CROSS</option>
+                
+                <option value="CROCO" data-code="0x8093">CROCO</option>
+                
+                <option value="CROWN-JEWELS" data-code="0x0251">CROWN-JEWELS</option>
+                
+                <option value="CRUISER" data-code="0x9217">CRUISER</option>
+                
+                <option value="DIEGO" data-code="0x0185">DIEGO</option>
+                
+                <option value="DRIBBLER" data-code="0x9220">DRIBBLER</option>
+                
+                <option value="DUBLIN" data-code="0x8099">DUBLIN</option>
+                
+                <option value="DYNASTY" data-code="0x8043">DYNASTY</option>
+                
+                <option value="EGYPT FUN" data-code="0x0223">EGYPT FUN</option>
+                
+                <option value="ESPRIT VIDEO" data-code="0x9209">ESPRIT VIDEO</option>
+                
+                <option value="EURO STAR" data-code="0x0098">EURO STAR</option>
+                
+                <option value="EXPLOSIV" data-code="0x0353">EXPLOSIV</option>
+                
+                <option value="FILOU" data-code="0x8119">FILOU</option>
+                
+                <option value="FIRST PARTY" data-code="0x9219">FIRST PARTY</option>
+                
+                <option value="FOCUS" data-code="0x0050">FOCUS</option>
+                
+                <option value="FUN BOX" data-code="0x9219">FUN BOX</option>
+                
+                <option value="FUN CITY PAS" data-code="0x3441">FUN CITY PAS</option>
+                
+                <option value="FUN CITY PRO DUO" data-code="0x6253">FUN CITY PRO DUO</option>
+                
+                <option value="FUN CITY PRO" data-code="0x3604">FUN CITY PRO</option>
+                
+                <option value="FUN CITY STAND" data-code="0x6231">FUN CITY STAND</option>
+                
+                <option value="FUN CITY" data-code="0x3441">FUN CITY</option>
+                
+                <option value="FUN MASTER STAND" data-code="0x4000">FUN MASTER STAND</option>
+                
+                <option value="FUN MASTER" data-code="0x3586">FUN MASTER</option>
+                
+                <option value="GARANT G" data-code="0x0081">GARANT G</option>
+                
+                <option value="GLÜCKSRAD" data-code="0x0249">GLÜCKSRAD</option>
+                
+                <option value="GLÜCKSRAD-2" data-code="0x0326">GLÜCKSRAD-2</option>
+                
+                <option value="GLÜCKSRAD-4" data-code="0x0300">GLÜCKSRAD-4</option>
+                
+                <option value="GLUECKAUF" data-code="0x0188">GLUECKAUF</option>
+                
+                <option value="GOLD PLAY" data-code="0x9213">GOLD PLAY</option>
+                
+                <option value="GOLD STAR" data-code="0x8073">GOLD STAR</option>
+                
+                <option value="GOLD-PLAY-DELUXE" data-code="0x9213">GOLD-PLAY-DELUXE</option>
+                
+                <option value="GOLDEN FIGHT" data-code="0x0146">GOLDEN FIGHT</option>
+                
+                <option value="GOOD LUCK" data-code="0x9211">GOOD LUCK</option>
+                
+                <option value="HAPPY" data-code="0x0004">HAPPY</option>
+                
+                <option value="HIGHLIGHT WINNER" data-code="0x0041">HIGHLIGHT WINNER</option>
+                
+                <option value="HOT CHERRY" data-code="0x8118">HOT CHERRY</option>
+                
+                <option value="HOT FIVE" data-code="0x8169">HOT FIVE</option>
+                
+                <option value="HOT WINNER" data-code="0x0353">HOT WINNER</option>
+                
+                <option value="HOT-DOG" data-code="0x8114">HOT-DOG</option>
+                
+                <option value="HOT-PEPPER" data-code="0x8115">HOT-PEPPER</option>
+                
+                <option value="IMPULS 100" data-code="0x9201">IMPULS 100</option>
+                
+                <option value="JAZZ" data-code="0x8100">JAZZ</option>
+                
+                <option value="JOKER G" data-code="0x0087">JOKER G</option>
+                
+                <option value="JOKER HERZ AS" data-code="0x3614">JOKER HERZ AS</option>
+                
+                <option value="JUMP UP" data-code="0x0299">JUMP UP</option>
+                
+                <option value="KAISER BON BON" data-code="0x9205">KAISER BON BON</option>
+                
+                <option value="KAISER COOL" data-code="0x9202">KAISER COOL</option>
+                
+                <option value="KAISER MAGIER" data-code="0x9200">KAISER MAGIER</option>
+                
+                <option value="LADY BLUE QUICK" data-code="0x0139">LADY BLUE QUICK</option>
+                
+                <option value="LAOLA" data-code="0x9211">LAOLA</option>
+                
+                <option value="LIFE" data-code="0x8046">LIFE</option>
+                
+                <option value="LOADED" data-code="0x0283">LOADED</option>
+                
+                <option value="LOKAL RUNDE" data-code="0x9256">LOKAL RUNDE</option>
+                
+                <option value="LOTUS" data-code="0x0225">LOTUS</option>
+                
+                <option value="LUCKY LUKE" data-code="0x6223">LUCKY LUKE</option>
+                
+                <option value="MAGIE 1 ERGO" data-code="0x0315">MAGIE 1 ERGO</option>
+                
+                <option value="MAGIE 1 STAND" data-code="0x0319">MAGIE 1 STAND</option>
+                
+                <option value="MAGIE 2 STAND" data-code="0x0327">MAGIE 2 STAND</option>
+                
+                <option value="MAXPOT DELUXE" data-code="0x0383">MAXPOT DELUXE</option>
+                
+                <option value="MAXPOT" data-code="0x0304">MAXPOT</option>
+                
+                <option value="MEGA 199" data-code="0x8045">MEGA 199</option>
+                
+                <option value="MEGA AIR" data-code="0x8070">MEGA AIR</option>
+                
+                <option value="MEGA DENVER" data-code="0x8061">MEGA DENVER</option>
+                
+                <option value="MEGA GHOST" data-code="0x8079">MEGA GHOST</option>
+                
+                <option value="MEGA LIFE" data-code="0x8064">MEGA LIFE</option>
+                
+                <option value="MEGA MEXICO" data-code="0x8083">MEGA MEXICO</option>
+                
+                <option value="MEGA PAN" data-code="0x8066">MEGA PAN</option>
+                
+                <option value="MEGA ROAD" data-code="0x8084">MEGA ROAD</option>
+                
+                <option value="MEGA TURBO SUNNY" data-code="0x8038">MEGA TURBO SUNNY</option>
+                
+                <option value="MEGA WINNER" data-code="0x8119">MEGA WINNER</option>
+                
+                <option value="MEGA X" data-code="0x8036">MEGA X</option>
+                
+                <option value="MEGA ZACK" data-code="0x8063">MEGA ZACK</option>
+                
+                <option value="MERKUR 2000" data-code="0x0051">MERKUR 2000</option>
+                
+                <option value="MERKUR 5000" data-code="0x0117">MERKUR 5000</option>
+                
+                <option value="MERKUR ALSUNA" data-code="0x0089">MERKUR ALSUNA</option>
+                
+                <option value="MERKUR AZZURO" data-code="0x0160">MERKUR AZZURO</option>
+                
+                <option value="MERKUR CHARLY" data-code="0x0135">MERKUR CHARLY</option>
+                
+                <option value="MERKUR CRAZY MONEY" data-code="0x2909">MERKUR CRAZY MONEY</option>
+                
+                <option value="MERKUR DORO" data-code="0x0154">MERKUR DORO</option>
+                
+                <option value="MERKUR EURO STAR" data-code="0x0098">MERKUR EURO STAR</option>
+                
+                <option value="MERKUR EUROCUP" data-code="0x0175">MERKUR EUROCUP</option>
+                
+                <option value="MERKUR GOLD CUP" data-code="0x0095">MERKUR GOLD CUP</option>
+                
+                <option value="MERKUR GOLD POKAL" data-code="0x0133">MERKUR GOLD POKAL</option>
+                
+                <option value="MERKUR JACKPOT" data-code="0x2805">MERKUR JACKPOT</option>
+                
+                <option value="MERKUR JOKER G" data-code="0x0108">MERKUR JOKER G</option>
+                
+                <option value="MERKUR LASER" data-code="0x0205">MERKUR LASER</option>
+                
+                <option value="MERKUR LUCKY STAR" data-code="0x0231">MERKUR LUCKY STAR</option>
+                
+                <option value="MERKUR MISTRAL" data-code="0x0169">MERKUR MISTRAL</option>
+                
+                <option value="MERKUR MULTI (TR 4.1)" data-code="0x0512">MERKUR MULTI (TR 4.1)</option>
+                
+                <option value="MERKUR MULTI CASINO (TR 4.1)" data-code="0x0535">MERKUR MULTI CASINO (TR 4.1)</option>
+                
+                <option value="MERKUR MULTI CASINO" data-code="0x0276">MERKUR MULTI CASINO</option>
+                
+                <option value="MERKUR MULTI ERGOLINE" data-code="0x0274">MERKUR MULTI ERGOLINE</option>
+                
+                <option value="MERKUR MULTI STAND" data-code="0x0275">MERKUR MULTI STAND</option>
+                
+                <option value="MERKUR ORCA" data-code="0x0166">MERKUR ORCA</option>
+                
+                <option value="MERKUR RONDO" data-code="0x0152">MERKUR RONDO</option>
+                
+                <option value="MERKUR STIXX" data-code="0x0148">MERKUR STIXX</option>
+                
+                <option value="MERKUR STRATOS" data-code="0x0074">MERKUR STRATOS</option>
+                
+                <option value="MERKUR THUNDER" data-code="0x0144">MERKUR THUNDER</option>
+                
+                <option value="MERKUR TOP 180" data-code="0x0202">MERKUR TOP 180</option>
+                
+                <option value="MERKUR TORNADO" data-code="0x0173">MERKUR TORNADO</option>
+                
+                <option value="MERKUR TOWERS" data-code="0x0156">MERKUR TOWERS</option>
+                
+                <option value="MERKUR VARIO BJ" data-code="0x2039">MERKUR VARIO BJ</option>
+                
+                <option value="MERKUR WORLD CUP" data-code="0x0233">MERKUR WORLD CUP</option>
+                
+                <option value="MERKUR XXL SUPER" data-code="0x0145">MERKUR XXL SUPER</option>
+                
+                <option value="MERKUR XXL" data-code="0x0131">MERKUR XXL</option>
+                
+                <option value="MERKUR-BEAMER" data-code="0x0235">MERKUR-BEAMER</option>
+                
+                <option value="MERKUR-CASH-FIRE" data-code="0x0239">MERKUR-CASH-FIRE</option>
+                
+                <option value="MERKUR-STAR" data-code="0x0238">MERKUR-STAR</option>
+                
+                <option value="MERKUR-STAR-S" data-code="0x0238">MERKUR-STAR-S</option>
+                
+                <option value="MIAMI" data-code="0x8075">MIAMI</option>
+                
+                <option value="MONEY X" data-code="0x9281">MONEY X</option>
+                
+                <option value="MOORHUHN" data-code="0x4000">MOORHUHN</option>
+                
+                <option value="MOSQUITO" data-code="0x0262">MOSQUITO</option>
+                
+                <option value="MULTI MULTI" data-code="0x0292">MULTI MULTI</option>
+                
+                <option value="NEW STAR" data-code="0x0287">NEW STAR</option>
+                
+                <option value="NEW WINNER" data-code="0x8105">NEW WINNER</option>
+                
+                <option value="NEXT GENERATION" data-code="0x8050">NEXT GENERATION</option>
+                
+                <option value="OCEAN" data-code="0x8087">OCEAN</option>
+                
+                <option value="OKTA 150" data-code="0x8092">OKTA 150</option>
+                
+                <option value="OLYMP" data-code="0x8013">OLYMP</option>
+                
+                <option value="PALACE EURO" data-code="0x0068">PALACE EURO</option>
+                
+                <option value="PALACE" data-code="0x0045">PALACE</option>
+                
+                <option value="PEPPER" data-code="0x8102">PEPPER</option>
+                
+                <option value="PLAYERS INN" data-code="0x8042">PLAYERS INN</option>
+                
+                <option value="POKER POT" data-code="0x6249">POKER POT</option>
+                
+                <option value="POKER STAR" data-code="0x0161">POKER STAR</option>
+                
+                <option value="POWER HERZ AS" data-code="0x6277">POWER HERZ AS</option>
+                
+                <option value="PRIMA VERA G" data-code="0x0079">PRIMA VERA G</option>
+                
+                <option value="QUICK BINGO D" data-code="0x2853">QUICK BINGO D</option>
+                
+                <option value="RAINBOW" data-code="0x0158">RAINBOW</option>
+                
+                <option value="RAPTOR" data-code="0x9215">RAPTOR</option>
+                
+                <option value="RODEO G" data-code="0x0094">RODEO G</option>
+                
+                <option value="RONDO STEP 1" data-code="0x0186">RONDO STEP 1</option>
+                
+                <option value="RONDO STEP 2" data-code="0x0196">RONDO STEP 2</option>
+                
+                <option value="ROYAL CASTLE" data-code="0x4000">ROYAL CASTLE</option>
+                
+                <option value="SAM" data-code="0x8041">SAM</option>
+                
+                <option value="SAPHIR EURO" data-code="0x8029">SAPHIR EURO</option>
+                
+                <option value="SAPHIR G" data-code="0x8031">SAPHIR G</option>
+                
+                <option value="SCIROCCO" data-code="0x0219">SCIROCCO</option>
+                
+                <option value="SEKT ODER SELTERS" data-code="0x3576">SEKT ODER SELTERS</option>
+                
+                <option value="SERIEN POWER" data-code="0x9257">SERIEN POWER</option>
+                
+                <option value="SHARK" data-code="0x8059">SHARK</option>
+                
+                <option value="SHOWDOWN" data-code="0x8000">SHOWDOWN</option>
+                
+                <option value="SIRIUS" data-code="0x8113">SIRIUS</option>
+                
+                <option value="SIRIUS-JACKPOT" data-code="0x8112">SIRIUS-JACKPOT</option>
+                
+                <option value="Smily" data-code="0x0040">Smily</option>
+                
+                <option value="SONNE" data-code="0x9210">SONNE</option>
+                
+                <option value="SONNENFREAKS" data-code="0x0021">SONNENFREAKS</option>
+                
+                <option value="SONNENFUERST G" data-code="0x0085">SONNENFUERST G</option>
+                
+                <option value="SPACE STAR" data-code="0x0054">SPACE STAR</option>
+                
+                <option value="STERNTALER" data-code="0x0101">STERNTALER</option>
+                
+                <option value="STRIKE" data-code="0x8026">STRIKE</option>
+                
+                <option value="SUPER ACTION" data-code="0x0037">SUPER ACTION</option>
+                
+                <option value="SUPER JOLLI" data-code="0x3439">SUPER JOLLI</option>
+                
+                <option value="SUPER MULTI G" data-code="0x0066">SUPER MULTI G</option>
+                
+                <option value="SUPER TAIFUN" data-code="0x0187">SUPER TAIFUN</option>
+                
+                <option value="TAIFUN BISTRO" data-code="0x0167">TAIFUN BISTRO</option>
+                
+                <option value="TAIFUN QUICK" data-code="0x0124">TAIFUN QUICK</option>
+                
+                <option value="TAIFUN" data-code="0x0118">TAIFUN</option>
+                
+                <option value="TALER GASTRO" data-code="0x9233">TALER GASTRO</option>
+                
+                <option value="TEXAS" data-code="0x8091">TEXAS</option>
+                
+                <option value="TIGER" data-code="0x9277">TIGER</option>
+                
+                <option value="TOOOR" data-code="0x8097">TOOOR</option>
+                
+                <option value="TRIO" data-code="0x8121">TRIO</option>
+                
+                <option value="TRIPLE POKER" data-code="0x0025">TRIPLE POKER</option>
+                
+                <option value="TRIPLE POWER" data-code="0x8106">TRIPLE POWER</option>
+                
+                <option value="TROJA" data-code="0x0092">TROJA</option>
+                
+                <option value="TUNING MALLORCA" data-code="0x0083">TUNING MALLORCA</option>
+                
+                <option value="TUNING RIO G" data-code="0x0088">TUNING RIO G</option>
+                
+                <option value="TURBO DISC" data-code="0x0063">TURBO DISC</option>
+                
+                <option value="TWIST" data-code="0x0194">TWIST</option>
+                
+                <option value="WAIKIKI" data-code="0x9220">WAIKIKI</option>
+                
+                <option value="WILD-WATER" data-code="0x8110">WILD-WATER</option>
+                
+                <option value="WINNER SQ" data-code="0x8104">WINNER SQ</option>
+                
+                <option value="WORLD CUP" data-code="0x0119">WORLD CUP</option>
+                
+                <option value="YUPPIE 12 EC1" data-code="0x8027">YUPPIE 12 EC1</option>
+                
+              </optgroup>
+              <optgroup label="Firmware-Generation 3" data-generation="3" hidden disabled>
+                
+                <option value="ADP 1368" data-code="0x1030">ADP 1368</option>
+                
+                <option value="ADP 1410" data-code="0x1042">ADP 1410</option>
+                
+                <option value="ADP 1426" data-code="0x1091">ADP 1426</option>
+                
+                <option value="ADP 1444" data-code="0x1150">ADP 1444</option>
+                
+                <option value="ADP 1458" data-code="0x1160">ADP 1458</option>
+                
+                <option value="ADP 1465" data-code="0x1190">ADP 1465</option>
+                
+                <option value="ADP 1472" data-code="0x1170">ADP 1472</option>
+                
+                <option value="ADP 1479" data-code="0x1175">ADP 1479</option>
+                
+                <option value="ADP 1486" data-code="0x1155">ADP 1486</option>
+                
+                <option value="ADP 1493" data-code="0x1180">ADP 1493</option>
+                
+                <option value="ADP 1494" data-code="0x1232">ADP 1494</option>
+                
+                <option value="ADP 1500" data-code="0x1185">ADP 1500</option>
+                
+                <option value="ADP 1507" data-code="0x1165">ADP 1507</option>
+                
+                <option value="ADP 1508" data-code="0x1234">ADP 1508</option>
+                
+                <option value="ADP 1515" data-code="0x1207">ADP 1515</option>
+                
+                <option value="ADP 1522" data-code="0x1209">ADP 1522</option>
+                
+                <option value="ADP 1880" data-code="0x3030">ADP 1880</option>
+                
+                <option value="ADP 1887" data-code="0x3032">ADP 1887</option>
+                
+                <option value="ADP 1922" data-code="0x3108">ADP 1922</option>
+                
+                <option value="ADP 2008" data-code="0x2004">ADP 2008</option>
+                
+                <option value="ADP 2023" data-code="0x2008">ADP 2023</option>
+                
+                <option value="ADP 2028" data-code="0x2012">ADP 2028</option>
+                
+                <option value="ADP 2043" data-code="0x2010">ADP 2043</option>
+                
+                <option value="MERKUR MAGIE 44 Ergoline" data-code="0x1042">MERKUR MAGIE 44 Ergoline</option>
+                
+                <option value="MERKUR MAGIE 44 Casino" data-code="0x1091">MERKUR MAGIE 44 Casino</option>
+                
+                <option value="MERKUR MAGIE 44 Stand" data-code="0x0451">MERKUR MAGIE 44 Stand</option>
+                
+                <option value="MERKUR MAGIE 44 Slimline" data-code="0x1030">MERKUR MAGIE 44 Slimline</option>
+                
+                <option value="MERKUR MAGIE 44 Andere" data-code="0x1234">MERKUR MAGIE 44 Andere</option>
+                
+                <option value="MERKUR MAGIE 88 Ergoline" data-code="0x1232">MERKUR MAGIE 88 Ergoline</option>
+                
+                <option value="MERKUR MAGIE 88 Casino" data-code="0x1150">MERKUR MAGIE 88 Casino</option>
+                
+                <option value="MERKUR MAGIE 88 SlantTop" data-code="0x1170">MERKUR MAGIE 88 SlantTop</option>
+                
+                <option value="MERKUR MAGIE 88 Vision Wand" data-code="0x1165">MERKUR MAGIE 88 Vision Wand</option>
+                
+                <option value="MERKUR MAGIE 88 Vision SlantTop" data-code="0x1175">MERKUR MAGIE 88 Vision SlantTop</option>
+                
+                <option value="MERKUR MAGIE 88 Himmelsstürmer" data-code="0x1180">MERKUR MAGIE 88 Himmelsstürmer</option>
+                
+                <option value="MERKUR MAGIE 88 Slimline" data-code="0x1234">MERKUR MAGIE 88 Slimline</option>
+                
+                <option value="MERKUR MAGIE 88 Vision Casino" data-code="0x1185">MERKUR MAGIE 88 Vision Casino</option>
+                
+                <option value="MERKUR MAGIE 88 Andere" data-code="0x9999">MERKUR MAGIE 88 Andere</option>
+                
+                <option value="MERKUR MAGIE 90 Ergoline" data-code="0x1155">MERKUR MAGIE 90 Ergoline</option>
+                
+                <option value="MERKUR MAGIE 90 Casino" data-code="0x1190">MERKUR MAGIE 90 Casino</option>
+                
+                <option value="MERKUR MAGIE 90 Stand" data-code="0x1234">MERKUR MAGIE 90 Stand</option>
+                
+                <option value="MERKUR MAGIE 90 SlantTop" data-code="0x1209">MERKUR MAGIE 90 SlantTop</option>
+                
+                <option value="MERKUR MAGIE 90 Vision Wand" data-code="0x1207">MERKUR MAGIE 90 Vision Wand</option>
+                
+                <option value="MERKUR MAGIE 90 Slimline" data-code="0x1160">MERKUR MAGIE 90 Slimline</option>
+                
+                <option value="MERKUR MAGIE 90 Andere" data-code="0x1234">MERKUR MAGIE 90 Andere</option>
+                
+                <option value="MERKUR MAGIE 111 Casino" data-code="0x3907">MERKUR MAGIE 111 Casino</option>
+                
+                <option value="MERKUR MAGIE 111 Ergoline" data-code="0x3000">MERKUR MAGIE 111 Ergoline</option>
+                
+                <option value="MERKUR MAGIE 111 SlantTop" data-code="0x3201">MERKUR MAGIE 111 SlantTop</option>
+                
+                <option value="MERKUR MAGIE 111 Slimline" data-code="0x3919">MERKUR MAGIE 111 Slimline</option>
+                
+                <option value="MERKUR MAGIE 111 Vision SlantTop" data-code="0x3203">MERKUR MAGIE 111 Vision SlantTop</option>
+                
+                <option value="MERKUR MAGIE 111 Vision Wand" data-code="0x3912">MERKUR MAGIE 111 Vision Wand</option>
+                
+                <option value="MERKUR MAGIE 140 Ergoline" data-code="0x1369">MERKUR MAGIE 140 Ergoline</option>
+                
+                <option value="MERKUR MAGIE 140 SlantTop" data-code="0x1365">MERKUR MAGIE 140 SlantTop</option>
+                
+                <option value="MERKUR MAGIE 202 Casino" data-code="0x2012">MERKUR MAGIE 202 Casino</option>
+                
+                <option value="MERKUR MAGIE 202 Ergoline" data-code="0x2002">MERKUR MAGIE 202 Ergoline</option>
+                
+                <option value="MERKUR MAGIE 202 SlantTop" data-code="0x2008">MERKUR MAGIE 202 SlantTop</option>
+                
+                <option value="MERKUR MAGIE 202 Slimline" data-code="0x2004">MERKUR MAGIE 202 Slimline</option>
+                
+                <option value="MERKUR MAGIE 202 Vision SlantTop" data-code="0x2010">MERKUR MAGIE 202 Vision SlantTop</option>
+                
+                <option value="MERKUR MAGIE 202 Vision Wand" data-code="0x2014">MERKUR MAGIE 202 Vision Wand</option>
+                
+                <option value="MERKUR MAGIE 205 Casino" data-code="0x2012">MERKUR MAGIE 205 Casino</option>
+                
+                <option value="MERKUR MAGIE 205 Ergoline" data-code="0x2002">MERKUR MAGIE 205 Ergoline</option>
+                
+                <option value="MERKUR MAGIE 205 SlantTop" data-code="0x2008">MERKUR MAGIE 205 SlantTop</option>
+                
+                <option value="MERKUR MAGIE 205 Slimline" data-code="0x2004">MERKUR MAGIE 205 Slimline</option>
+                
+                <option value="MERKUR MAGIE 205 Vision SlantTop" data-code="0x3211">MERKUR MAGIE 205 Vision SlantTop</option>
+                
+                <option value="MERKUR MAGIE 205 Vision Wand" data-code="0x2014">MERKUR MAGIE 205 Vision Wand</option>
+                
+              </optgroup>
+            </select>
             <div class="invalid-feedback">Bitte wählen Sie eine Maschine aus.</div>
           </div>
           <div class="mb-3">
             <label for="machinebyte" class="form-label">Maschinen-Code:</label>
             <input type="text" id="machinebyte" maxlength="4" pattern="[0-9A-Fa-f]{4}" placeholder="z. B. 0287" spellcheck="false" class="form-control">
             <div class="invalid-feedback">Bitte geben Sie vier Hex-Ziffern ein (z. B. 0287).</div>
-          </div>
-          <div class="mb-3" id="machinetypeWrapper">
-            <label for="machinetype" class="form-label">Firmware-Generation:</label>
-            <input type="text" id="machinetype" readonly placeholder="Generation" class="form-control">
           </div>
         </section>
 
