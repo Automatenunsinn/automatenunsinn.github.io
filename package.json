@@ -4,12 +4,12 @@
   "description": "Tools für Spielautomaten",
   "author": "Automatenunsinn",
   "scripts": {
-    "build": "node scripts/clean-output.cjs && eleventy && node scripts/build-assets.cjs",
+    "build": "node scripts/clean-output.cjs && eleventy",
     "test": "jest",
     "format:html": "prettier --write \"src/**/*.html\" \"src/_includes/**/*.njk\"",
     "format:html:check": "prettier --check \"src/**/*.html\" \"src/_includes/**/*.njk\"",
     "start": "npm run dev",
-    "dev": "npm run build && eleventy --serve --quiet --port=8081"
+    "dev": "node scripts/clean-output.cjs && eleventy --serve --quiet --port=8081"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",
