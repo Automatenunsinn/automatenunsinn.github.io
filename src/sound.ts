@@ -9,7 +9,7 @@ const EXPECTED_SIZE = 0x200000;
 let commandBuffer: Uint8Array = new Uint8Array([KILL_COMMAND]);
 let fileData: Uint8Array = new Uint8Array();
 let stopUpload = false;
-let flashing = false;
+let busy = false;
 let fileLoadId = 0;
 
 let port: SerialPort | null = null;
@@ -27,12 +27,16 @@ function populateFileSelect(): void {
     }
 }
 
+function updateFlashButton(): void {
+    const button = document.getElementById('flashBtn') as HTMLButtonElement | null;
+    if (button) button.disabled = busy || !port?.writable || fileData.length !== EXPECTED_SIZE;
+}
+
 function beginFileLoad(): number {
     fileData = new Uint8Array();
     updateFileInfo('_');
     updateProgress(0);
-    const flashBtn = document.getElementById('flashBtn') as HTMLButtonElement | null;
-    if (flashBtn) flashBtn.disabled = true;
+    updateFlashButton();
     return ++fileLoadId;
 }
 
@@ -50,8 +54,7 @@ function setLoadedFile(filename: string, data: Uint8Array): void {
     updateFileInfo(filename);
     setStatus('Datei geladen');
 
-    const flashBtn = document.getElementById('flashBtn') as HTMLButtonElement | null;
-    if (flashBtn) flashBtn.disabled = false;
+    updateFlashButton();
 }
 
 async function loadFromDropdown(): Promise<void> {
@@ -82,7 +85,7 @@ async function loadCustomFile(): Promise<void> {
 
     input.onchange = async (event: Event) => {
         const file = (event.target as HTMLInputElement).files?.[0];
-        if (!file || flashing) return;
+        if (!file || busy) return;
 
         const loadId = beginFileLoad();
         if (!validateFileSize(file.name, file.size)) return;
@@ -99,8 +102,20 @@ async function loadCustomFile(): Promise<void> {
     input.click();
 }
 
+function beginTransfer(): () => void {
+    busy = true;
+    const restoreControls = disableControls(
+        '#fileSelect, #loadFileBtn, #loadCustomFileBtn, #flashBtn, #connectBtn, #killBtn'
+    );
+    return () => {
+        busy = false;
+        restoreControls();
+        updateFlashButton();
+    };
+}
+
 async function uploadFile(): Promise<boolean> {
-    if (flashing) return false;
+    if (busy) return false;
     if (!port || !port.writable) {
         log('Nicht verbunden!');
         return false;
@@ -113,10 +128,7 @@ async function uploadFile(): Promise<boolean> {
 
     log('Sende Datei...');
     setStatus('Flashe...');
-    flashing = true;
-    const restoreControls = disableControls(
-        '#fileSelect, #loadFileBtn, #loadCustomFileBtn, #flashBtn, #connectBtn'
-    );
+    const finish = beginTransfer();
 
     try {
         const total = 0x80000;
@@ -148,8 +160,7 @@ async function uploadFile(): Promise<boolean> {
         log('Flash Fehler: ' + e);
         return false;
     } finally {
-        flashing = false;
-        restoreControls();
+        finish();
     }
 }
 
@@ -169,15 +180,16 @@ async function connect(): Promise<void> {
             const killBtn = document.getElementById('killBtn') as HTMLButtonElement | null;
             if (killBtn) killBtn.disabled = true;
 
-            const flashBtn = document.getElementById('flashBtn') as HTMLButtonElement | null;
-            if (flashBtn) flashBtn.disabled = true;
+            updateFlashButton();
 
             setStatus('Getrennt');
             return;
         }
 
-        port = await (navigator as any).serial.requestPort();
-        await port!.open({ baudRate: 57600 });
+        const selected: SerialPort = await (navigator as any).serial.requestPort();
+        await selected.open({ baudRate: 57600 });
+        port = selected;
+        updateFlashButton();
 
         if (connectBtn) {
             connectBtn.textContent = 'Trennen';
@@ -198,11 +210,13 @@ async function connect(): Promise<void> {
 }
 
 async function sendKillCommand(): Promise<void> {
+    if (busy) return;
     if (!port || !port.writable) {
         log('Nicht verbunden!');
         return;
     }
 
+    const finish = beginTransfer();
     log('Sende Clear...');
     setStatus('Sende Clear...');
 
@@ -212,6 +226,8 @@ async function sendKillCommand(): Promise<void> {
         setStatus('Clear gesendet');
     } catch (e) {
         log('Fehler: ' + e);
+    } finally {
+        finish();
     }
 }
 
