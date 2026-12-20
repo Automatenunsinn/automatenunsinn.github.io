@@ -373,7 +373,7 @@ async function uploadImage(data: Uint8Array, name: ImageName, preambleDelay: num
         header.set(commandBuffer.slice(8, 24));
         if (name === 'Init') replies.begin([0x31, 0x33], 0x32);
         else if (name === 'Factory Reset') replies.begin(0x33, 0x32);
-        else replies.begin(0x33);
+        else replies.begin('any'); // A game XC can finish with just the loader-ready reply.
         await sendImage(port, header, data, preambleDelay,
             sent => updateProgress(progressOffset + sent), fastImage[name] ? changeBaudRate : undefined);
         log(`${name} gesendet.`);

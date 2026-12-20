@@ -291,7 +291,8 @@ test('factory status 31 then 32 is a reply, without confirming the image or stop
     }
 });
 
-test.each([0x31, 0x33])('automatic flash waits for Init status %i, loader readiness and a quiet second', async initStatus => {
+test.each([[0x31, 0x32], [0x33, 0x33], [0x31, 0x34]])(
+    'automatic flash waits for Init status %i and accepts final XC reply %i', async (initStatus, xcStatus) => {
     await chooseXc(0x31415902);
     await chooseExtraImage('loadCustomInitBtn', bytes);
     const { readLoop } = await import('../src/utils/serial');
@@ -334,8 +335,12 @@ test.each([0x31, 0x33])('automatic flash waits for Init status %i, loader readin
         await checkPause('Uploade XC');
         expect(log()).toContain('Init: bestätigt.');
         expect(log()).not.toContain('Bestätigung unvollständig');
-        receive(Uint8Array.of(0x1b, 0x33));
-        await jest.runAllTimersAsync();
+        await jest.advanceTimersByTimeAsync(500);
+        expect(log()).toContain('XC gesendet.');
+        receive(Uint8Array.of(0x1b, xcStatus));
+        await jest.advanceTimersByTimeAsync(1000);
+        expect(log()).toContain('XC: bestätigt.');
+        expect(log()).not.toContain('Bestätigung unvollständig');
         expect(log()).toContain('Kompletter Flash-Vorgang abgeschlossen!');
     } finally {
         jest.useRealTimers();

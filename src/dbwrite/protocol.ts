@@ -2,11 +2,13 @@ import { delay } from '../utils/async.js';
 import { writePort } from '../utils/serial.js';
 import type { SerialPort } from '../types/webserial.js';
 
+type ExpectedReply = number | readonly number[] | 'any';
+
 // Only one command is active. Keep an early reply until the write completes,
 // including across a baud switch, but never carry it into the next command.
 export class DeviceReplies {
     private escape = false;
-    private expected: (number | readonly number[])[] = [];
+    private expected: ExpectedReply[] = [];
     private received = false;
     private lastCode?: number;
 
@@ -23,7 +25,7 @@ export class DeviceReplies {
     }
 
     // Match in order even if both replies arrive in the same serial chunk.
-    begin(first: number | readonly number[], ...following: number[]): void {
+    begin(first: ExpectedReply, ...following: number[]): void {
         this.reset();
         this.expected = [first, ...following];
     }
@@ -38,7 +40,7 @@ export class DeviceReplies {
             this.escape = false;
             this.lastCode = byte;
             const next = this.expected[0];
-            if (typeof next === 'number' ? byte === next : next?.includes(byte)) {
+            if (next === 'any' || (typeof next === 'number' ? byte === next : next?.includes(byte))) {
                 this.expected.shift();
                 if (!this.expected.length) {
                     this.received = true;
