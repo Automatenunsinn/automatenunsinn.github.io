@@ -29,6 +29,7 @@ export function assembleChunks(chunks: Uint8Array[], totalLength: number): Uint8
     return fullData;
 }
 
+/** A timeout ends this stream. The caller still owns the reader lock. */
 export async function readWithTimeout(
     reader: ReadableStreamDefaultReader<Uint8Array>,
     timeoutMs: number = 5000
@@ -38,7 +39,10 @@ export async function readWithTimeout(
         return await Promise.race([
             reader.read(),
             new Promise<never>((_, reject) => {
-                timer = setTimeout(() => reject(new Error('Timeout')), timeoutMs);
+                timer = setTimeout(() => {
+                    reject(new Error('Timeout'));
+                    void reader.cancel().catch(() => {});
+                }, timeoutMs);
             })
         ]);
     } finally {

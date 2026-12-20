@@ -1,6 +1,6 @@
 import { watchConnection } from '../src/utils/serialConnection';
 import { SerialPort } from '../src/types/webserial';
-import { assembleChunks, readLoop, writePort } from '../src/utils/serial';
+import { assembleChunks, readWithTimeout, readLoop, writePort } from '../src/utils/serial';
 
 test('writePort rejects when the port has disconnected', async () => {
     const port: SerialPort = {
@@ -132,4 +132,16 @@ describe('serial connection changes', () => {
             jest.useRealTimers();
         }
     });
+});
+
+test('read timeout cancels the pending stream before retrying on a fresh stream', async () => {
+    const cancel = jest.fn();
+    const reader = new ReadableStream<Uint8Array>({ cancel }).getReader();
+    await expect(readWithTimeout(reader, 5)).rejects.toThrow('Timeout');
+    expect(cancel).toHaveBeenCalledTimes(1);
+    await expect(reader.read()).resolves.toMatchObject({ done: true });
+    reader.releaseLock();
+    const retry = new ReadableStream<Uint8Array>({ start(controller) { controller.enqueue(Uint8Array.of(42)); } }).getReader();
+    expect((await readWithTimeout(retry)).value).toEqual(Uint8Array.of(42));
+    retry.releaseLock();
 });
