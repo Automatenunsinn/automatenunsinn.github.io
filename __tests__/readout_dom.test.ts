@@ -10,9 +10,12 @@ test('only a complete serial read enables download, including after a retry', as
     Object.assign(globalThis, { TextEncoder });
     const read = jest.fn();
     const releaseLock = jest.fn();
+    let baud = 0;
+    const commandRates: number[] = [];
     const port = {
-        open: jest.fn(), close: jest.fn(),
-        writable: { getWriter: () => ({ write: jest.fn(), releaseLock }) },
+        open: jest.fn(({ baudRate }) => { baud = baudRate; }),
+        close: jest.fn(() => { baud = 0; }),
+        writable: { getWriter: () => ({ write: () => { commandRates.push(baud); }, releaseLock }) },
         readable: { getReader: () => ({ read, releaseLock }) }
     };
     Object.assign(navigator, { serial: { requestPort: async () => port } });
@@ -41,6 +44,14 @@ test('only a complete serial read enables download, including after a retry', as
         expect(send.classList.contains('btn-danger')).toBe(true);
         expect(releaseLock).toHaveBeenCalledTimes(4);
         expect(dumpXcInfo).toHaveBeenCalledTimes(3);
+
+        read.mockResolvedValueOnce({ value: data });
+        send.click();
+        await jest.advanceTimersByTimeAsync(30);
+        expect(download.disabled).toBe(false);
+        expect(commandRates).toEqual([9600, 9600, 9600, 9600, 9600, 9600]);
+        expect(port.open.mock.calls.map(([options]) => options.baudRate))
+            .toEqual([9600, 19200, 9600, 19200, 9600, 19200]);
     } finally {
         jest.useRealTimers();
         warn.mockRestore();

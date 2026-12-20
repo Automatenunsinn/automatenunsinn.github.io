@@ -112,7 +112,10 @@ function fillFields(receivedData: Uint8Array, calculateHashes: boolean = true): 
 if (typeof window !== 'undefined') {
     let receivedData: Uint8Array = new Uint8Array();
 
+    const commandBaud = 9600;
+    const readoutBaud = 19200;
     let port: SerialPort | null = null;
+    let inReadoutMode = false;
 
     const readData = async (): Promise<void> => {
         if (!port?.readable) throw new Error('Serial port is not readable');
@@ -179,7 +182,8 @@ if (typeof window !== 'undefined') {
     document.getElementById('connectBtn')!.addEventListener('click', async () => {
         try {
             port = await navigator.serial.requestPort();
-            await port.open({ baudRate: 9600 });
+            await port.open({ baudRate: commandBaud });
+            inReadoutMode = false;
             (document.getElementById('connectBtn') as HTMLButtonElement).disabled = true;
             setButtonState(document.getElementById('connectBtn') as HTMLButtonElement | null, 'success');
             (document.getElementById('sendBtn') as HTMLButtonElement).disabled = !abCheck();
@@ -195,6 +199,12 @@ if (typeof window !== 'undefined') {
         send.disabled = true;
         download.disabled = true;
         try {
+            // A completed or timed-out read leaves the port at the data rate.
+            if (inReadoutMode) {
+                await port.close();
+                await port.open({ baudRate: commandBaud });
+                inReadoutMode = false;
+            }
             const speed = (document.querySelector('input[name="speed"]:checked') as HTMLInputElement).value;
             const writer = port.writable.getWriter();
             try {
@@ -205,7 +215,8 @@ if (typeof window !== 'undefined') {
                 writer.releaseLock();
             }
             await port.close();
-            await port.open({ baudRate: 19200 });
+            await port.open({ baudRate: readoutBaud });
+            inReadoutMode = true;
             await readData();
             setButtonState(send, 'success');
             download.disabled = false;
