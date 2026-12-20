@@ -183,6 +183,10 @@ function renderSamples(): void {
     renderPreview();
 }
 
+function updateExport(): void {
+    build.disabled = !rom || pending.size > 0;
+}
+
 function selectChip(): void {
     if (!rom) return;
     const oki = activeChip() === 'oki';
@@ -190,7 +194,7 @@ function selectChip(): void {
     okiSettings.hidden = !oki;
     ymzSettings.hidden = oki;
     editor.hidden = false;
-    build.disabled = false;
+    updateExport();
     rangeError.textContent = '';
     const sampleCount = playableSamples(session).length;
     status.textContent = `${filename} · ${number.format(rom.length)} Byte · ${oki ? 'OKI M6376' : 'YMZ280B'} · ${number.format(sampleCount)} Samples`;
@@ -201,6 +205,16 @@ function selectChip(): void {
 
 async function load(file: File): Promise<void> {
     const request = ++loadRequest;
+    pending.clear();
+    sessions = undefined;
+    rom = undefined;
+    filename = '';
+    romFilename.textContent = 'Keine ROM geladen';
+    romFilename.removeAttribute('title');
+    editor.hidden = true;
+    status.textContent = 'ROM wird geladen …';
+    updateExport();
+    renderSamples();
     let data: Uint8Array;
     try {
         data = new Uint8Array(await file.arrayBuffer());
@@ -220,7 +234,6 @@ async function load(file: File): Promise<void> {
     // M6376 command records in the supported dumps have a zero fourth byte.
     const looksLikeOki = firstOki && oki.every(sample => data[sample.command! * 4 + 3] === 0);
     autoChip = !ymz && looksLikeOki ? 'oki' : 'ymz';
-    pending.clear();
     sessions = {
         oki: { samples: oki, boundary: 512, selected: firstOki, nextRange: 1 },
         ymz: { samples: ymz?.samples ?? [], boundary: ymz?.boundary ?? 0, selected: ymz?.samples[0], nextRange: 1 }
@@ -235,6 +248,7 @@ async function load(file: File): Promise<void> {
 async function replaceAudio(file: File, sample: Sample): Promise<void> {
     const request = Symbol();
     pending.set(sample, request);
+    updateExport();
     restore.disabled = false;
     replaceStatus.textContent = 'Audiodatei wird verarbeitet …';
     const rate = rateFor(sample);
@@ -276,6 +290,7 @@ async function replaceAudio(file: File, sample: Sample): Promise<void> {
     } finally {
         if (pending.get(sample) === request) {
             pending.delete(sample);
+            updateExport();
             if (currentSession()?.selected === sample) restore.disabled = !sample.replacement;
         }
         await ctx?.close().catch(() => undefined);
@@ -349,6 +364,7 @@ restore.onclick = () => {
     const sample = currentSession()?.selected;
     if (!sample) return;
     pending.delete(sample);
+    updateExport();
     delete sample.replacement;
     renderSamples();
 };
@@ -357,6 +373,7 @@ remove.onclick = () => {
     const sample = session?.selected;
     if (!session || !sample || sample.rate === undefined) return;
     pending.delete(sample);
+    updateExport();
     const index = session.samples.indexOf(sample);
     session.samples.splice(index, 1);
     session.selected = session.samples[Math.min(index, session.samples.length - 1)];
@@ -364,7 +381,7 @@ remove.onclick = () => {
 };
 build.onclick = () => {
     const session = currentSession();
-    if (!rom || !session) return;
+    if (!rom || !session || pending.size) return;
     try {
         const output = rebuild(rom, session.samples, activeChip() === 'oki');
         downloadUint8Array(output, filename.replace(/(\.[^.]+)?$/, '-neu$1'));
