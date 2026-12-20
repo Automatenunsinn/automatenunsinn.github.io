@@ -14,7 +14,7 @@ Voraussetzung: eine aktuelle Bun-Version. Bun bringt die benötigte JavaScript-L
 ```sh
 git clone https://github.com/Automatenunsinn/automatenunsinn.github.io.git
 cd automatenunsinn.github.io
-bun install --frozen-lockfile
+bun install
 bun run dev
 ```
 
@@ -26,7 +26,7 @@ Eleventy baut die Website und startet anschließend den Entwicklungsserver mit L
 | --- | --- |
 | `bun run dev` | Assets bauen und lokalen Eleventy-Server starten |
 | `bun run build` | Produktionsausgabe in `_site/` erzeugen |
-| `bun test` | Jest-Tests ausführen |
+| `bun run test` | Jest-Tests ausführen |
 
 ## Projektstruktur
 
