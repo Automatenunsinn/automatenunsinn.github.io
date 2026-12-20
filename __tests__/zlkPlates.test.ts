@@ -1,5 +1,6 @@
 /** @jest-environment jsdom */
 import { readFileSync } from 'fs';
+import { checkPlate, clearPlate } from '../test/identificationPlate';
 import { renderZlkPage } from '../test/renderZlkPage';
 
 test('ZLK and ATU synchronize names, manufacturer and dates from either number', async () => {
@@ -13,21 +14,9 @@ test('ZLK and ATU synchronize names, manufacturer and dates from either number',
     const end = document.getElementById('dateInput') as HTMLInputElement;
     expect(end.value).toBe('2085-12-31');
     for (const input of [serial, atu]) {
-        input.value = '295512345';
-        input.dispatchEvent(new Event('input'));
-        expect(serial.value).toBe(input.value);
-        expect(atu.value).toBe(input.value);
-        expect((document.getElementById('gamename') as HTMLInputElement).value).toBe('BW3190');
-        expect((document.getElementById('atuMachinename') as HTMLInputElement).value).toBe('BW3190');
-        expect(document.getElementById('plateManufacturer')?.textContent).toContain('Bally Wulff');
-        expect(document.getElementById('plateApprovalDate')?.textContent).toBe('05.08.2014');
+        checkPlate(serial, input);
         expect(end.value).toBe('2085-12-31');
-        input.value = '';
-        input.dispatchEvent(new Event('input'));
-        expect(serial.value).toBe('');
-        expect(atu.value).toBe('');
-        expect((document.getElementById('atuMachinename') as HTMLInputElement).value).toBe('');
-        expect(document.getElementById('plateManufacturer')?.textContent).toBe('-');
+        clearPlate(serial, input);
     }
     atu.value = '117112345';
     atu.dispatchEvent(new Event('input'));

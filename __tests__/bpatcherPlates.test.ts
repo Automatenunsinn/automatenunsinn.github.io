@@ -2,6 +2,7 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { TextEncoder } from 'util';
+import { checkPlate, clearPlate } from '../test/identificationPlate';
 import { crc32 } from 'crc';
 
 test('editing either plate synchronizes the number, machine name and ATU details', async () => {
@@ -15,8 +16,6 @@ test('editing either plate synchronizes the number, machine name and ATU details
 
     const bally = document.getElementById('zlInput') as HTMLInputElement;
     const atu = document.getElementById('atuZlInput') as HTMLInputElement;
-    const ballyName = document.getElementById('gamename') as HTMLInputElement;
-    const atuName = document.getElementById('atuMachinename') as HTMLInputElement;
     const fileIds = ['singleRom', 'oddRom', 'evenRom'];
     const expectNoFileGlow = () => fileIds.forEach(id => expect(document.getElementById(id)?.classList.contains('glow-green')).toBe(false));
     expectNoFileGlow();
@@ -34,32 +33,14 @@ test('editing either plate synchronizes the number, machine name and ATU details
     expect(document.getElementById('loadSingleButton')?.classList.contains('glow-green')).toBe(false);
     expect(document.getElementById('loadDualButton')?.classList.contains('glow-green')).toBe(false);
 
-    bally.value = '295512345';
-    bally.dispatchEvent(new Event('input'));
-    expect(atu.value).toBe(bally.value);
-    expect(ballyName.value).toBe('BW3190');
-    expect(atuName.value).toBe(ballyName.value);
-    expect(document.getElementById('plateManufacturer')?.textContent).toContain('Bally Wulff');
+    checkPlate(bally, bally);
     expect(document.getElementById('plateManufacturer')?.classList.contains('glow-red')).toBe(false);
-    expect(document.getElementById('plateApprovalDate')?.textContent).toBe('05.08.2014');
     expect(document.getElementById('oddRom')?.classList.contains('glow-green')).toBe(true);
     expect(document.getElementById('evenRom')?.classList.contains('glow-green')).toBe(true);
     expect(document.getElementById('singleRom')?.classList.contains('glow-green')).toBe(false);
 
-    atu.value = '295412345';
-    atu.dispatchEvent(new Event('input'));
-    expect(bally.value).toBe(atu.value);
-    expect(ballyName.value).toBe('BW3189');
-    expect(atuName.value).toBe(ballyName.value);
-    expect(document.getElementById('plateApprovalDate')?.textContent).toBe('04.08.2014');
-
-    atu.value = '';
-    atu.dispatchEvent(new Event('input'));
-    expect(bally.value).toBe('');
-    expect(ballyName.value).toBe('');
-    expect(atuName.value).toBe('');
-    expect(document.getElementById('plateManufacturer')?.textContent).toBe('-');
-    expect(document.getElementById('plateApprovalDate')?.textContent).toBe('-');
+    checkPlate(bally, atu, '295412345', 'BW3189', '04.08.2014');
+    clearPlate(bally, atu);
     expect(document.getElementById('plateManufacturer')?.classList.contains('glow-red')).toBe(false);
     expectNoFileGlow();
 });
