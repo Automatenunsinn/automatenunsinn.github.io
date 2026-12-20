@@ -7,7 +7,6 @@ import { disableControls, log, setButtonState, updateProgress as setProgressValu
 import { ATMEGA48_BOARD, SerialPortWrapper, uploadEeprom, verifyEeprom, eraseChip, verifyDeviceSignature } from './stk500utils.js';
 const { Buffer } = buffer;
 let port = null;
-let eraser = true;
 const images = {
     Flash: null,
     EEPROM: null
@@ -58,6 +57,10 @@ async function loadImage(event, kind) {
         const data = isHex
             ? intel_hex.parse(new TextDecoder().decode(buffer)).data
             : Buffer.from(buffer);
+        const capacity = kind === 'Flash' ? ATMEGA48_BOARD.flashSize : ATMEGA48_BOARD.eepromSize;
+        if (data.length === 0 || data.length > capacity) {
+            throw new Error(`Ungültige Größe (${data.length} Bytes). Erlaubt sind 1 bis ${capacity} Bytes.`);
+        }
         images[kind] = data;
         log(`${kind}-Datei geladen (${isHex ? 'HEX' : 'Binär'}): ${file.name} (${data.length} Bytes)`);
     }
@@ -102,12 +105,10 @@ async function flash() {
         await new Promise((res, rej) => stk.setOptions(wrapper, parameters, 2000, (err) => err ? rej(err) : res()));
         await new Promise((res, rej) => stk.enterProgrammingMode(wrapper, 2000, (err) => err ? rej(err) : res()));
         await verifyDeviceSignature(wrapper, ATMEGA48_BOARD.signature);
-        if (eraser) {
+        if (hexData) {
             await eraseChip(wrapper);
             await new Promise((res, rej) => stk.exitProgrammingMode(wrapper, 2000, (err) => err ? rej(err) : res()));
             await new Promise((res, rej) => stk.enterProgrammingMode(wrapper, 2000, (err) => err ? rej(err) : res()));
-        }
-        if (hexData) {
             updateProgress('Flash wird beschrieben...', 10);
             await new Promise((res, rej) => stk.upload(wrapper, hexData, ATMEGA48_BOARD.pageSize, 10000, (err) => err ? rej(err) : res()));
             updateProgress('Flash wird verifiziert...', 50);
