@@ -7,7 +7,7 @@
     "build": "node scripts/clean-output.cjs && eleventy && node scripts/build-assets.cjs",
     "test": "jest",
     "start": "npm run dev",
-    "dev": "npm run build && eleventy --serve --quiet"
+    "dev": "npm run build && eleventy --serve --quiet --port=8081"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",
