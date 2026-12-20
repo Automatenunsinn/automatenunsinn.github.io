@@ -22,7 +22,7 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
               <label class="form-check-label" for="size-adpalt">ADP (weisse CPU)</label>
             </div>
             <div class="form-check form-check-inline">
-              <input class="form-check-input" type="radio" name="size" id="size-adp" value="adp" />
+              <input class="form-check-input" type="radio" name="size" id="size-adp" value="adp" disabled data-untested />
               <label class="form-check-label" for="size-adp">ADP (91er)</label>
             </div>
             <div class="form-check form-check-inline">
@@ -34,7 +34,7 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
               <label class="form-check-label" for="size-bally">Bally (vor Eurotec)</label>
             </div>
             <div class="form-check form-check-inline">
-              <input class="form-check-input" type="radio" name="size" id="size-berg" value="berg" />
+              <input class="form-check-input" type="radio" name="size" id="size-berg" value="berg" disabled data-untested />
               <label class="form-check-label" for="size-berg">Bergmann (bis 199x)</label>
             </div>
             <div class="form-check form-check-inline">
@@ -45,6 +45,12 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
           <button id="connectBtn" class="btn btn-primary mb-3">Verbindung herstellen</button>
           <button id="disconnectBtn" disabled class="btn btn-secondary mb-3">Verbindung trennen</button>
 
+          <div class="mb-3" id="adp91Options" hidden>
+            <button type="button" id="einsatBtn" disabled class="btn btn-primary">EINSAT starten</button>
+          </div>
+          <div class="mb-3" id="bergOptions" hidden>
+            <button type="button" id="bergBtn" disabled class="btn btn-primary">Druck über DTR starten</button>
+          </div>
           <fieldset id="adpsusOptions" disabled style="display: none;" class="mb-3">
             <legend>ADP SuS</legend>
             <div class="d-flex flex-wrap gap-2">
@@ -60,24 +66,36 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
           </fieldset>
 
           <fieldset id="adpaltOptions" style="display: none;">
-            <label for="adpaltTime" class="form-label">Uhr:</label>
-            <input type="datetime-local" id="adpaltTime" class="form-control" />
-            <button id="adpaltTimeBtn" class="btn btn-primary mt-2">Zeit senden</button>
-            <div class="d-flex flex-wrap gap-2 mt-2">
-              <button id="giradaBtn" class="btn btn-primary">GIRADA</button>
-              <button id="milBtn" class="btn btn-primary">MILLIONENSPIEL</button>
-            </div>
-            <div class="mt-3">
-              <label class="form-label" for="ramsetAddress">RAMSET-Datensatz (2 Hex-Zeichen)</label>
-              <input id="ramsetAddress" class="form-control" value="00" maxlength="2" pattern="[0-9A-Fa-f]{2}" />
-              <label class="form-label mt-2" for="ramsetData">RAMSET-Daten (Hex, optional)</label>
-              <input id="ramsetData" class="form-control" placeholder="z. B. A5" pattern="[0-9A-Fa-f]*" />
-              <div class="d-flex flex-wrap gap-2 mt-2">
-                <button id="ramsetReadBtn" class="btn btn-outline-primary">RAM-Datensatz lesen</button>
-                <button id="ramsetWriteBtn" class="btn btn-outline-danger">RAM-Datensatz schreiben</button>
-                <button id="ramsetDumpBtn" class="btn btn-outline-secondary">RAMSET-Dump starten</button>
-              </div>
-              <small class="text-muted">Datensätze 00-28 können ausgelesen, bearbeitet und geschrieben werden. Der Dump speichert alle 41 Datensätze.</small>
+            <div class="row g-4">
+              <section class="col-12 col-md-6">
+                <h3 class="h5">Kassenausdruck</h3>
+                <label for="adpAccountingCode" class="form-label">Kassiercode (6 ASCII-Zeichen)</label>
+                <input id="adpAccountingCode" type="password" value="000000" class="form-control" autocomplete="off" minlength="6" maxlength="6" />
+                <p class="form-text text-danger">Achtung! Der Kassenausdruck kann Abrechnungszähler zurücksetzen.</p>
+                <button type="button" id="adpAccountingBtn" class="btn btn-danger" disabled>Kassenausdruck starten</button>
+              </section>
+              <section class="col-12 col-md-6">
+                <h3 class="h5">Weitere Befehle</h3>
+                <label for="adpaltTime" class="form-label">Uhr:</label>
+                <input type="datetime-local" id="adpaltTime" class="form-control" />
+                <button id="adpaltTimeBtn" class="btn btn-primary mt-2">Zeit senden</button>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  <button id="giradaBtn" class="btn btn-primary">GIRADA</button>
+                  <button id="milBtn" class="btn btn-primary">MILLIONENSPIEL</button>
+                </div>
+                <div class="mt-3">
+                  <label class="form-label" for="ramsetAddress">RAMSET-Datensatz (2 Hex-Zeichen)</label>
+                  <input id="ramsetAddress" class="form-control" value="00" maxlength="2" pattern="[0-9A-Fa-f]{2}" />
+                  <label class="form-label mt-2" for="ramsetData">RAMSET-Daten (Hex, optional)</label>
+                  <input id="ramsetData" class="form-control" placeholder="z. B. A5" pattern="[0-9A-Fa-f]*" />
+                  <div class="d-flex flex-wrap gap-2 mt-2">
+                    <button id="ramsetReadBtn" class="btn btn-outline-primary">RAM-Datensatz lesen</button>
+                    <button id="ramsetWriteBtn" class="btn btn-outline-danger">RAM-Datensatz schreiben</button>
+                    <button id="ramsetDumpBtn" class="btn btn-outline-secondary">RAMSET-Dump starten</button>
+                  </div>
+                  <small class="text-muted">Datensätze 00-28 können ausgelesen, bearbeitet und geschrieben werden. Der Dump speichert alle 41 Datensätze.</small>
+                </div>
+              </section>
             </div>
           </fieldset>
 
@@ -92,8 +110,8 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
             <div id="vdaiComputerOptions" hidden class="mb-3">
               <label class="form-label" for="vdaiComputerConfig">Prüfkonfiguration</label>
               <select id="vdaiComputerConfig" class="form-select">
-                <option value="1">A – ohne Löschen</option>
-                <option value="2">A – mit Löschen</option>
+                <option value="1">A - ohne Löschen</option>
+                <option value="2">A - mit Löschen</option>
                 <option value="3">B</option>
                 <option value="4">C</option>
               </select>
@@ -183,9 +201,8 @@ keywords: "VDAI, auslesen, Spielautomat, Automatenunsinn"
                 <input type="text" id="sendCommandField" class="form-control font-monospace" spellcheck="false" />
               </div>
             </div>
+            <button type="button" id="sendBtn" disabled class="btn btn-primary my-3">Auslesen</button>
           </fieldset>
-
-          <button id="sendBtn" disabled class="btn btn-primary my-3">Auslesen starten</button>
 
           <div class="mb-3">
             <label for="logArea" class="form-label">Log</label>

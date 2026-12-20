@@ -3,8 +3,8 @@ import { SerialPort } from './types/webserial.js';
 import { assembleChunks, readLoop } from './utils/serial.js';
 import { downloadBlob, setButtonState } from './utils/ui.js';
 import {
-    buildVdaiBooking, buildVdaiCode, formatVdaiComputerReadout, formatVdaiPrintout, VdaiComputerSession,
-    receiveVdaiComputerReadout, receiveVdaiPrintout
+    buildVdaiBooking, buildVdaiCode, formatSerialTraffic, formatVdaiComputerReadout, formatVdaiPrintout, VdaiComputerSession,
+    receiveAdpAccounting, receiveVdaiComputerReadout, receiveVdaiPrintout
 } from './utils/vdai.js';
 import { AdpSusCommand, buildAdpSusCommand } from './utils/adpSus.js';
 
@@ -13,22 +13,78 @@ let connectionAbort: AbortController | null = null;
 let activeRead: Promise<void> | null = null;
 let closing: Promise<void> | null = null;
 let serviceReader: ReturnType<typeof readLoop> | null = null;
-let serviceChunks: Uint8Array[] = [];
-let serviceTimer: ReturnType<typeof setTimeout> | undefined;
 let logBuffer: string[] = [];
 let computerSession: VdaiComputerSession | null = null;
 
+const accountingBtn = document.getElementById('adpAccountingBtn') as HTMLButtonElement;
+const accountingCode = document.getElementById('adpAccountingCode') as HTMLInputElement;
 const encoder = new TextEncoder();
 const logArea = document.getElementById('logArea') as HTMLTextAreaElement;
 const sendCommandField = document.getElementById('sendCommandField') as HTMLInputElement;
 
-function lockDeviceSelection(): void {
-    (document.getElementsByName('size') as NodeListOf<HTMLInputElement>).forEach(r => r.disabled = true);
+function lockDeviceSelection(locked: boolean): void {
+    document.querySelectorAll<HTMLInputElement>('input[name="size"]:not([data-untested])').forEach(r => r.disabled = locked);
+}
+
+function selectedDevice(): string {
+    return document.querySelector<HTMLInputElement>('input[name="size"]:checked')!.value;
+}
+
+function enableCommands(mode: string): void {
+    const allowed = abCheck();
+    for (const [id, device] of Object.entries({
+        sendBtn: 'vdai', einsatBtn: 'adp', bergBtn: 'berg', adpaltOptions: 'adpalt',
+        adpAccountingBtn: 'adpalt', adpsusOptions: 'adpsus'
+    })) {
+        (document.getElementById(id) as HTMLButtonElement | HTMLFieldSetElement).disabled = !allowed || mode !== device;
+    }
+}
+
+let replyController: ReadableStreamDefaultController<Uint8Array> | undefined;
+let hideAccountingEcho = false;
+let passiveChunks: Uint8Array[] = [];
+let lastReceivedLine = -1;
+
+// Only the connection reads the physical port. Commands subscribe for the
+// duration of their transaction so idle traffic never becomes a stale reply.
+async function withReply<T>(
+    operation: (input: ReadableStream<Uint8Array>) => Promise<T>, accounting = false
+): Promise<T> {
+    const input = new ReadableStream<Uint8Array>({
+        start(controller) { replyController = controller; },
+        cancel() { replyController = undefined; }
+    });
+    hideAccountingEcho = accounting;
+    try {
+        return await operation(input);
+    } finally {
+        replyController = undefined;
+        hideAccountingEcho = false;
+    }
+}
+
+function receiveData(mode: string, chunk: Uint8Array): void {
+    replyController?.enqueue(chunk);
+    // The accounting reader removes the secret echo before displaying the report.
+    if (hideAccountingEcho) return;
+    if (!replyController && ['adpalt', 'bally', 'berg'].includes(mode)) passiveChunks.push(chunk);
+    const text = formatSerialTraffic(chunk);
+    if (lastReceivedLine !== logBuffer.length - 1 || lastReceivedLine < 0) {
+        log('Empfangen: ' + text);
+        lastReceivedLine = logBuffer.length - 1;
+    } else {
+        logBuffer[lastReceivedLine] += text;
+        renderLog();
+    }
 }
 
 function log(text: string): void {
     const line = `[${new Date().toISOString().substring(11, 19)}] ${text}`;
     logBuffer.push(line);
+    renderLog();
+}
+
+function renderLog(): void {
     logArea.value = logBuffer.join('\n');
     logArea.scrollTop = logArea.scrollHeight;
 }
@@ -39,8 +95,8 @@ function disconnectPort(): Promise<void> {
     if (!connectedPort) return Promise.resolve();
     const disconnectBtn = document.getElementById('disconnectBtn') as HTMLButtonElement;
     disconnectBtn.disabled = true;
-    (document.getElementById('adpsusOptions') as HTMLFieldSetElement).disabled = true;
-    (document.getElementById('sendBtn') as HTMLButtonElement).disabled = true;
+    enableCommands('');
+    accountingCode.value = accountingCode.defaultValue;
     connectionAbort?.abort();
     setComputerControls(false);
     closing = (async () => {
@@ -49,7 +105,11 @@ function disconnectPort(): Promise<void> {
             await activeRead?.catch(() => {});
             await serviceReader?.stop();
             serviceReader = null;
-            flushServiceOutput();
+            if (passiveChunks.length) {
+                downloadResult(assembleChunks(passiveChunks, passiveChunks.reduce((n, chunk) => n + chunk.length, 0)));
+                passiveChunks = [];
+            }
+
             await connectedPort.close();
             port = null;
             connectionAbort = null;
@@ -58,7 +118,7 @@ function disconnectPort(): Promise<void> {
             const connectBtn = document.getElementById('connectBtn') as HTMLButtonElement;
             connectBtn.disabled = false;
             setButtonState(connectBtn, 'default');
-            (document.getElementsByName('size') as NodeListOf<HTMLInputElement>).forEach(r => r.disabled = false);
+            lockDeviceSelection(false);
         } catch (error) {
             log(`Fehler beim Schließen des Ports: ${error}`);
             disconnectBtn.disabled = false;
@@ -88,7 +148,9 @@ function updateVisibility(): void {
     (document.getElementById('vdaiPrinterOptions') as HTMLDivElement).hidden = computerReadout;
     (document.getElementById('adpaltOptions') as HTMLFieldSetElement).style.display = selected === 'adpalt' ? 'block' : 'none';
     (document.getElementById('adpsusOptions') as HTMLFieldSetElement).style.display = selected === 'adpsus' ? 'block' : 'none';
-    (document.getElementById('sendBtn') as HTMLButtonElement).hidden = selected === 'adpsus';
+    document.getElementById('adp91Options')!.hidden = selected !== 'adp';
+    document.getElementById('bergOptions')!.hidden = selected !== 'berg';
+    document.getElementById('sendBtn')!.hidden = selected !== 'vdai';
     (document.getElementById('sendBtn') as HTMLButtonElement).textContent = selected === 'vdai' && computerReadout ? 'Messung starten' : 'Auslesen';
     const mode = (document.getElementById('vdaiComputerConfig') as HTMLSelectElement).value;
     (document.getElementById('vdaiBookingControls') as HTMLFieldSetElement).hidden = !['1', '2'].includes(mode);
@@ -156,14 +218,6 @@ const baudRateMap: Record<string, number> = {
     adpalt: 4800, adp: 4800, adpsus: 9600, bally: 110, berg: 110, vdai: 9600
 };
 
-function flushServiceOutput(): void {
-    clearTimeout(serviceTimer);
-    if (!serviceChunks.length) return;
-    const data = assembleChunks(serviceChunks, serviceChunks.reduce((sum, chunk) => sum + chunk.length, 0));
-    serviceChunks = [];
-    logReceivedData(data, 'Service-Ausgabe');
-}
-
 async function sendSusCommand(command: AdpSusCommand): Promise<void> {
     if (!port?.writable || closing || activeRead || !abCheck()
         || !document.querySelector('input[name="size"][value="adpsus"]:checked')) return;
@@ -209,10 +263,10 @@ function logReceivedData(data: Uint8Array, label: string = 'Ausgabe'): void {
     log(`Insgesamt ${data.length} Bytes empfangen.`);
 }
 
-async function runEinsatProtocol(signal: AbortSignal): Promise<void> {
+async function runEinsatProtocol(input: ReadableStream<Uint8Array>, signal: AbortSignal): Promise<void> {
     if (!port?.writable || !port?.readable) return;
     const writer = port.writable.getWriter();
-    const reader = port.readable.getReader();
+    const reader = input.getReader();
     const cancelRead = (): void => { void reader.cancel().catch(() => {}); };
     signal.addEventListener('abort', cancelRead, { once: true });
     const chunks: Uint8Array[] = [];
@@ -247,9 +301,8 @@ async function runEinsatProtocol(signal: AbortSignal): Promise<void> {
     }
 }
 
-async function receiveRamsetDump(connectedPort: SerialPort, signal: AbortSignal): Promise<string[]> {
-    if (!connectedPort.readable) throw new Error('Serieller Eingang nicht verfügbar.');
-    const reader = connectedPort.readable.getReader();
+async function receiveRamsetDump(input: ReadableStream<Uint8Array>, signal: AbortSignal): Promise<string[]> {
+    const reader = input.getReader();
     const cancel = (): void => { void reader.cancel().catch(() => {}); };
     signal.addEventListener('abort', cancel, { once: true });
     const records: string[] = [];
@@ -297,7 +350,7 @@ async function startRamsetDump(): Promise<void> {
     const signal = connectionAbort.signal;
     options.disabled = true;
     log('RAMSET-Dump gestartet.');
-    const operation = receiveRamsetDump(port, signal).then(records => {
+    const operation = withReply(input => receiveRamsetDump(input, signal)).then(records => {
         downloadBlob(new Blob([records.join('\r\n') + '\r\n'], { type: 'text/plain' }), 'ramset.txt');
         log('RAMSET-Dump gespeichert (41 Datensätze).');
     });
@@ -316,9 +369,9 @@ async function startRamsetDump(): Promise<void> {
     }
 }
 
-async function transactRamset(command: string, index: string, expectedData?: string): Promise<string> {
+async function transactRamset(input: ReadableStream<Uint8Array>, command: string, index: string, expectedData?: string): Promise<string> {
     if (!port?.readable || !connectionAbort) throw new Error('Keine serielle Verbindung.');
-    const reader = port.readable.getReader();
+    const reader = input.getReader();
     const cancel = (): void => { void reader.cancel().catch(() => {}); };
     const signal = connectionAbort.signal;
     signal.addEventListener('abort', cancel, { once: true });
@@ -371,7 +424,7 @@ async function runRamsetRecord(write: boolean): Promise<void> {
     const signal = connectionAbort.signal;
     options.disabled = true;
     const command = write ? 'RAMSET' + address + data : 'RAMSET' + address;
-    const operation = transactRamset(command, address, write ? data : undefined).then(result => {
+    const operation = withReply(input => transactRamset(input, command, address, write ? data : undefined)).then(result => {
         dataField.value = result;
         log('RAMSET ' + address + ': ' + result + (write ? ' geschrieben und geprüft.' : ' gelesen.'));
     });
@@ -392,26 +445,25 @@ async function runRamsetRecord(write: boolean): Promise<void> {
 
 async function syncTime(): Promise<void> {
     const timeInput = document.getElementById('adpaltTime') as HTMLInputElement;
-    if (!port?.writable || !timeInput.value) return;
+    if (!timeInput.value) return;
 
     const d = new Date(timeInput.value);
-    const timeString = `**ZEIT*:${d.getHours().toString().padStart(2,'0')}${d.getMinutes().toString().padStart(2,'0')}${d.getDate().toString().padStart(2,'0')}${(d.getMonth()+1).toString().padStart(2,'0')}${(d.getFullYear()%100).toString().padStart(2,'0')}0000\r`;
-    log(`Sende Zeit: ${timeString}`);
-    try {
-        await writeSerial(timeString);
-        log('Zeit gesendet.');
-    } catch (e) {
-        log(`Fehler beim Senden der Zeit: ${e}`);
-    }
+    const timeString = `**ZEIT*:${d.getHours().toString().padStart(2,'0')}${d.getMinutes().toString().padStart(2,'0')}${d.getDate().toString().padStart(2,'0')}${(d.getMonth()+1).toString().padStart(2,'0')}${(d.getFullYear()%100).toString().padStart(2,'0')}0000`;
+    await sendCommand(timeString);
 }
 
 async function sendCommand(cmd: string): Promise<void> {
+    if (!port?.writable || activeRead || closing || !abCheck() || selectedDevice() !== 'adpalt') return;
+    log(`Sende Befehl: ${cmd}`);
+    const operation = writeSerial(cmd + '\r');
+    activeRead = operation;
     try {
-        log(`Sende Befehl: ${cmd}`);
-        await writeSerial(cmd + '\r');
+        await operation;
         log('Befehl gesendet.');
     } catch (e) {
         log(`Fehler beim Senden: ${e}`);
+    } finally {
+        if (activeRead === operation) activeRead = null;
     }
 }
 
@@ -427,7 +479,15 @@ function setupEventListeners(): void {
         el.addEventListener('change', () => { updateVdaiCode(); });
     });
 
-    document.getElementsByName('size').forEach(el => el.addEventListener('change', updateVisibility));
+    document.getElementsByName('size').forEach(el => el.addEventListener('change', async () => {
+        updateVisibility();
+        if (!port || closing) return;
+        const connectedPort = port;
+        lockDeviceSelection(true);
+        await disconnectPort();
+        if (!port) await connect(connectedPort);
+        else lockDeviceSelection(false);
+    }));
     document.getElementById('vdaiProtocol')!.addEventListener('change', updateVisibility);
     document.getElementById('vdaiComputerConfig')!.addEventListener('change', updateVisibility);
     document.getElementById('vdaiBookingKind')!.addEventListener('change', updateBookingKind);
@@ -452,16 +512,20 @@ function setupEventListeners(): void {
     document.getElementById('susGraeinBtn')!.addEventListener('click', () => { void sendSusCommand('GRAEIN'); });
     document.getElementById('susGraausBtn')!.addEventListener('click', () => { void sendSusCommand('GRAAUS'); });
 
-    document.getElementById('connectBtn')!.addEventListener('click', async () => {
-        const connectBtn = document.getElementById('connectBtn') as HTMLButtonElement;
-        const sendBtn = document.getElementById('sendBtn') as HTMLButtonElement;
+    document.getElementById('connectBtn')!.addEventListener('click', () => { void connect(); });
 
-        lockDeviceSelection();
+    async function connect(existing?: SerialPort): Promise<void> {
+        if (document.querySelector('input[name="size"][data-untested]:checked')) return;
+        const connectBtn = document.getElementById('connectBtn') as HTMLButtonElement;
+        lockDeviceSelection(true);
+        enableCommands('');
         lockComputerSettings(true);
         connectBtn.disabled = true;
         try {
-            log('Serieller Port anfordern...');
-            port = await navigator.serial.requestPort();
+            if (!existing) log('Serieller Port anfordern...');
+            port = existing ?? await navigator.serial.requestPort();
+            const mode = selectedDevice();
+            updateVisibility();
             const baudRate = getSelectedBaudRate();
             log(`Port öffnen (${baudRate} baud)...`);
             const computerReadout = selectedVdaiComputerReadout();
@@ -472,47 +536,70 @@ function setupEventListeners(): void {
                 parity: computerReadout ? 'even' : 'none'
             });
             connectionAbort = new AbortController();
-            if (document.querySelector('input[name="size"][value="adpsus"]:checked')) {
-                serviceReader = readLoop(port, chunk => {
-                    serviceChunks.push(chunk);
-                    clearTimeout(serviceTimer);
-                    serviceTimer = setTimeout(flushServiceOutput, 200);
-                }, error => log(`Fehler beim Empfang: ${error}`));
-                (document.getElementById('adpsusOptions') as HTMLFieldSetElement).disabled = !abCheck();
-            }
+            serviceReader = readLoop(port, chunk => receiveData(mode, chunk), error => {
+                replyController?.error(error);
+                replyController = undefined;
+                log(`Fehler beim Empfang: ${error}`);
+            }, () => {
+                if (replyController) replyController.close();
+                else void disconnectPort();
+            });
+            enableCommands(mode);
+            lockDeviceSelection(false);
             connectBtn.disabled = true;
             (document.getElementById('disconnectBtn') as HTMLButtonElement).disabled = false;
             setButtonState(connectBtn, 'success');
             log('Verbindung hergestellt.');
-            sendBtn.disabled = !abCheck();
         } catch (error) {
             port = null;
             lockComputerSettings(false);
             connectBtn.disabled = false;
             log(`Fehler: ${error}`);
             setButtonState(connectBtn, 'failure');
-            (document.getElementsByName('size') as NodeListOf<HTMLInputElement>).forEach(r => r.disabled = false);
+            lockDeviceSelection(false);
         }
-    });
+    }
 
-    document.getElementById('sendBtn')!.addEventListener('click', async () => {
-        if (!port?.writable || !connectionAbort || closing || activeRead) return;
+    accountingBtn.addEventListener('click', () => { void startRead('adpalt'); });
+    document.getElementById('einsatBtn')!.addEventListener('click', () => { void startRead('adp'); });
+    document.getElementById('bergBtn')!.addEventListener('click', () => { void startRead('berg'); });
+    document.getElementById('sendBtn')!.addEventListener('click', () => { void startRead('vdai'); });
+
+    async function startRead(mode: string): Promise<void> {
+        if (!port?.writable || !connectionAbort || closing || activeRead || !abCheck() || mode !== selectedDevice()) return;
         const signal = connectionAbort.signal;
-
+        const accounting = mode === 'adpalt';
+        if (accounting) {
+            if (accountingBtn.disabled || !abCheck()) return;
+            if (!/^[\x20-\x7e]{6}$/.test(accountingCode.value)) {
+                log('Der Kassiercode muss aus sechs ASCII-Zeichen bestehen.');
+                accountingCode.focus();
+                return;
+            }
+            if (!window.confirm('Kassenausdruck starten? Dabei können Abrechnungszähler zurückgesetzt werden.')) return;
+        }
+        enableCommands('');
         const sendBtn = document.getElementById('sendBtn') as HTMLButtonElement;
-        sendBtn.disabled = true;
         setButtonState(sendBtn, 'default');
-
         try {
-            const selected = (document.querySelector('input[name="size"]:checked') as HTMLInputElement)?.value;
-            if (selected === 'adp') {
-                activeRead = runEinsatProtocol(signal);
-            } else if (selected === 'vdai') {
-                activeRead = selectedVdaiComputerReadout()
-                    ? readComputerOutput(signal)
-                    : readPrintOutput(signal);
+            if (accounting) {
+                log('Kassenausdruck wird angefordert...');
+                const writable = port.writable;
+                activeRead = withReply(readable => receiveAdpAccounting(
+                    { readable, writable }, accountingCode.value, signal
+                ), true).then(data => {
+                    logReceivedData(data, 'Kassenausdruck');
+                    downloadResult(data);
+                });
+                accountingCode.value = accountingCode.defaultValue;
+            } else if (mode === 'adp') {
+                activeRead = withReply(input => runEinsatProtocol(input, signal));
+            } else if (mode === 'vdai') {
+                activeRead = withReply(input => selectedVdaiComputerReadout()
+                    ? readComputerOutput(input, signal)
+                    : readPrintOutput(input, signal));
             } else {
-                activeRead = readLegacyPrintOutput(signal);
+                activeRead = withReply(input => readBergmannOutput(input, signal));
             }
             await activeRead;
             setButtonState(sendBtn, 'success');
@@ -528,16 +615,16 @@ function setupEventListeners(): void {
             await disconnectPort();
             activeRead = null;
         }
-    });
+    }
 }
 
-async function readPrintOutput(signal: AbortSignal): Promise<void> {
+async function readPrintOutput(input: ReadableStream<Uint8Array>, signal: AbortSignal): Promise<void> {
     if (!port) return;
     const chunks: Uint8Array[] = [];
     let totalLength = 0;
     let complete = false;
     try {
-        await receiveVdaiPrintout(port, sendCommandField.value, chunk => {
+        await receiveVdaiPrintout({ readable: input, writable: port.writable }, sendCommandField.value, chunk => {
             chunks.push(chunk);
             totalLength += chunk.length;
         }, log, 5000, signal);
@@ -551,7 +638,7 @@ async function readPrintOutput(signal: AbortSignal): Promise<void> {
     }
 }
 
-async function readComputerOutput(signal: AbortSignal): Promise<void> {
+async function readComputerOutput(input: ReadableStream<Uint8Array>, signal: AbortSignal): Promise<void> {
     if (!port) return;
     const chunks: Uint8Array[] = [];
     let totalLength = 0;
@@ -561,7 +648,7 @@ async function readComputerOutput(signal: AbortSignal): Promise<void> {
     const traffic = document.getElementById('vdaiComputerTraffic')!;
     traffic.textContent = '';
     try {
-        await receiveVdaiComputerReadout(port, configuration, chunk => {
+        await receiveVdaiComputerReadout({ readable: input, writable: port.writable }, configuration, chunk => {
             traffic.textContent = (traffic.textContent + formatVdaiComputerReadout(chunk) + '\n').slice(-20000);
             traffic.scrollTop = traffic.scrollHeight;
         }, text => {
@@ -604,20 +691,19 @@ function selectedLegacyPrinter(): boolean {
     return !!document.querySelector('input[name="size"]:checked[value="bally"], input[name="size"]:checked[value="berg"]');
 }
 
-async function readLegacyPrintOutput(signal: AbortSignal): Promise<void> {
+async function readBergmannOutput(input: ReadableStream<Uint8Array>, signal: AbortSignal): Promise<void> {
     if (!port?.readable) return;
-    const bergmannPrinter = !!document.querySelector('input[name="size"]:checked[value="berg"]');
-    if (bergmannPrinter) {
-        await port.setSignals?.({ dataTerminalReady: false });
-        await port.setSignals?.({ dataTerminalReady: true });
-    }
-    const reader = port.readable.getReader();
+    const reader = input.getReader();
     const cancelRead = (): void => { void reader.cancel().catch(() => {}); };
     signal.addEventListener('abort', cancelRead, { once: true });
     const chunks: Uint8Array[] = [];
     let totalLength = 0;
-    log('Ausdruck am Automaten starten. Warte auf Druckerausgabe...');
+    log('Warte auf Druckerausgabe...');
     try {
+        await port.setSignals?.({ dataTerminalReady: false });
+        signal.throwIfAborted();
+        await port.setSignals?.({ dataTerminalReady: true });
+        signal.throwIfAborted();
         while (true) {
             let timer: ReturnType<typeof setTimeout> | undefined;
             try {
@@ -643,7 +729,7 @@ async function readLegacyPrintOutput(signal: AbortSignal): Promise<void> {
             await reader.cancel();
         } finally {
             reader.releaseLock();
-            if (bergmannPrinter) await port.setSignals?.({ dataTerminalReady: false });
+            await port.setSignals?.({ dataTerminalReady: false });
         }
     }
 }
@@ -654,6 +740,7 @@ function downloadResult(data: Uint8Array): void {
 }
 
 if (typeof window !== 'undefined') {
+    enableCommands('');
     updateVdaiCode();
     updateVisibility();
     setupEventListeners();

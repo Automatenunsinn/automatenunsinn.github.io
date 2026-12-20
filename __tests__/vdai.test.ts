@@ -1,6 +1,6 @@
 import { SerialPort } from '../src/types/webserial';
 import { assembleChunks } from '../src/utils/serial';
-import { buildVdaiBooking, buildVdaiCode, formatVdaiComputerReadout, formatVdaiPrintout, receiveVdaiPrintout, receiveVdaiComputerReadout, VdaiComputerSession } from '../src/utils/vdai';
+import { receiveAdpAccounting, buildVdaiBooking, buildVdaiCode, formatVdaiComputerReadout, formatVdaiPrintout, receiveVdaiPrintout, receiveVdaiComputerReadout, VdaiComputerSession } from '../src/utils/vdai';
 
 const options = {
     deleteData: false, accounting: 'E', statistics: true,
@@ -291,4 +291,52 @@ test.each(['f1', 'f2'])('reports fragmented ST25 rejection %s without acknowledg
     await expect(receiveVdaiPrintout(port, buildVdaiCode(options), jest.fn(), jest.fn())).rejects.toThrow(error);
     expect(writes).toHaveLength(3);
     await port.close();
+});
+
+// mamed disc2000 -debug -rs232 pty, 4800 8N1, UART port 0x67.
+// After a wake-up CR the ROM echoed the command. The capture terminal
+// echoed each subsequent machine byte back to let the reply finish.
+test.each([
+    ['GIRADA\rRAMSET000000\r', 'GIRADA\nRAMSET000000'],
+    ['SERINI\rGIRADA\r', 'SERINI\nGIRADA'],
+    ['RAMSET00\rRSOK\r', 'RAMSET00\nRSOK']
+])('formats the Disc 2000 serial capture %j', (received, displayed) => {
+    expect(formatVdaiPrintout(encoder.encode(received))).toBe(displayed);
+});
+
+test.each([
+    ['123457\r', 'Echo'],
+    ['123456\rX', 'Beginn'],
+    ['123456\r\x11ADP\x05', 'Zeitlimit']
+])('Disc 2000 rejects an unexpected or truncated response %j', async (reply, message) => {
+    jest.useFakeTimers();
+    try {
+        const { port, writes } = device({ answer: false, report: encoder.encode(reply) });
+        const result = receiveAdpAccounting(port, '123456', new AbortController().signal);
+        const rejected = expect(result).rejects.toThrow(message);
+        await jest.advanceTimersByTimeAsync(5500);
+        await rejected;
+        expect(writes.length).toBe(message === 'Zeitlimit' ? 7 : 2);
+        await port.close();
+    } finally {
+        jest.useRealTimers();
+    }
+});
+
+test('disconnecting during Disc 2000 wake-up keeps the code off the wire', async () => {
+    jest.useFakeTimers();
+    try {
+        const { port, writes } = device({ answer: false });
+        const abort = new AbortController();
+        const result = receiveAdpAccounting(port, '123456', abort.signal);
+        await jest.advanceTimersByTimeAsync(100);
+        abort.abort();
+        const rejected = expect(result).rejects.toThrow();
+        await jest.advanceTimersByTimeAsync(400);
+        await rejected;
+        expect(writes).toEqual([Uint8Array.of(13)]);
+        await port.close();
+    } finally {
+        jest.useRealTimers();
+    }
 });

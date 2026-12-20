@@ -82,10 +82,15 @@ test('disconnects an idle connection and enables reconnecting', async () => {
 test.each(['vdai', 'adp', 'bally'])('disconnects a pending %s read before closing the port', async mode => {
     const { port, cancel, write } = mockPort();
     Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
-    (dom.window.document.getElementById(`size-${mode}`) as HTMLInputElement).checked = true;
+    // Exercise the dormant protocol only with a simulated port.
+    const radio = button('size-' + mode);
+    radio.removeAttribute('data-untested');
+    radio.disabled = false;
+    radio.click();
     button('connectBtn').click();
     await settle();
-    button('sendBtn').click();
+    if (mode === 'vdai') button('sendBtn').click();
+    if (mode === 'adp') button('einsatBtn').click();
     await settle();
     expect(port.readable?.locked).toBe(true);
     button('disconnectBtn').click();
@@ -96,7 +101,7 @@ test.each(['vdai', 'adp', 'bally'])('disconnects a pending %s read before closin
     expect(button('disconnectBtn').disabled).toBe(true);
     expect(button('sendBtn').disabled).toBe(true);
     const log = (dom.window.document.getElementById('logArea') as HTMLTextAreaElement).value;
-    expect(log).toContain('Auslesen abgebrochen.');
+    if (mode !== 'bally') expect(log).toContain('Auslesen abgebrochen.');
     expect(log).not.toContain('Fehler');
     expect(write.mock.calls.some(([data]) => data.length === 1 && data[0] === 0x16)).toBe(false);
 });
@@ -111,11 +116,13 @@ test('pulses DTR to trigger the Alte Bergmann printout and deasserts it after di
         }
     });
     Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
-    (dom.window.document.getElementById('size-berg') as HTMLInputElement).checked = true;
-    (dom.window.document.getElementById('size-vdai') as HTMLInputElement).checked = false;
+    // Exercise the dormant DTR sequence only with a simulated port.
+    button('size-berg').removeAttribute('data-untested');
+    button('size-berg').disabled = false;
+    button('size-berg').click();
     button('connectBtn').click();
     await settle();
-    button('sendBtn').click();
+    button('bergBtn').click();
     await settle();
 
     expect(setSignals.mock.calls.map(([signals]) => signals)).toEqual([
@@ -280,4 +287,244 @@ test('shows the actual Mega Fifty-Five printer response and preserves its six ra
     expect(download).toHaveBeenCalledTimes(1);
     expect(download.mock.calls[0][0].size).toBe(6);
     expect(download.mock.calls[0][1]).toMatch(/^messcomputer_.*\.bin$/);
+});
+
+// Disc 2000 after an initial CR, captured without terminal echo. The ROM
+// echoed the request and sent only the first byte of its next frame.
+test.each([
+    ['ramsetReadBtn', 'RAMSET00\r', 'RAMSET00\rR', 'Unerwartete RAMSET-Antwort: RAMSET00'],
+    ['ramsetDumpBtn', 'SERINI\r', 'SERINI\rG', 'Unerwarteter RAMSET-Datensatz für Index 00']
+])('white CPU %s does not accept a Disc 2000 echo as record data', async (id, command, received, error) => {
+    const { port, write, controller } = mockPort();
+    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    button('size-adpalt').click();
+    button('connectBtn').click();
+    await settle();
+    expect(port.open).toHaveBeenCalledWith({ baudRate: 4800, dataBits: 8, stopBits: 1, parity: 'none' });
+    button(id).click();
+    await settle();
+    const encoder = new TextEncoder();
+    controller.enqueue(encoder.encode(received.slice(0, -2)));
+    controller.enqueue(encoder.encode(received.slice(-2)));
+    await settle();
+
+    expect(write.mock.calls.map(([bytes]) => new TextDecoder().decode(bytes))).toEqual([command]);
+    expect((document.getElementById('logArea') as HTMLTextAreaElement).value).toContain(error);
+    expect((document.getElementById('ramsetData') as HTMLInputElement).value).toBe('');
+    expect(download).not.toHaveBeenCalled();
+    expect(port.close).toHaveBeenCalledTimes(1);
+});
+
+test('white CPU displays the Disc 2000 GIRADA capture and saves the original CR bytes', async () => {
+    const { port, controller, write } = mockPort();
+    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    button('size-adpalt').click();
+    button('connectBtn').click();
+    await settle();
+    button('giradaBtn').click();
+    await settle();
+    expect(button('sendBtn').hidden).toBe(true);
+
+    // Replay the receive side only. A terminal echoed the reply bytes during capture.
+    const capture = new TextEncoder().encode('GIRADA\rRAMSET000000\r');
+    controller.enqueue(capture.slice(0, 7));
+    controller.enqueue(capture.slice(7));
+    await settle();
+
+    expect(write.mock.calls.map(([bytes]) => new TextDecoder().decode(bytes))).toEqual(['GIRADA\r']);
+    expect((document.getElementById('logArea') as HTMLTextAreaElement).value).toContain('GIRADA\nRAMSET000000');
+    expect(port.close).not.toHaveBeenCalled();
+    button('disconnectBtn').click();
+    await settle();
+    expect(download).toHaveBeenCalledTimes(1);
+    expect(new Uint8Array(await download.mock.calls[0][0].arrayBuffer())).toEqual(capture);
+});
+
+test('white CPU acknowledges each accounting byte and saves the complete report', async () => {
+    const report = new TextEncoder().encode('\x11TEST\n\x02KASSENINHALT:\n 00042\n\x05\r');
+    const { port, controller, write } = mockPort();
+    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    button('size-adpalt').click();
+    button('connectBtn').click();
+    await settle();
+    const code = document.getElementById('adpAccountingCode') as HTMLInputElement;
+    expect(code.value).toBe('000000');
+    code.value = '123456';
+    dom.window.confirm = jest.fn(() => true);
+    let next = 0;
+    write.mockImplementation((bytes: Uint8Array) => {
+        const sent = new TextDecoder().decode(bytes);
+        if (sent === '123456\r') {
+            controller.enqueue(bytes.slice(0, 3));
+            controller.enqueue(Uint8Array.of(...bytes.slice(3), report[next++]));
+        } else if (sent === '@' && next < report.length) {
+            controller.enqueue(Uint8Array.of(report[next++]));
+        }
+    });
+    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+    try {
+        button('adpAccountingBtn').click();
+        await jest.advanceTimersByTimeAsync(500);
+        await settle();
+    } finally {
+        jest.useRealTimers();
+    }
+    expect(write.mock.calls.map(([bytes]) => new TextDecoder().decode(bytes))).toEqual([
+        '\r', '123456\r', ...Array(report.length).fill('@')
+    ]);
+    expect(port.close).toHaveBeenCalledTimes(1);
+    expect(code.value).toBe('000000');
+
+    const log = (document.getElementById('logArea') as HTMLTextAreaElement).value;
+    expect(log).not.toContain('123456');
+    expect(log).toContain('TEST\nKASSENINHALT:\n 00042');
+    expect(download).toHaveBeenCalledTimes(1);
+    expect(new Uint8Array(await download.mock.calls[0][0].arrayBuffer())).toEqual(report);
+});
+
+test('white CPU requires a valid code and confirmation before requesting accounting', async () => {
+    const { port, write } = mockPort();
+    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    button('size-adpalt').click();
+    button('connectBtn').click();
+    await settle();
+    const code = document.getElementById('adpAccountingCode') as HTMLInputElement;
+    dom.window.confirm = jest.fn(() => false);
+    code.value = '12345';
+    button('adpAccountingBtn').click();
+    expect(dom.window.confirm).not.toHaveBeenCalled();
+    code.value = '123456';
+    button('adpAccountingBtn').click();
+    await settle();
+    expect(dom.window.confirm).toHaveBeenCalledWith(expect.stringContaining('Abrechnungszähler'));
+    expect(write).not.toHaveBeenCalled();
+    expect(port.close).not.toHaveBeenCalled();
+    button('disconnectBtn').click();
+    await settle();
+});
+
+test('white CPU logs idle bytes and consecutive commands around a RAMSET read', async () => {
+    const { port, controller, write, cancel } = mockPort();
+    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    button('size-adpalt').click();
+    expect(button('sendBtn').hidden).toBe(true);
+    button('connectBtn').click();
+    await settle();
+    const logArea = document.getElementById('logArea') as HTMLTextAreaElement;
+    const receive = async (text: string) => {
+        controller.enqueue(new TextEncoder().encode(text));
+        await settle();
+    };
+    await receive('\x11READY \r');
+    expect(logArea.value).toContain('[0x11]READY \n');
+    expect(write).not.toHaveBeenCalled();
+    button('ramsetReadBtn').click();
+    await settle();
+    await receive('RAMSET0000A5\r');
+    expect(logArea.value).toContain('RAMSET0000A5');
+    expect((document.getElementById('ramsetData') as HTMLInputElement).value).toBe('A5');
+    button('milBtn').click();
+    await settle();
+    await receive('MILLIONEN');
+    await receive('SPIEL\rOK\r');
+    expect(logArea.value).toContain('MILLIONENSPIEL\nOK\n');
+    expect(write.mock.calls.map(([bytes]) => new TextDecoder().decode(bytes))).toEqual(['RAMSET00\r', 'MILLIONENSPIEL\r']);
+    expect(port.close).not.toHaveBeenCalled();
+    button('disconnectBtn').click();
+    await settle();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(port.close).toHaveBeenCalledTimes(1);
+    button('size-vdai').click();
+    expect(button('sendBtn').hidden).toBe(false);
+});
+
+test('disconnecting during a white CPU command releases the monitor without saving a partial dump', async () => {
+    const { port, cancel, controller } = mockPort();
+    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    button('size-adpalt').click();
+    button('connectBtn').click();
+    await settle();
+    button('ramsetDumpBtn').click();
+    await settle();
+    controller.enqueue(new TextEncoder().encode('RAMSET00'));
+    await settle();
+    expect((document.getElementById('logArea') as HTMLTextAreaElement).value).toContain('RAMSET00');
+    button('disconnectBtn').click();
+    await settle();
+    expect(port.close).toHaveBeenCalledTimes(1);
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(download).not.toHaveBeenCalled();
+    expect(button('connectBtn').disabled).toBe(false);
+});
+
+test('switches serial settings on the same port and keeps all enabled modes in the live log', async () => {
+    let device = mockPort();
+    const open = jest.fn(async () => { device = mockPort(); });
+    const close = jest.fn(async () => device.port.close());
+    const port = {
+        open, close,
+        get readable() { return device.port.readable; },
+        get writable() { return device.port.writable; }
+    };
+    const requestPort = jest.fn().mockResolvedValue(port);
+    Object.assign(navigator, { serial: { requestPort } });
+    button('connectBtn').click();
+    await settle();
+    const logArea = document.getElementById('logArea') as HTMLTextAreaElement;
+    const modes = [
+        ['vdai', 9600, 8], ['adpalt', 4800, 8],
+        ['bally', 110, 7], ['adpsus', 9600, 8], ['vdai', 9600, 8]
+    ] as const;
+    for (const [i, [mode, baudRate, dataBits]] of modes.entries()) {
+        expect(button('size-adp').disabled).toBe(true);
+        expect(button('size-berg').disabled).toBe(true);
+        const radio = button('size-' + mode);
+        expect(radio.disabled).toBe(false);
+        if (i) radio.click();
+        await settle();
+        expect(open).toHaveBeenLastCalledWith({ baudRate, dataBits, stopBits: 1, parity: 'none' });
+        expect(button('sendBtn').hidden).toBe(mode !== 'vdai');
+        expect(device.write).not.toHaveBeenCalled();
+        device.controller.enqueue(new TextEncoder().encode('RX-' + i + '-' + mode));
+        await settle();
+        expect(logArea.value).toContain('RX-' + i + '-' + mode);
+    }
+    expect(requestPort).toHaveBeenCalledTimes(1);
+    expect(logArea.value).toContain('RX-0-vdai');
+    expect(button('sendBtn').closest('#vdaiOptions')).not.toBeNull();
+    expect((document.getElementById('sendCommandField') as HTMLInputElement).value).toBe('S01010101LES     ');
+    button('disconnectBtn').click();
+    await settle();
+    expect(close).toHaveBeenCalledTimes(open.mock.calls.length);
+    expect(button('size-adp').disabled).toBe(true);
+    expect(button('size-berg').disabled).toBe(true);
+});
+
+test('VDAI ignores earlier log traffic and sends the configured printer command on Auslesen', async () => {
+    const { port, controller, write } = mockPort();
+    Object.assign(navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    button('connectBtn').click();
+    await settle();
+    const encoder = new TextEncoder();
+    controller.enqueue(encoder.encode('idle\r'));
+    await settle();
+    expect(write).not.toHaveBeenCalled();
+    write.mockImplementation((bytes: Uint8Array) => {
+        if (bytes[0] === 5) controller.enqueue(encoder.encode('\x11\x1bS\x1a\x01\n'));
+        if (bytes[0] === 27) controller.enqueue(encoder.encode('\x1bK!\nREPORT\n\x04\x16'));
+    });
+    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+    try {
+        button('sendBtn').click();
+        await jest.advanceTimersByTimeAsync(100);
+        await settle();
+    } finally {
+        jest.useRealTimers();
+    }
+    expect(write.mock.calls.map(([bytes]) => new TextDecoder().decode(bytes))).toEqual([
+        '\x05', '\x1bS01010101LES     \n', '\x16'
+    ]);
+    const logArea = document.getElementById('logArea') as HTMLTextAreaElement;
+    expect(logArea.value).toContain('idle');
+    expect(logArea.value).toContain('REPORT');
 });

@@ -49,7 +49,8 @@ export async function readWithTimeout(
 export function readLoop(
     port: SerialPort,
     onData: (data: Uint8Array) => void,
-    onError?: (error: any) => void
+    onError?: (error: any) => void,
+    onEnd?: () => void
 ): { stop: () => Promise<void> } {
     let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
     let stopping: Promise<void> | undefined;
@@ -62,7 +63,11 @@ export function readLoop(
             try {
                 while (!stopped) {
                     const { value, done } = await reader.read();
-                    if (done || stopped) return;
+                    if (stopped) return;
+                    if (done) {
+                        onEnd?.();
+                        return;
+                    }
                     if (value) onData(value);
                 }
             } catch (error) {
