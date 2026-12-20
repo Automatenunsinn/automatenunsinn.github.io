@@ -3,7 +3,6 @@ const path = require('node:path');
 const { renderTeileTable } = require('./scripts/render-teile-table.cjs');
 
 const root = __dirname;
-const footerHtml = fs.readFileSync(path.join(root, 'src/footer.html'), 'utf8');
 const darkHtml = fs.readFileSync(path.join(root, 'src/dark.html'), 'utf8');
 const teileTableHtml = renderTeileTable(
   fs.readFileSync(path.join(root, 'src/teile.tsv'), 'utf8')
@@ -91,8 +90,7 @@ module.exports = function (eleventyConfig) {
         `<head$1>\n<script type="importmap">${JSON.stringify(importMap)}</script>`
       );
     }
-    content = content.replace(/<head([^>]*)>/, `<head$1>\n${darkHtml}`);
-    return content.replace('</body>', `${footerHtml}</body>`);
+    return content.replace(/<head([^>]*)>/, `<head$1>\n${darkHtml}`);
   });
 
   return {
