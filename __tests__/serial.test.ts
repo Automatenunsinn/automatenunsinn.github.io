@@ -1,5 +1,12 @@
 import { SerialPort } from '../src/types/webserial';
-import { assembleChunks, readLoop } from '../src/utils/serial';
+import { assembleChunks, readLoop, writePort } from '../src/utils/serial';
+
+test('writePort rejects when the port has disconnected', async () => {
+    const port: SerialPort = {
+        readable: null, writable: null, open: jest.fn(), close: jest.fn(), getInfo: () => ({})
+    };
+    await expect(writePort(port, new Uint8Array([1]))).rejects.toThrow('not writable');
+});
 
 describe('readLoop', () => {
     test('cancels a pending read, releases the lock and reads again on a reopened port', async () => {

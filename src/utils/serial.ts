@@ -2,7 +2,7 @@ import { delay } from './async.js';
 import { SerialPort } from '../types/webserial.js';
 
 export async function writePort(port: SerialPort, data: Uint8Array, delayMs: number = 2): Promise<void> {
-    if (!port?.writable) return;
+    if (!port?.writable) throw new Error('Serial port is not writable');
 
     const writer = port.writable.getWriter();
     try {
