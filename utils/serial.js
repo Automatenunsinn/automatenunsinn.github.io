@@ -41,7 +41,7 @@ export async function readWithTimeout(reader, timeoutMs = 5000) {
         clearTimeout(timer);
     }
 }
-export function readLoop(port, onData, onError) {
+export function readLoop(port, onData, onError, onEnd) {
     let reader = null;
     let stopping;
     let stopped = false;
@@ -52,8 +52,12 @@ export function readLoop(port, onData, onError) {
             try {
                 while (!stopped) {
                     const { value, done } = await reader.read();
-                    if (done || stopped)
+                    if (stopped)
                         return;
+                    if (done) {
+                        onEnd?.();
+                        return;
+                    }
                     if (value)
                         onData(value);
                 }

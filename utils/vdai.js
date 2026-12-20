@@ -30,6 +30,9 @@ export function formatVdaiPrintout(data) {
         .replace(/\r\n?/g, '\n').trimEnd();
 }
 export function formatVdaiComputerReadout(data) {
+    return formatSerialTraffic(data).trimEnd();
+}
+export function formatSerialTraffic(data) {
     return Array.from(data, byte => {
         if (byte === 0x1b)
             return '[ESC]';
@@ -39,7 +42,7 @@ export function formatVdaiComputerReadout(data) {
             return String.fromCharCode(byte);
         return '[0x' + byte.toString(16).toUpperCase().padStart(2, '0') + ']';
     }).join('')
-        .replace(/\r\n?/g, '\n').trimEnd();
+        .replace(/\r\n?/g, '\n');
 }
 // Tables 9 and 10: amounts, YYMMDD, hhmmsss, state, reserved byte.
 function isBooking(record) {
@@ -395,5 +398,56 @@ export async function receiveVdaiPrintout(port, code, onData, onStatus, timeoutM
             reader.releaseLock();
             writer.releaseLock();
         }
+    }
+}
+// The machine echoes the command, then waits for '@' after each report byte.
+export async function receiveAdpAccounting(port, code, signal, timeoutMs = 5000) {
+    if (!/^[\x20-\x7e]{6}$/.test(code))
+        throw new Error('Der Kassiercode muss aus sechs ASCII-Zeichen bestehen.');
+    if (!port.readable || !port.writable)
+        throw new Error('Keine serielle Verbindung.');
+    signal.throwIfAborted();
+    const reader = port.readable.getReader();
+    const writer = port.writable.getWriter();
+    const cancel = () => { void reader.cancel().catch(() => { }); };
+    signal.addEventListener('abort', cancel, { once: true });
+    const command = new TextEncoder().encode(code + '\r');
+    const ack = Uint8Array.of(0x40);
+    const report = [];
+    let echoed = 0;
+    let timer;
+    try {
+        await writer.write(Uint8Array.of(0x0d));
+        await new Promise(resolve => setTimeout(resolve, 500));
+        signal.throwIfAborted();
+        await writer.write(command);
+        while (true) {
+            timer = setTimeout(cancel, timeoutMs);
+            const { value, done } = await reader.read();
+            clearTimeout(timer);
+            signal.throwIfAborted();
+            if (done)
+                throw new Error('Kassenausdruck abgebrochen oder Zeitlimit erreicht.');
+            for (const byte of value) {
+                signal.throwIfAborted();
+                if (echoed < command.length) {
+                    if (byte !== command[echoed++])
+                        throw new Error('Unerwartetes Echo des Kassiercodes.');
+                    continue;
+                }
+                if (!report.length && byte !== 0x11)
+                    throw new Error('Ungültiger Beginn des Kassenausdrucks.');
+                report.push(byte);
+                await writer.write(ack);
+                if (byte === 0x0d && report.at(-2) === 0x05)
+                    return Uint8Array.from(report);
+            }
+        }
+    }
+    finally {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', cancel);
+        reader.releaseLock();
+        writer.releaseLock();
     }
 }
