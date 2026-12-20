@@ -21,8 +21,8 @@ image: "img/steuereinheit_oben.jpg"
               <h2 class="card-title h4">Kurzfassung</h2>
               <ul class="mb-4">
                 <li><a href="#battraus">Batterien ausbauen</a></li>
-                <li><a href="#atmega">Atmel beschreiben</a> (nur bei 1MB+ Datenbanken)</li>
-                <li><a href="#seriell">Datenbank beschreiben (zum Test)</a></li>
+                <li><a href="#atmega">Atmel beschreiben</a> (nur bei 1MBRD+ Datenbanken)</li>
+                <li><a href="#schutz">Schutzschaltungen deaktivieren</a> (nur bei 512KB+1MB Datenbanken)</li>
                 <li><a href="#battrein">Neue Batterien einbauen</a></li>
                 <li><a href="#seriell">Datenbank beschreiben (final)</a></li>
               </ul>
@@ -62,7 +62,7 @@ image: "img/steuereinheit_oben.jpg"
 
         <!-- Alternative Wege -->
         <div class="col-md-6">
-          <div class="card shadow-sm h-100 border-0 border-top border-4 border-danger">
+          <div class="card shadow-sm h-100 border-0 border-top border-4 border-danger" id="schutz">
             <div class="card-header bg-transparent border-0 pt-4">
               <h2 class="h5 mb-0 text-danger">Alte Datenbanken (512KB + 1MB)</h2>
               <small class="text-muted">Manuelle Deaktivierung der Schutzschaltung</small>
@@ -109,26 +109,6 @@ image: "img/steuereinheit_oben.jpg"
         </div>
 
         <div class="col-12">
-          <div class="card shadow-sm border-0 border-start border-4 border-info" id="seriell">
-            <div class="card-body p-4">
-              <h2 class="card-title h4 mb-4 text-info">Seriell neu bespielen</h2>
-              <div class="row">
-                <div class="col-lg-8">
-                  <p>Um das Spielprogramm zu übertragen, wird eine serielle Verbindung (USB-TTL Adapter) benötigt. Dies erfolgt über Stecker P4 (Pin c7 TX / b8 RX) oder via Testclips.</p>
-                  <p>Nutze unsere <a href="dbwrite.html">Webanwendung zum Schreiben der Daten</a>.</p>
-
-                  <div class="alert alert-warning small mt-3 border-0 shadow-sm"><strong>Besonderheit SMT-Bauweise:</strong> Bei neueren Steuereinheiten (NT-Geräte) verhindert der RS485-Transceiver oft eine zuverlässige Übertragung.</div>
-                </div>
-                <div class="col-lg-4 text-center">
-                  <img src="./img/steuereinheit.jpg" alt="Anschluss Steuereinheit" class="img-fluid rounded border mb-2 shadow-sm" />
-                  <img src="./img/steuereinheit_oben.jpg" alt="Steuereinheit Draufsicht" class="img-fluid rounded border shadow-sm" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12">
           <div class="card shadow-sm border-0 border-start border-4 border-info" id="battrein">
             <div class="card-body p-4">
               <h2 class="card-title h4 mb-4 text-info">Batterien einbauen</h2>
@@ -137,6 +117,31 @@ image: "img/steuereinheit_oben.jpg"
                   <p>Im Original werden VARTA CR2450SLF verwendet, bei denen die Spitzen am Ende umgebogen wurden.</p>
                   <p>Alternativ gibt es auch Lösungen mit Batteriehaltern, diese erlauben ein Wechseln der Batterie bei laufendem Gerät mit Datenerhalt.</p>
                   <p>Sollten die Lötaugen nicht komplett frei sein, benötigt man einen Entlötsaugpumpe und/oder Entlötlitze.</p>
+                  <br>
+                  <p>Die 1MBRD+ Datenbanken bei denen der ATmega48 programmiert wurde können zum Test auch ohne Batterien beschrieben werden.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="card shadow-sm border-0 border-start border-4 border-info" id="seriell">
+            <div class="card-body p-4">
+              <h2 class="card-title h4 mb-4 text-info">Seriell neu bespielen</h2>
+              <div class="row">
+                <div class="col-lg-8">
+                  <p>Um das Spielprogramm zu übertragen, wird eine serielle Verbindung (USB-TTL Adapter) benötigt. Dies erfolgt über Stecker P4 (Pin c7 TX / b8 RX) oder via Testclips.</p>
+                  <p>Nutze unsere <a href="dbwrite.html">Webanwendung zum Schreiben der Daten</a>.</p>
+
+                  <div class="alert alert-warning small mt-3 border-0 shadow-sm">
+                    <p><strong>Besonderheit SMT-Bauweise:</strong> Bei neueren Steuereinheiten (NT-Geräte) verhindert der RS485-Transceiver oft eine zuverlässige Übertragung.</p>
+                    <p>Bei diesen Geräten ist es einfacher die Datenbank vom Windows XP Rechner aus zu schreiben über COM3 oder mit einem RS485 Adapter.</p>
+                  </div>
+                </div>
+                <div class="col-lg-4 text-center">
+                  <img src="./img/steuereinheit.jpg" alt="Anschluss Steuereinheit" class="img-fluid rounded border mb-2 shadow-sm" />
+                  <img src="./img/steuereinheit_oben.jpg" alt="Steuereinheit Draufsicht" class="img-fluid rounded border shadow-sm" />
                 </div>
               </div>
             </div>
