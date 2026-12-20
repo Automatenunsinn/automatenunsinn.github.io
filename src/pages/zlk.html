@@ -72,18 +72,33 @@ keywords: "Zulassungskarte, ZLK, V1, V2, EEPROM, AT90S1200, ATmega48, Patcher, M
             </div>
           </div>
           <div class="mb-3">
+            <label for="machinetype" class="form-label">Firmware-Generation:</label>
+            <select id="machinetype" class="form-select">
+              <option value="1" disabled hidden>1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+          <div class="mb-3">
             <label for="machineSelect" class="form-label">Maschine auswählen:</label>
-            <select id="machineSelect" class="form-select"></select>
+            <select id="machineSelect" class="form-select">
+              <optgroup label="Firmware-Generation 2" data-generation="2">
+                {% for name, code in zlkV2Machines %}
+                <option value="{{ name | escape }}" data-code="{{ code | escape }}">{{ name | escape }}</option>
+                {% endfor %}
+              </optgroup>
+              <optgroup label="Firmware-Generation 3" data-generation="3" hidden disabled>
+                {% for name, code in zlkV3Machines %}
+                <option value="{{ name | escape }}" data-code="{{ code | escape }}">{{ name | escape }}</option>
+                {% endfor %}
+              </optgroup>
+            </select>
             <div class="invalid-feedback">Bitte wählen Sie eine Maschine aus.</div>
           </div>
           <div class="mb-3">
             <label for="machinebyte" class="form-label">Maschinen-Code:</label>
             <input type="text" id="machinebyte" maxlength="4" pattern="[0-9A-Fa-f]{4}" placeholder="z. B. 0287" spellcheck="false" class="form-control">
             <div class="invalid-feedback">Bitte geben Sie vier Hex-Ziffern ein (z. B. 0287).</div>
-          </div>
-          <div class="mb-3" id="machinetypeWrapper">
-            <label for="machinetype" class="form-label">Firmware-Generation:</label>
-            <input type="text" id="machinetype" readonly placeholder="Generation" class="form-control">
           </div>
         </section>
 

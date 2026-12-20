@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
-import { autoSelectMachine, patchCode, populateMachines } from '../src/zlk';
+import { autoSelectMachine, patchCode, applyCardType } from '../src/zlk';
 import { bauartMap, loadBauartMap } from '../src/bauartMap';
-import { v2Machines } from '../src/zlkMappings';
+import { renderZlkPage } from '../test/renderZlkPage';
 import { readFileSync } from 'fs';
 import { TextEncoder } from 'node:util';
 import * as ui from '../src/utils/ui';
@@ -13,10 +13,8 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-    document.body.innerHTML = `<select id="cardTypeSelect"><option value="v2">V2</option></select>
-        <input id="serialInput"><input id="gamename"><select id="machineSelect"></select>
-        <input id="machinebyte"><input id="machinetype">`;
-    populateMachines();
+    document.body.innerHTML = renderZlkPage();
+    applyCardType();
 });
 
 test.each([
@@ -43,9 +41,11 @@ test.each([
 });
 
 test('removes redundant ALSUNA and LED aliases', () => {
-    expect(Object.keys(v2Machines).filter(name => name.startsWith('MERKUR ALSUNA'))).toEqual(['MERKUR ALSUNA']);
-    expect('MERKUR GOLD CUP LED' in v2Machines).toBe(false);
-    expect('MERKUR STRATOS LED' in v2Machines).toBe(false);
+    const options = document.querySelectorAll<HTMLOptionElement>('[data-generation="2"] option');
+    const names = Array.from(options, option => option.value);
+    expect(names.filter(name => name.startsWith('MERKUR ALSUNA'))).toEqual(['MERKUR ALSUNA']);
+    expect(names).not.toContain('MERKUR GOLD CUP LED');
+    expect(names).not.toContain('MERKUR STRATOS LED');
 });
 
 test('selects mixed-case keys from PTB names', () => {

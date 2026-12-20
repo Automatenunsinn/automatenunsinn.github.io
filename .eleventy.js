@@ -47,6 +47,21 @@ module.exports = function (eleventyConfig) {
     eleventyConfig.addPassthroughCopy({ [sourcePath]: filename });
   }
 
+  for (const generation of [2, 3]) {
+    const sourcePath = `src/zlk-v${generation}.csv`;
+    eleventyConfig.addWatchTarget(sourcePath);
+    eleventyConfig.addGlobalData(`zlkV${generation}Machines`, () => {
+      const result = require('papaparse').parse(
+        fs.readFileSync(path.join(root, sourcePath), 'utf8'),
+        { delimiter: ';', skipEmptyLines: true }
+      );
+      if (result.errors.length || result.data.some(row =>
+        row.length !== 2 || !row[0] || !/^0x[0-9A-F]{4}$/i.test(row[1])
+      )) throw new Error(`Invalid ${sourcePath}`);
+      return result.data;
+    });
+  }
+
   eleventyConfig.addPassthroughCopy({ 'public/img': 'img' });
   eleventyConfig.addPassthroughCopy({ 'public/hex': 'hex' });
   eleventyConfig.addPassthroughCopy({ 'public/favicon.ico': 'favicon.ico' });

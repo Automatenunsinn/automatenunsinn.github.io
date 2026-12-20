@@ -39,10 +39,10 @@ describe('patchV1Firmware', () => {
 
 describe('buildV2Eeprom', () => {
     const serial = '123456789';
-    const key = 'NEW STAR';
+    const machineBytes = new Uint8Array([0x02, 0x87]);
 
     test('writes serial, date and machine bytes at the expected offsets', () => {
-        const eeprom = buildV2Eeprom(serial, key);
+        const eeprom = buildV2Eeprom(serial, machineBytes);
 
         expect(eeprom.length).toBe(256);
         // 5 bytes serial, date 12/85 and the machine bytes of the ADP 1002.
@@ -56,21 +56,18 @@ describe('buildV2Eeprom', () => {
     });
 
     test('leaves the rest of the EEPROM untouched', () => {
-        const eeprom = buildV2Eeprom(serial, key);
+        const eeprom = buildV2Eeprom(serial, machineBytes);
         expect(eeprom[0x4A]).toBe(0x00); // cleared prefix
         expect(eeprom[0xFF]).toBe(0xFF);
     });
 
-    test('throws for an unknown machine', () => {
-        expect(() => buildV2Eeprom(serial, 'GIBTS NICHT')).toThrow('Unbekannter Automat.');
-    });
 });
 
 
 test('encodes a selected end month/year in V1 instructions and V2 EEPROM', () => {
     const v1 = patchV1Firmware(createV1Firmware(), '123456789', new Uint8Array([2, 0x87]), '2045-12-31');
     expect(Array.from(v1.slice(566, 570))).toEqual([0xE2, 0xE1, 0xF5, 0xE4]);
-    expect(Array.from(buildV2Eeprom('123456789', 'NEW STAR', '2045-12-31').slice(0x45, 0x47))).toEqual([0x12, 0x45]);
-    expect(() => buildV2Eeprom('123456789', 'NEW STAR', '')).toThrow();
-    expect(() => buildV2Eeprom('123456789', 'NEW STAR', '2032-02-31')).toThrow();
+    expect(Array.from(buildV2Eeprom('123456789', new Uint8Array([0x02, 0x87]), '2045-12-31').slice(0x45, 0x47))).toEqual([0x12, 0x45]);
+    expect(() => buildV2Eeprom('123456789', new Uint8Array([0x02, 0x87]), '')).toThrow();
+    expect(() => buildV2Eeprom('123456789', new Uint8Array([0x02, 0x87]), '2032-02-31')).toThrow();
 });
