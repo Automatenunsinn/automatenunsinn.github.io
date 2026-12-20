@@ -1,3 +1,4 @@
+import { transferRamset } from './utils/ramset.js';
 import abCheck from './abCheck.js';
 import { SerialPort } from './types/webserial.js';
 import { assembleChunks, readLoop } from './utils/serial.js';
@@ -41,32 +42,32 @@ function enableCommands(mode: string): void {
 }
 
 let replyController: ReadableStreamDefaultController<Uint8Array> | undefined;
-let hideAccountingEcho = false;
+let hideRawReply = false;
 let passiveChunks: Uint8Array[] = [];
 let lastReceivedLine = -1;
 
 // Only the connection reads the physical port. Commands subscribe for the
 // duration of their transaction so idle traffic never becomes a stale reply.
 async function withReply<T>(
-    operation: (input: ReadableStream<Uint8Array>) => Promise<T>, accounting = false
+    operation: (input: ReadableStream<Uint8Array>) => Promise<T>, privateReply = false
 ): Promise<T> {
     const input = new ReadableStream<Uint8Array>({
         start(controller) { replyController = controller; },
         cancel() { replyController = undefined; }
     });
-    hideAccountingEcho = accounting;
+    hideRawReply = privateReply;
     try {
         return await operation(input);
     } finally {
         replyController = undefined;
-        hideAccountingEcho = false;
+        hideRawReply = false;
     }
 }
 
 function receiveData(mode: string, chunk: Uint8Array): void {
     replyController?.enqueue(chunk);
-    // The accounting reader removes the secret echo before displaying the report.
-    if (hideAccountingEcho) return;
+    // Accounting and RAMSET can include the Kassiercode. Let their handlers log safe output.
+    if (hideRawReply) return;
     if (!replyController && ['adpalt', 'bally', 'berg'].includes(mode)) passiveChunks.push(chunk);
     const text = formatSerialTraffic(chunk);
     if (lastReceivedLine !== logBuffer.length - 1 || lastReceivedLine < 0) {
@@ -301,132 +302,40 @@ async function runEinsatProtocol(input: ReadableStream<Uint8Array>, signal: Abor
     }
 }
 
-async function receiveRamsetDump(input: ReadableStream<Uint8Array>, signal: AbortSignal): Promise<string[]> {
-    const reader = input.getReader();
-    const cancel = (): void => { void reader.cancel().catch(() => {}); };
-    signal.addEventListener('abort', cancel, { once: true });
-    const records: string[] = [];
-    let frame = '';
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-    try {
-        await writeSerial('SERINI\r');
-        while (records.length < 0x29) {
-            timeout = setTimeout(cancel, 5000);
-            const { value, done } = await reader.read();
-            clearTimeout(timeout);
-            signal.throwIfAborted();
-            if (done) throw new Error('RAMSET: Verbindung unterbrochen oder Zeitlimit erreicht.');
-            for (const raw of value) {
-                const byte = raw & 0x7f;
-                if (byte === 0x0a && frame === '') continue;
-                if (byte !== 0x0d) {
-                    frame += String.fromCharCode(byte);
-                    if (frame.length > 520) throw new Error('RAMSET-Datensatz zu lang.');
-                    continue;
-                }
-                const index = records.length.toString(16).toUpperCase().padStart(2, '0');
-                if (!/^RAMSET[0-9A-F]{4}(?:[0-9A-F]{2})*$/.test(frame) || frame.slice(-2) !== index) {
-                    throw new Error('Unerwarteter RAMSET-Datensatz für Index ' + index);
-                }
-                signal.throwIfAborted();
-                await writeSerial('RSOK\r');
-                records.push(frame);
-                frame = '';
-                if (records.length === 0x29) break;
-            }
-        }
-        return records;
-    } finally {
-        clearTimeout(timeout);
-        signal.removeEventListener('abort', cancel);
-        reader.releaseLock();
-    }
-}
-
-async function startRamsetDump(): Promise<void> {
-    if (!port?.writable || !connectionAbort || closing || activeRead || !abCheck()
-        || !document.querySelector('input[name="size"]:checked[value="adpalt"]')) return;
-    const options = document.getElementById('adpaltOptions') as HTMLFieldSetElement;
-    const signal = connectionAbort.signal;
-    options.disabled = true;
-    log('RAMSET-Dump gestartet.');
-    const operation = withReply(input => receiveRamsetDump(input, signal)).then(records => {
-        downloadBlob(new Blob([records.join('\r\n') + '\r\n'], { type: 'text/plain' }), 'ramset.txt');
-        log('RAMSET-Dump gespeichert (41 Datensätze).');
-    });
-    activeRead = operation;
-    try {
-        await operation;
-    } catch (error) {
-        if (!signal.aborted) {
-            log(String(error));
-            activeRead = null;
-            await disconnectPort();
-        }
-    } finally {
-        if (activeRead === operation) activeRead = null;
-        options.disabled = false;
-    }
-}
-
-async function transactRamset(input: ReadableStream<Uint8Array>, command: string, index: string, expectedData?: string): Promise<string> {
-    if (!port?.readable || !connectionAbort) throw new Error('Keine serielle Verbindung.');
-    const reader = input.getReader();
-    const cancel = (): void => { void reader.cancel().catch(() => {}); };
-    const signal = connectionAbort.signal;
-    signal.addEventListener('abort', cancel, { once: true });
-    let frame = '';
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-    try {
-        await writeSerial(command + '\r');
-        while (true) {
-            timeout = setTimeout(cancel, 5000);
-            const { value, done } = await reader.read();
-            clearTimeout(timeout);
-            signal.throwIfAborted();
-            if (done) throw new Error('RAMSET-Antwort abgebrochen oder Zeitlimit erreicht.');
-            for (const raw of value) {
-                const byte = raw & 0x7f;
-                if (byte === 0x0a && frame.length === 0) continue;
-                if (byte !== 0x0d) {
-                    frame += String.fromCharCode(byte);
-                    if (frame.length > 520) throw new Error('RAMSET-Antwort zu lang.');
-                    continue;
-                }
-                const response = /^RAMSET([0-9A-F]{4})([0-9A-F]{2,512})$/.exec(frame);
-                if (!response || response[1].slice(-2) !== index) throw new Error('Unerwartete RAMSET-Antwort: ' + frame);
-                if (expectedData !== undefined && response[2] !== expectedData) {
-                    throw new Error('Rückleseprüfung fehlgeschlagen. Gerät meldet ' + response[2]);
-                }
-                return response[2];
-            }
-        }
-    } finally {
-        clearTimeout(timeout);
-        signal.removeEventListener('abort', cancel);
-        reader.releaseLock();
-    }
-}
-
-async function runRamsetRecord(write: boolean): Promise<void> {
-    if (!port?.writable || !connectionAbort || closing || activeRead || !abCheck()
-        || !document.querySelector('input[name="size"]:checked[value="adpalt"]')) return;
+async function runRamset(action: 'read' | 'write' | 'dump' | 'display'): Promise<void> {
+    if (!port?.writable || !connectionAbort || closing || activeRead || !abCheck() || selectedDevice() !== 'adpalt') return;
     const address = (document.getElementById('ramsetAddress') as HTMLInputElement).value.trim().toUpperCase();
     const dataField = document.getElementById('ramsetData') as HTMLInputElement;
     const data = dataField.value.trim().toUpperCase();
-    const recordIndex = Number.parseInt(address, 16);
-    if (!/^[0-9A-F]{2}$/.test(address) || recordIndex > 0x28
-        || (write && (!/^(?:[0-9A-F]{2})+$/.test(data)))) {
-        log('RAMSET: Index muss 00-28 sein. Schreibdaten müssen aus Bytepaaren in Hex bestehen.');
+    const index = Number.parseInt(address, 16);
+    if ((action === 'read' || action === 'write') && (!/^[0-9A-F]{2}$/.test(address) || index > 0x28)) {
+        log('RAMSET: Der Index muss zwischen 00 und 28 liegen.');
         return;
+    }
+    if (action === 'write') {
+        if (!/^(?:[0-9A-F]{2}){1,15}$/.test(data)) {
+            log('RAMSET: Bitte 1 bis 15 Bytes als Hex-Paare eingeben.');
+            return;
+        }
+        if (!window.confirm(`RAM-Datensatz ${address} überschreiben? Das kann Einstellungen und Zähler verändern.`)) return;
     }
     const options = document.getElementById('adpaltOptions') as HTMLFieldSetElement;
     const signal = connectionAbort.signal;
     options.disabled = true;
-    const command = write ? 'RAMSET' + address + data : 'RAMSET' + address;
-    const operation = withReply(input => transactRamset(input, command, address, write ? data : undefined)).then(result => {
-        dataField.value = result;
-        log('RAMSET ' + address + ': ' + result + (write ? ' geschrieben und geprüft.' : ' gelesen.'));
+    log('GIRADA gestartet. Alle 41 Datensätze werden übertragen.');
+    const operation = withReply(input => transferRamset(
+        input, writeSerial, signal, action === 'write' ? { index, data } : undefined,
+        record => log(record.startsWith('RAMSET0D') ? 'RAMSET0D (ausgeblendet)' : record)
+    ), true).then(records => {
+        if (action === 'dump') {
+            downloadBlob(new Blob([records.join('\r\n') + '\r\n'], { type: 'text/plain' }), 'ramset.txt');
+            log('RAMSET-Dump gespeichert (41 Datensätze).');
+        } else if (action === 'display') {
+            log('GIRADA abgeschlossen (41 Datensätze).');
+        } else {
+            dataField.value = records[index].slice(8);
+            log('RAMSET ' + address + (action === 'write' ? ' geschrieben und geprüft.' : ' gelesen.'));
+        }
     });
     activeRead = operation;
     try {
@@ -439,7 +348,7 @@ async function runRamsetRecord(write: boolean): Promise<void> {
         }
     } finally {
         if (activeRead === operation) activeRead = null;
-        options.disabled = false;
+        options.disabled = !port || !!closing;
     }
 }
 
@@ -497,10 +406,10 @@ function setupEventListeners(): void {
     document.getElementById('vdaiComputerStop')!.addEventListener('click', () => { void disconnectPort(); });
 
     document.getElementById('adpaltTimeBtn')!.addEventListener('click', syncTime);
-    document.getElementById('ramsetDumpBtn')!.addEventListener('click', startRamsetDump);
-    document.getElementById('ramsetReadBtn')!.addEventListener('click', () => { void runRamsetRecord(false); });
-    document.getElementById('ramsetWriteBtn')!.addEventListener('click', () => { void runRamsetRecord(true); });
-    document.getElementById('giradaBtn')!.addEventListener('click', () => sendCommand('GIRADA'));
+    document.getElementById('ramsetDumpBtn')!.addEventListener('click', () => { void runRamset('dump'); });
+    document.getElementById('ramsetReadBtn')!.addEventListener('click', () => { void runRamset('read'); });
+    document.getElementById('ramsetWriteBtn')!.addEventListener('click', () => { void runRamset('write'); });
+    document.getElementById('giradaBtn')!.addEventListener('click', () => { void runRamset('display'); });
     document.getElementById('milBtn')!.addEventListener('click', () => sendCommand('MILLIONENSPIEL'));
     document.getElementById('disconnectBtn')!.addEventListener('click', () => { void disconnectPort(); });
     document.getElementById('susMillioBtn')!.addEventListener('click', () => { void sendSusCommand('MILLIO'); });

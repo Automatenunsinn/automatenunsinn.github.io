@@ -289,55 +289,104 @@ test('shows the actual Mega Fifty-Five printer response and preserves its six ra
     expect(download.mock.calls[0][1]).toMatch(/^messcomputer_.*\.bin$/);
 });
 
-// Disc 2000 after an initial CR, captured without terminal echo. The ROM
-// echoed the request and sent only the first byte of its next frame.
-test.each([
-    ['ramsetReadBtn', 'RAMSET00\r', 'RAMSET00\rR', 'Unerwartete RAMSET-Antwort: RAMSET00'],
-    ['ramsetDumpBtn', 'SERINI\r', 'SERINI\rG', 'Unerwarteter RAMSET-Datensatz für Index 00']
-])('white CPU %s does not accept a Disc 2000 echo as record data', async (id, command, received, error) => {
-    const { port, write, controller } = mockPort();
-    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+// Synthetic data only. Model the UART exchange observed in MAME: command
+// echoes, byte-by-byte terminal echoes, then one RSOK per complete record.
+function ramsetDevice(ignoredWakeups = 0) {
+    const device = mockPort();
+    const records = Array.from({ length: 41 }, (_, i) =>
+        'RAMSET' + i.toString(16).padStart(2, '0').toUpperCase() + '00A5');
+    records[13] = 'RAMSET0D' + 'BA'.repeat(7);
+    records[40] = 'RAMSET28' + 'CD'.repeat(15);
+    const commands: string[] = [];
+    let index = 0;
+    let pending = '';
+    const enqueue = (text: string) => device.controller.enqueue(new TextEncoder().encode(text));
+    device.write.mockImplementation((bytes: Uint8Array) => {
+        const sent = new TextDecoder().decode(bytes);
+        if (pending) {
+            if (sent !== pending[0]) throw new Error('Missing terminal echo');
+            pending = pending.slice(1);
+            if (pending) enqueue(pending[0]);
+            return;
+        }
+        commands.push(sent);
+        if (sent === '\r') {
+            if (ignoredWakeups > 0) ignoredWakeups--;
+            else enqueue(sent);
+            return;
+        }
+        if (sent === 'GIRADA\r') index = 0;
+        if (sent === 'RSOK\r') index++;
+        pending = sent.startsWith('RAMSET') ? 'RSOK\r' : index < 41 ? records[index] + '\r' : '';
+        enqueue(sent.slice(0, 2));
+        enqueue(sent.slice(2) + pending.slice(0, 1));
+    });
+    return { ...device, records, commands };
+}
+
+async function runRamsetButton(id: string) {
+    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+    try {
+        button(id).click();
+        await jest.advanceTimersByTimeAsync(3000);
+        await settle();
+    } finally {
+        jest.useRealTimers();
+    }
+}
+
+test.each(['giradaBtn', 'ramsetDumpBtn'])('%s reads 41 records without writing RAM', async id => {
+    const { port, commands, records } = ramsetDevice(2);
+    Object.assign(navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
     button('size-adpalt').click();
     button('connectBtn').click();
     await settle();
-    expect(port.open).toHaveBeenCalledWith({ baudRate: 4800, dataBits: 8, stopBits: 1, parity: 'none' });
-    button(id).click();
-    await settle();
-    const encoder = new TextEncoder();
-    controller.enqueue(encoder.encode(received.slice(0, -2)));
-    controller.enqueue(encoder.encode(received.slice(-2)));
-    await settle();
-
-    expect(write.mock.calls.map(([bytes]) => new TextDecoder().decode(bytes))).toEqual([command]);
-    expect((document.getElementById('logArea') as HTMLTextAreaElement).value).toContain(error);
-    expect((document.getElementById('ramsetData') as HTMLInputElement).value).toBe('');
-    expect(download).not.toHaveBeenCalled();
-    expect(port.close).toHaveBeenCalledTimes(1);
-});
-
-test('white CPU displays the Disc 2000 GIRADA capture and saves the original CR bytes', async () => {
-    const { port, controller, write } = mockPort();
-    Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
-    button('size-adpalt').click();
-    button('connectBtn').click();
-    await settle();
-    button('giradaBtn').click();
-    await settle();
-    expect(button('sendBtn').hidden).toBe(true);
-
-    // Replay the receive side only. A terminal echoed the reply bytes during capture.
-    const capture = new TextEncoder().encode('GIRADA\rRAMSET000000\r');
-    controller.enqueue(capture.slice(0, 7));
-    controller.enqueue(capture.slice(7));
-    await settle();
-
-    expect(write.mock.calls.map(([bytes]) => new TextDecoder().decode(bytes))).toEqual(['GIRADA\r']);
-    expect((document.getElementById('logArea') as HTMLTextAreaElement).value).toContain('GIRADA\nRAMSET000000');
-    expect(port.close).not.toHaveBeenCalled();
+    await runRamsetButton(id);
+    expect(commands).toEqual(['\r', '\r', '\r', 'GIRADA\r', ...Array(41).fill('RSOK\r')]);
+    const log = (document.getElementById('logArea') as HTMLTextAreaElement).value;
+    expect(log).toContain(records[40]);
+    expect(log).not.toContain(records[13]);
+    if (id === 'ramsetDumpBtn') {
+        expect(await download.mock.calls[0][0].text()).toBe(records.join('\r\n') + '\r\n');
+        expect(download.mock.calls[0][1]).toBe('ramset.txt');
+    } else {
+        expect(download).not.toHaveBeenCalled();
+    }
     button('disconnectBtn').click();
     await settle();
-    expect(download).toHaveBeenCalledTimes(1);
-    expect(new Uint8Array(await download.mock.calls[0][0].arrayBuffer())).toEqual(capture);
+});
+
+test.each([
+    ['AB', 'Erwartete Datenlänge', 1],
+    ['ABCD', 'Rückleseprüfung fehlgeschlagen', 2],
+    ['00A5', 'geschrieben und geprüft', 2]
+])('RAMSET checks size and independent readback for %s', async (data, status, passes) => {
+    const { port, commands } = ramsetDevice();
+    Object.assign(navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    button('size-adpalt').click();
+    button('connectBtn').click();
+    await settle();
+    dom.window.confirm = jest.fn(() => true);
+    (document.getElementById('ramsetData') as HTMLInputElement).value = data;
+    await runRamsetButton('ramsetWriteBtn');
+    expect(commands.filter(c => c === 'GIRADA\r')).toHaveLength(passes);
+    expect(commands.filter(c => c.startsWith('RAMSET'))).toEqual(passes === 2 ? ['RAMSET00' + data + '\r'] : []);
+    expect((document.getElementById('logArea') as HTMLTextAreaElement).value).toContain(status);
+    button('disconnectBtn').click();
+    await settle();
+});
+
+test('out-of-order records stop the dump before RSOK', async () => {
+    const { port, records, commands } = ramsetDevice();
+    records[0] = records[1];
+    Object.assign(navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    button('size-adpalt').click();
+    button('connectBtn').click();
+    await settle();
+    await runRamsetButton('ramsetDumpBtn');
+    expect(commands).toEqual(['\r', 'GIRADA\r']);
+    expect(download).not.toHaveBeenCalled();
+    expect(port.close).toHaveBeenCalledTimes(1);
 });
 
 test('white CPU acknowledges each accounting byte and saves the complete report', async () => {
@@ -404,7 +453,7 @@ test('white CPU requires a valid code and confirmation before requesting account
 });
 
 test('white CPU logs idle bytes and consecutive commands around a RAMSET read', async () => {
-    const { port, controller, write, cancel } = mockPort();
+    const { port, controller, write, cancel } = ramsetDevice();
     Object.assign(dom.window.navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
     button('size-adpalt').click();
     expect(button('sendBtn').hidden).toBe(true);
@@ -418,17 +467,15 @@ test('white CPU logs idle bytes and consecutive commands around a RAMSET read', 
     await receive('\x11READY \r');
     expect(logArea.value).toContain('[0x11]READY \n');
     expect(write).not.toHaveBeenCalled();
-    button('ramsetReadBtn').click();
-    await settle();
-    await receive('RAMSET0000A5\r');
+    await runRamsetButton('ramsetReadBtn');
     expect(logArea.value).toContain('RAMSET0000A5');
-    expect((document.getElementById('ramsetData') as HTMLInputElement).value).toBe('A5');
+    expect((document.getElementById('ramsetData') as HTMLInputElement).value).toBe('00A5');
     button('milBtn').click();
     await settle();
     await receive('MILLIONEN');
     await receive('SPIEL\rOK\r');
     expect(logArea.value).toContain('MILLIONENSPIEL\nOK\n');
-    expect(write.mock.calls.map(([bytes]) => new TextDecoder().decode(bytes))).toEqual(['RAMSET00\r', 'MILLIONENSPIEL\r']);
+    expect(write).toHaveBeenLastCalledWith(new TextEncoder().encode('MILLIONENSPIEL\r'), expect.anything());
     expect(port.close).not.toHaveBeenCalled();
     button('disconnectBtn').click();
     await settle();
@@ -445,10 +492,10 @@ test('disconnecting during a white CPU command releases the monitor without savi
     button('connectBtn').click();
     await settle();
     button('ramsetDumpBtn').click();
+    controller.enqueue(Uint8Array.of(13));
     await settle();
-    controller.enqueue(new TextEncoder().encode('RAMSET00'));
+    controller.enqueue(new TextEncoder().encode('GIRADA\rRAMSET00'));
     await settle();
-    expect((document.getElementById('logArea') as HTMLTextAreaElement).value).toContain('RAMSET00');
     button('disconnectBtn').click();
     await settle();
     expect(port.close).toHaveBeenCalledTimes(1);
