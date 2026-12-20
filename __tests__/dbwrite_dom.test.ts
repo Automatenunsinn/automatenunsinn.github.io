@@ -27,6 +27,17 @@ beforeAll(async () => {
     download.mockResolvedValue(bytes);
 });
 
+test('time and erase are available on startup without files or a connection', async () => {
+    for (const id of ['setTimeBtn', 'killBtn']) {
+        expect(button(id).disabled).toBe(false);
+        const start = button('logArea').value.length;
+        button(id).click();
+        await settle();
+        expect(button('logArea').value.slice(start)).toContain('Nicht verbunden');
+    }
+    expect(writePort).not.toHaveBeenCalled();
+});
+
 test.each([0, 1, 2])('failed download at step %i invalidates the entire selection', async step => {
     button('loadFileBtn').click();
     await settle();
@@ -47,7 +58,7 @@ test('changing module invalidates all upload steps', async () => {
     expect(button('fullFlashBtn').disabled).toBe(false);
     button('size61647000').click();
     expect(button('fileSelect').value).toBe('');
-    for (const id of ['uploadLoaderBtn', 'uploadFactoryBtn', 'fullFlashBtn', 'setTimeBtn', 'uploadXcBtn']) {
+    for (const id of ['uploadLoaderBtn', 'uploadFactoryBtn', 'fullFlashBtn', 'uploadInitBtn', 'uploadXcBtn']) {
         expect(button(id).disabled).toBe(true);
     }
 });
@@ -60,6 +71,8 @@ test('pending serial command excludes other commands and disconnect', async () =
     let finish!: () => void;
     jest.mocked(writePort).mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve; }));
     button('killBtn').click();
+    expect(button('killBtn').disabled).toBe(false);
+    expect(button('setTimeBtn').disabled).toBe(false);
     for (const id of ['killBtn', 'setTimeBtn', 'connectBtn']) {
         button(id).dispatchEvent(new Event('click'));
     }
@@ -71,7 +84,7 @@ test('pending serial command excludes other commands and disconnect', async () =
     button('connectBtn').click();
     await settle();
     expect(port.close).toHaveBeenCalledTimes(1);
-    expect(button('killBtn').disabled).toBe(true);
+    expect(button('killBtn').disabled).toBe(false);
 });
 
 test('unreadable custom XC clears a previously loaded selection', async () => {
@@ -157,7 +170,7 @@ test('failed fast baud reopen allows a fresh connection', async () => {
     button('uploadFactoryBtn').click();
     await new Promise(resolve => setTimeout(resolve, 200));
     expect(open).toHaveBeenLastCalledWith({ baudRate: 115200 });
-    expect(button('killBtn').disabled).toBe(true);
+    expect(button('killBtn').disabled).toBe(false);
     button('connectBtn').click();
     await settle();
     expect(requestPort).toHaveBeenCalledTimes(2);
@@ -202,7 +215,7 @@ test('the startup reply belongs to the loader, not the clock', async () => {
         const start = button('logArea').value.length;
         button('uploadLoaderBtn').click();
         await jest.advanceTimersByTimeAsync(1);
-        expect(button('setTimeBtn').disabled).toBe(true);
+        expect(button('setTimeBtn').disabled).toBe(false);
         receive(Uint8Array.of(0x00, 0xff, 0x1b, 0x32, 0xff, 0xff));
         await jest.advanceTimersByTimeAsync(5000);
         expect(button('setTimeBtn').disabled).toBe(false);
@@ -278,8 +291,9 @@ test('factory status 31 then 32 is a reply, without confirming the image or stop
     }
 });
 
-test('automatic flash waits for both replies and a quiet second between stages', async () => {
+test.each([0x31, 0x33])('automatic flash waits for Init status %i, loader readiness and a quiet second', async initStatus => {
     await chooseXc(0x31415902);
+    await chooseExtraImage('loadCustomInitBtn', bytes);
     const { readLoop } = await import('../src/utils/serial');
     const port = { open: jest.fn(), close: jest.fn(), writable: {} };
     Object.assign(navigator, { serial: { requestPort: async () => port } });
@@ -310,8 +324,16 @@ test('automatic flash waits for both replies and a quiet second between stages',
         await jest.advanceTimersByTimeAsync(11000);
         expect(log()).not.toContain('Factory Reset: bestätigt.');
         receive(Uint8Array.of(0x1b, 0x32));
-        await checkPause('Uploade XC');
+        await checkPause('Uploade Init');
         expect(log()).toContain('Factory Reset: bestätigt.');
+        await jest.advanceTimersByTimeAsync(500);
+        receive(Uint8Array.of(0x1b, initStatus));
+        await jest.advanceTimersByTimeAsync(1500);
+        expect(log()).not.toContain('Init: bestätigt.');
+        receive(Uint8Array.of(0x1b, 0x32));
+        await checkPause('Uploade XC');
+        expect(log()).toContain('Init: bestätigt.');
+        expect(log()).not.toContain('Bestätigung unvollständig');
         receive(Uint8Array.of(0x1b, 0x33));
         await jest.runAllTimersAsync();
         expect(log()).toContain('Kompletter Flash-Vorgang abgeschlossen!');
@@ -406,4 +428,26 @@ test('main XC defaults to the header year, then copyright, then current year', a
         mockDate = '';
         mockCopyright = '';
     }
+});
+
+test('manual uploads require only their own file and survive a disconnect', async () => {
+    button('size61647000').click();
+    await chooseExtraImage('loadCustomFactoryBtn', bytes);
+    expect(button('uploadFactoryBtn').disabled).toBe(false);
+    expect(button('uploadLoaderBtn').disabled).toBe(true);
+    expect(button('uploadXcBtn').disabled).toBe(true);
+    await chooseXc(0x61647002);
+    await chooseExtraImage('loadCustomInitBtn', bytes);
+    const port = { open: jest.fn(), close: jest.fn(), writable: {} };
+    Object.assign(navigator, { serial: { requestPort: async () => port } });
+    button('connectBtn').click();
+    await settle();
+    button('connectBtn').click();
+    await settle();
+    const ids = ['killBtn', 'setTimeBtn', 'uploadFactoryBtn', 'uploadXcBtn', 'uploadInitBtn'];
+    for (const id of [...ids, 'uploadLoaderBtn']) expect(button(id).disabled).toBe(false);
+    button('resetLoaderBtn').dispatchEvent(new Event('click'));
+    expect(button('uploadLoaderBtn').disabled).toBe(true);
+    expect(button('fullFlashBtn').disabled).toBe(true);
+    for (const id of ids) expect(button(id).disabled).toBe(false);
 });

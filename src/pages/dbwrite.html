@@ -48,8 +48,8 @@ extraStylesheets: ["db.css"]
                     <fieldset>
                         <legend>Loader</legend>
                         <div id="loaderInfo" class="small text-body-secondary">Automatisch basierend auf Größe (derzeit nicht verfügbar)</div>
-                        <button id="resetLoaderBtn" class="btn btn-primary" disabled>Loader zurücksetzen</button>
                         <button id="loadCustomLoaderBtn" class="btn btn-primary">Eigenen Loader...</button>
+                        <button id="resetLoaderBtn" class="btn btn-secondary" disabled>Loader zurücksetzen</button>
                     </fieldset>
 
                     <fieldset>
@@ -61,24 +61,24 @@ extraStylesheets: ["db.css"]
                     <fieldset>
                         <legend>Factory Reset</legend>
                         <div id="factoryInfo" class="small text-body-secondary">Automatisch basierend auf Größe (derzeit nicht verfügbar)</div>
-                        <button id="resetFactoryBtn" class="btn btn-primary" disabled>Factory zurücksetzen</button>
-                        <button id="loadCustomFactoryBtn" class="btn btn-primary">Eigenes Factory...</button>
+                        <button id="loadCustomFactoryBtn" class="btn btn-primary">Eigene Factory-Datei...</button>
+                        <button id="resetFactoryBtn" class="btn btn-secondary" disabled>Factory zurücksetzen</button>
                     </fieldset>
 
                     <fieldset>
                         <legend>Init (optional)</legend>
                         <div id="initInfo" class="small text-body-secondary">Keine Datei ausgewählt. Init wird übersprungen.</div>
-                        <button id="loadCustomInitBtn" class="btn btn-primary">Init-Datei auswählen...</button>
-                        <button id="clearInitBtn" disabled class="btn btn-secondary">Init entfernen</button>
+                        <button id="loadCustomInitBtn" class="btn btn-primary">Eigene Init-Datei...</button>
+                        <button id="clearInitBtn" disabled class="btn btn-secondary">Init zurücksetzen</button>
                     </fieldset>
                 </details>
 
                 <details class="accordion-hint">
                     <summary>Erweiterte Aktionen</summary>
                     <fieldset>
-                        <button id="killBtn" disabled class="btn btn-primary">⚠️ Datenbank löschen</button>
+                        <button id="killBtn" class="btn btn-primary">⚠️ Datenbank löschen</button>
                         <button id="uploadLoaderBtn" disabled class="btn btn-primary">Loader hochladen</button>
-                        <button id="setTimeBtn" disabled class="btn btn-primary">Zeit setzen</button>
+                        <button id="setTimeBtn" class="btn btn-primary">Zeit setzen</button>
                         <button id="uploadFactoryBtn" disabled class="btn btn-primary">Factory hochladen</button>
                         <button id="uploadInitBtn" disabled class="btn btn-primary">Init hochladen</button>
                         <button id="uploadXcBtn" disabled class="btn btn-primary">XC hochladen</button>

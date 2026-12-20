@@ -6,7 +6,7 @@ import type { SerialPort } from '../types/webserial.js';
 // including across a baud switch, but never carry it into the next command.
 export class DeviceReplies {
     private escape = false;
-    private expected: number[] = [];
+    private expected: (number | readonly number[])[] = [];
     private received = false;
     private lastCode?: number;
 
@@ -23,7 +23,7 @@ export class DeviceReplies {
     }
 
     // Match in order even if both replies arrive in the same serial chunk.
-    begin(first: number, ...following: number[]): void {
+    begin(first: number | readonly number[], ...following: number[]): void {
         this.reset();
         this.expected = [first, ...following];
     }
@@ -37,7 +37,8 @@ export class DeviceReplies {
             }
             this.escape = false;
             this.lastCode = byte;
-            if (byte === this.expected[0]) {
+            const next = this.expected[0];
+            if (typeof next === 'number' ? byte === next : next?.includes(byte)) {
                 this.expected.shift();
                 if (!this.expected.length) {
                     this.received = true;
