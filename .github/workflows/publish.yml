@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  statuses: write
 
 jobs:
   build:
@@ -18,10 +16,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-
-      - name: Restore mtime
-        run: |
-          git log --pretty=%at --name-status --reverse | perl -ane '($x,$f)=@F;next if !$x;$t=$x,next if !defined($f)||$s{$f};$s{$f}=utime($t,$t,$f),next if $x=~/[AM]/;'
+        with:
+          fetch-depth: 0
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
@@ -33,6 +29,9 @@ jobs:
 
       - name: Build project
         run: bun run build
+
+      - name: Test project
+        run: bun run test
 
       - name: Upload built site
         uses: actions/upload-artifact@v6
@@ -48,23 +47,3 @@ jobs:
         with:
           branch: gh-pages
           folder: _site
-
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Install dependencies
-        run: bun install
-
-      - name: Build project
-        run: bun run build
-
-      - name: Test project
-        run: bun run test

@@ -41,7 +41,6 @@ for (const entry of Object.keys(vendorEntries)) {
 
 execFileSync(path.join(root, 'node_modules/.bin/tsc'), [
   '--project', path.join(root, 'tsconfig.json'),
-  '--noCheck',
   '--outDir', outputDir,
   '--target', 'ES2022',
   '--module', 'ES2022',
