@@ -13,7 +13,7 @@ describe('device replies', () => {
     beforeEach(() => { jest.useFakeTimers(); });
     afterEach(() => { jest.useRealTimers(); });
 
-    test('split early response survives until wait and retains processing delay', async () => {
+    test('split early response survives until wait', async () => {
         const replies = new DeviceReplies();
         const report = jest.fn();
         replies.begin(0x33);
@@ -23,6 +23,15 @@ describe('device replies', () => {
         await jest.advanceTimersByTimeAsync(5000);
         expect(await result).toBe(true);
         expect(report.mock.calls).toEqual([[0x32], [0x33]]);
+    });
+
+    test('factory and loader replies can arrive together before wait', async () => {
+        const replies = new DeviceReplies();
+        replies.begin(0x33, 0x32);
+        const report = jest.fn();
+        replies.feed(Uint8Array.of(0x1b, 0x33, 0xff, 0x1b, 0x32), report);
+        expect(await replies.wait()).toBe(true);
+        expect(report.mock.calls).toEqual([[0x33], [0x32]]);
     });
 
     test('no queued or partial reply crosses a command boundary', async () => {

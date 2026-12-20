@@ -205,12 +205,18 @@ test('the startup reply belongs to the loader, not the clock', async () => {
         await jest.advanceTimersByTimeAsync(5000);
         expect(button('setTimeBtn').disabled).toBe(false);
         button('setTimeBtn').click();
+        receive(Uint8Array.of(0xff, 0x1b, 0x77));
+        await jest.advanceTimersByTimeAsync(250);
+        expect(button('connectBtn').disabled).toBe(true);
         receive(Uint8Array.of(0x1b, 0x31));
-        await jest.advanceTimersByTimeAsync(1);
+        await jest.advanceTimersByTimeAsync(1200);
+        expect(button('connectBtn').disabled).toBe(true);
+        receive(Uint8Array.of(0x1b, 0x32));
+        await jest.advanceTimersByTimeAsync(1000);
         const log = button('logArea').value.slice(start);
         expect(log).toContain('Loader-Start: bestätigt.');
         expect(log).toContain('Zeit gesendet:');
-        expect(log).not.toContain('Zeit setzen: bestätigt.');
+        expect(log).toContain('Zeit bestätigt.');
         expect(log).not.toContain('keine Antwort');
         expect(button('connectBtn').disabled).toBe(false);
     } finally {
@@ -230,5 +236,86 @@ test('rejects a catalog XC with inconsistent length and inverse length', async (
         expect(button('fullFlashBtn').disabled).toBe(true);
     } finally {
         mockLengthValid = true;
+    }
+});
+
+test('factory status 31 then 32 is a reply, without confirming the image or stopping XC', async () => {
+    await chooseXc(0x31415902);
+    const { readLoop } = await import('../src/utils/serial');
+    const port = { open: jest.fn(), close: jest.fn(), writable: {} };
+    Object.assign(navigator, { serial: { requestPort: async () => port } });
+    button('connectBtn').click();
+    await settle();
+    const receive = jest.mocked(readLoop).mock.calls.at(-1)![1];
+    const start = button('logArea').value.length;
+    jest.useFakeTimers();
+    try {
+        button('fullFlashBtn').click();
+        receive(Uint8Array.of(0x1b, 0x32));
+        await jest.advanceTimersByTimeAsync(1000);
+        expect(button('logArea').value.slice(start)).toContain('Zeit gesendet:');
+        const writesAfterTime = jest.mocked(writePort).mock.calls.length;
+        await jest.advanceTimersByTimeAsync(4999);
+        expect(writePort).toHaveBeenCalledTimes(writesAfterTime);
+        await jest.advanceTimersByTimeAsync(1);
+        expect(jest.mocked(writePort).mock.calls[writesAfterTime][1]).toHaveLength(24);
+        await jest.advanceTimersByTimeAsync(500);
+        expect(button('logArea').value.slice(start)).toContain('Factory Reset gesendet.');
+        receive(Uint8Array.of(0x1b, 0x31, 0xff, 0x1b, 0x32));
+        await jest.runAllTimersAsync();
+        const log = button('logArea').value.slice(start);
+        expect(log).toContain('Factory Reset: Loader wartet auf weitere Daten.');
+        expect(log).not.toContain('möglicher Fehler');
+        expect(log).not.toContain('Factory Reset: keine Antwort');
+        expect(log).not.toContain('Factory Reset: bestätigt.');
+        expect(log).toContain('XC: keine Antwort');
+    } finally {
+        jest.useRealTimers();
+        button('connectBtn').click();
+        await settle();
+    }
+});
+
+test('automatic flash waits for both replies and a quiet second between stages', async () => {
+    await chooseXc(0x31415902);
+    const { readLoop } = await import('../src/utils/serial');
+    const port = { open: jest.fn(), close: jest.fn(), writable: {} };
+    Object.assign(navigator, { serial: { requestPort: async () => port } });
+    button('connectBtn').click();
+    await settle();
+    const receive = jest.mocked(readLoop).mock.calls.at(-1)![1];
+    const start = button('logArea').value.length;
+    const log = () => button('logArea').value.slice(start);
+    const checkPause = async (next: string) => {
+        await jest.advanceTimersByTimeAsync(999);
+        expect(log()).not.toContain(next);
+        await jest.advanceTimersByTimeAsync(1);
+        expect(log()).toContain(next);
+    };
+    jest.useFakeTimers();
+    try {
+        button('fullFlashBtn').click();
+        receive(Uint8Array.of(0x1b, 0x32));
+        await checkPause('Zeit gesendet:');
+        receive(Uint8Array.of(0x1b, 0x32, 0x1b, 0x31));
+        await jest.advanceTimersByTimeAsync(2000);
+        expect(log()).not.toContain('Zeit bestätigt.');
+        receive(Uint8Array.of(0x1b, 0x32));
+        await checkPause('Uploade Factory Reset');
+        expect(log()).toContain('Zeit bestätigt.');
+        await jest.advanceTimersByTimeAsync(500);
+        receive(Uint8Array.of(0x1b, 0x33));
+        await jest.advanceTimersByTimeAsync(11000);
+        expect(log()).not.toContain('Factory Reset: bestätigt.');
+        receive(Uint8Array.of(0x1b, 0x32));
+        await checkPause('Uploade XC');
+        expect(log()).toContain('Factory Reset: bestätigt.');
+        receive(Uint8Array.of(0x1b, 0x33));
+        await jest.runAllTimersAsync();
+        expect(log()).toContain('Kompletter Flash-Vorgang abgeschlossen!');
+    } finally {
+        jest.useRealTimers();
+        button('connectBtn').click();
+        await settle();
     }
 });

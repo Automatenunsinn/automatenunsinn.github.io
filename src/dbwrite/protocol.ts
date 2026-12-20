@@ -6,20 +6,26 @@ import type { SerialPort } from '../types/webserial.js';
 // including across a baud switch, but never carry it into the next command.
 export class DeviceReplies {
     private escape = false;
-    private expected?: number;
+    private expected: number[] = [];
     private received = false;
+    private lastCode?: number;
+
     private finish?: (received: boolean) => void;
+
+    get lastResponse(): number | undefined { return this.lastCode; }
 
     reset(): void {
         this.finish?.(false);
         this.escape = false;
-        this.expected = undefined;
+        this.expected = [];
         this.received = false;
+        this.lastCode = undefined;
     }
 
-    begin(code: number): void {
+    // Match in order even if both replies arrive in the same serial chunk.
+    begin(first: number, ...following: number[]): void {
         this.reset();
-        this.expected = code;
+        this.expected = [first, ...following];
     }
 
     feed(data: Uint8Array, report: (code: number) => void): void {
@@ -30,27 +36,27 @@ export class DeviceReplies {
                 continue;
             }
             this.escape = false;
-            if (byte === this.expected) {
-                this.received = true;
-                this.finish?.(true);
+            this.lastCode = byte;
+            if (byte === this.expected[0]) {
+                this.expected.shift();
+                if (!this.expected.length) {
+                    this.received = true;
+                    this.finish?.(true);
+                }
             }
             report(byte);
         }
     }
 
-    async wait(): Promise<boolean> {
-        const confirmed = this.received || await new Promise<boolean>(resolve => {
-            const timer = setTimeout(() => this.finish?.(false), 15000);
+    async wait(timeoutMs = 15000): Promise<boolean> {
+        return this.received || new Promise<boolean>(resolve => {
+            const timer = setTimeout(() => this.finish?.(false), timeoutMs);
             this.finish = result => {
                 clearTimeout(timer);
                 this.finish = undefined;
                 resolve(result);
             };
         });
-        // The board still needs time to apply a confirmed command. A silent
-        // board already had the full timeout to process it.
-        if (confirmed) await delay(5000);
-        return confirmed;
     }
 }
 

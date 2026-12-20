@@ -23,7 +23,7 @@ const KILL_COMMAND_HEX = "7c6b696c6cfdc4551b53594e4353594e4357414954474f0a";
 
 // Response codes from device
 const DEVICE_RESPONSES: Record<number, string> = {
-    0x31: "Loader-Status 0x31 (möglicher Fehler)",
+    0x31: "Loader-Status 0x31",
     0x32: "Warte auf weitere Daten.",
     0x33: "Datei OK, wird gestartet.",
     0x34: "Initialisierung der Daten abgeschlossen."
@@ -50,13 +50,26 @@ let busy = false;
 const replies = new DeviceReplies();
 let unconfirmed = false;
 
-async function waitForStepResponse(description: string): Promise<void> {
-    if (await replies.wait()) {
-        log(description + ': bestätigt.');
+async function waitForStepResponse(description: string, timeoutMs = 15000): Promise<void> {
+    if (await replies.wait(timeoutMs)) {
+        const message = description === 'Zeit' ? 'Zeit bestätigt.' : description + ': bestätigt.';
+        log(message);
+        setStatus(message);
     } else {
         unconfirmed = true;
-        log(description + ': keine Antwort nach 15 Sekunden. Fortsetzung ohne Bestätigung.');
+        const code = replies.lastResponse;
+        if (code === undefined) {
+            log(`${description}: keine Antwort nach ${timeoutMs / 1000} Sekunden. Fortsetzung ohne Bestätigung.`);
+        } else if (code === 0x32) {
+            log(description + ': Loader wartet auf weitere Daten. Bestätigung unvollständig.');
+        } else {
+            log(description + ': Status 0x' + code.toString(16).padStart(2, '0') + ' empfangen. Bestätigung unvollständig.');
+        }
+        setStatus(description + ' gesendet (ohne Bestätigung)');
     }
+    // Allow the loader to settle after its last reply. Silence already
+    // provides a longer pause during blind flashing.
+    if (replies.lastResponse !== undefined) await delay(1000);
 }
 
 function resetConnection(): void {
@@ -354,7 +367,7 @@ async function loadCustomFactoryFile(): Promise<void> {
     });
 }
 
-async function uploadImage(data: Uint8Array, name: string, preambleDelay: number,
+async function uploadImage(data: Uint8Array, name: 'Factory Reset' | 'XC', preambleDelay: number,
     progressOffset: number, totalMax?: number): Promise<boolean> {
     if (!port?.writable || !data.length) {
         log(!port?.writable ? 'Nicht verbunden...!' : `Keine Datei für ${name} geladen!`);
@@ -366,7 +379,8 @@ async function uploadImage(data: Uint8Array, name: string, preambleDelay: number
         updateProgress(progressOffset, totalMax ?? data.length);
         const header = new Uint8Array(24);
         header.set(commandBuffer.slice(8, 24));
-        replies.begin(0x33);
+        if (name === 'Factory Reset') replies.begin(0x33, 0x32);
+        else replies.begin(0x33);
         await sendImage(port, header, data, preambleDelay,
             sent => updateProgress(progressOffset + sent), isFastDB ? changeBaudRate : undefined);
         log(`${name} gesendet.`);
@@ -416,7 +430,6 @@ async function uploadLoader(progressOffset: number = 0, totalMax?: number): Prom
         setStatus('Warte auf Loader...');
         await waitForStepResponse('Loader-Start');
         replies.reset();
-        setStatus('Loader gesendet');
 
         // Enable time button after loader upload
         const setTimeBtn = document.getElementById('setTimeBtn') as HTMLButtonElement | null;
@@ -477,10 +490,11 @@ async function setTime(date: Date): Promise<boolean> {
         }
         numArray[23] = s;
 
-        // The date header has no dedicated success reply.
+        replies.begin(0x31, 0x32);
         await writePort(port, numArray, 2);
         log(`Zeit gesendet: ${date.toLocaleDateString('de-DE')} ${date.toLocaleTimeString('de-DE')}`);
-        setStatus('Zeit gesendet (ohne Bestätigung)');
+        if (replies.lastResponse === undefined) setStatus('Zeit gesendet, warte bis zu 5 Sekunden...');
+        await waitForStepResponse('Zeit', 5000);
         return true;
     } catch (e) {
         log('Fehler beim Setzen der Zeit: ' + e);
@@ -570,10 +584,6 @@ async function fullFlash(): Promise<void> {
             return;
         }
         currentOffset += factoryData.length;
-        // The loader may still be transitioning back from its application
-        // receive loop after acknowledging the factory image. Give it a
-        // quiet interval before issuing the next upload command.
-        await delay(5000);
     }
 
     // Step 4: Upload XC file
