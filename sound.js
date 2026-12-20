@@ -6,7 +6,7 @@ const EXPECTED_SIZE = 0x200000;
 let commandBuffer = new Uint8Array([KILL_COMMAND]);
 let fileData = new Uint8Array();
 let stopUpload = false;
-let flashing = false;
+let busy = false;
 let fileLoadId = 0;
 let port = null;
 function populateFileSelect() {
@@ -21,13 +21,16 @@ function populateFileSelect() {
         select.appendChild(option);
     }
 }
+function updateFlashButton() {
+    const button = document.getElementById('flashBtn');
+    if (button)
+        button.disabled = busy || !port?.writable || fileData.length !== EXPECTED_SIZE;
+}
 function beginFileLoad() {
     fileData = new Uint8Array();
     updateFileInfo('_');
     updateProgress(0);
-    const flashBtn = document.getElementById('flashBtn');
-    if (flashBtn)
-        flashBtn.disabled = true;
+    updateFlashButton();
     return ++fileLoadId;
 }
 function validateFileSize(filename, size) {
@@ -42,9 +45,7 @@ function setLoadedFile(filename, data) {
     log(`Geladen: ${filename} (${data.length} Bytes)`);
     updateFileInfo(filename);
     setStatus('Datei geladen');
-    const flashBtn = document.getElementById('flashBtn');
-    if (flashBtn)
-        flashBtn.disabled = false;
+    updateFlashButton();
 }
 async function loadFromDropdown() {
     const select = document.getElementById('fileSelect');
@@ -71,7 +72,7 @@ async function loadCustomFile() {
     input.accept = '.bin';
     input.onchange = async (event) => {
         const file = event.target.files?.[0];
-        if (!file || flashing)
+        if (!file || busy)
             return;
         const loadId = beginFileLoad();
         if (!validateFileSize(file.name, file.size))
@@ -89,8 +90,17 @@ async function loadCustomFile() {
     };
     input.click();
 }
+function beginTransfer() {
+    busy = true;
+    const restoreControls = disableControls('#fileSelect, #loadFileBtn, #loadCustomFileBtn, #flashBtn, #connectBtn, #killBtn');
+    return () => {
+        busy = false;
+        restoreControls();
+        updateFlashButton();
+    };
+}
 async function uploadFile() {
-    if (flashing)
+    if (busy)
         return false;
     if (!port || !port.writable) {
         log('Nicht verbunden!');
@@ -102,8 +112,7 @@ async function uploadFile() {
     }
     log('Sende Datei...');
     setStatus('Flashe...');
-    flashing = true;
-    const restoreControls = disableControls('#fileSelect, #loadFileBtn, #loadCustomFileBtn, #flashBtn, #connectBtn');
+    const finish = beginTransfer();
     try {
         const total = 0x80000;
         updateProgress(0, total);
@@ -133,8 +142,7 @@ async function uploadFile() {
         return false;
     }
     finally {
-        flashing = false;
-        restoreControls();
+        finish();
     }
 }
 async function connect() {
@@ -150,14 +158,14 @@ async function connect() {
             const killBtn = document.getElementById('killBtn');
             if (killBtn)
                 killBtn.disabled = true;
-            const flashBtn = document.getElementById('flashBtn');
-            if (flashBtn)
-                flashBtn.disabled = true;
+            updateFlashButton();
             setStatus('Getrennt');
             return;
         }
-        port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 57600 });
+        const selected = await navigator.serial.requestPort();
+        await selected.open({ baudRate: 57600 });
+        port = selected;
+        updateFlashButton();
         if (connectBtn) {
             connectBtn.textContent = 'Trennen';
             setButtonState(connectBtn, 'success');
@@ -179,10 +187,13 @@ async function connect() {
     }
 }
 async function sendKillCommand() {
+    if (busy)
+        return;
     if (!port || !port.writable) {
         log('Nicht verbunden!');
         return;
     }
+    const finish = beginTransfer();
     log('Sende Clear...');
     setStatus('Sende Clear...');
     try {
@@ -192,6 +203,9 @@ async function sendKillCommand() {
     }
     catch (e) {
         log('Fehler: ' + e);
+    }
+    finally {
+        finish();
     }
 }
 if (typeof window !== 'undefined') {

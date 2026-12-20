@@ -1,10 +1,11 @@
-import { downloadBlob, setValidationState } from './utils/ui.js';
+import { clearValidationState, downloadBlob, setValidationState } from './utils/ui.js';
 /** Convert the C: volume serial (shown by `vol C:`) to the request code. */
 export function calculateRequestCode(volumeSerial) {
-    const serial = parseInt(volumeSerial.replace(/-/g, ''), 16);
-    if (Number.isNaN(serial)) {
+    const value = volumeSerial.trim();
+    if (!/^[a-f0-9]{4}-?[a-f0-9]{4}$/i.test(value)) {
         throw new Error('Ungültige Volumeseriennummer');
     }
+    const serial = parseInt(value.replace('-', ''), 16);
     return (serial + 0x02A3F0B9) & 0x7FFFFFFF;
 }
 /** Apply the Roulette_akt validation transformation. */
@@ -13,7 +14,20 @@ export function calculateResponseCode(requestCode) {
     code ^= (0xE2A641DB << (code & 15));
     return code & 0x7FFFFFFF;
 }
+function invalidateResult() {
+    const output = document.getElementById('out');
+    output.value = '';
+    output.style.animation = '';
+    document.getElementById('downloadButton').disabled = true;
+    clearValidationState(document.getElementById('requestCode'));
+}
+function invalidateRequest() {
+    clearValidationState(document.getElementById('volumeSerial'));
+    document.getElementById('requestCode').value = '';
+    invalidateResult();
+}
 export function calcRouletteRequestCode() {
+    invalidateRequest();
     const volumeField = document.getElementById('volumeSerial');
     const requestField = document.getElementById('requestCode');
     try {
@@ -25,12 +39,14 @@ export function calcRouletteRequestCode() {
     }
 }
 export function calculateRouletteCode() {
+    invalidateResult();
     const requestField = document.getElementById('requestCode');
     const outputField = document.getElementById('out');
     const downloadButton = document.getElementById('downloadButton');
     try {
-        const requestCode = parseInt(requestField.value, 10);
-        if (Number.isNaN(requestCode)) {
+        const value = requestField.value.trim();
+        const requestCode = Number(value);
+        if (!/^[0-9]{1,10}$/.test(value) || requestCode > 0x7FFFFFFF) {
             throw new Error('Ungültiger Abrufcode');
         }
         setValidationState(requestField, true);
@@ -45,6 +61,8 @@ export function calculateRouletteCode() {
 }
 export function downloadRouletteCode() {
     const outputField = document.getElementById('out');
+    if (!outputField.value)
+        return;
     const registryContent = `Windows Registry Editor Version 5.00
 
 [HKEY_CURRENT_USER\\Software\\adp GmbH\\Roulette_akt]
@@ -66,6 +84,10 @@ if (typeof window !== 'undefined') {
     window.calculateRouletteCode = calculateRouletteCode;
     window.downloadRouletteCode = downloadRouletteCode;
     if (typeof document !== 'undefined') {
-        document.addEventListener('DOMContentLoaded', handleUrlParams);
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('volumeSerial')?.addEventListener('input', invalidateRequest);
+            document.getElementById('requestCode')?.addEventListener('input', invalidateResult);
+            handleUrlParams();
+        });
     }
 }

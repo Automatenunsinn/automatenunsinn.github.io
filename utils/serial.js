@@ -1,7 +1,7 @@
 import { delay } from './async.js';
 export async function writePort(port, data, delayMs = 2) {
     if (!port?.writable)
-        return;
+        throw new Error('Serial port is not writable');
     const writer = port.writable.getWriter();
     try {
         if (delayMs === 0) {
