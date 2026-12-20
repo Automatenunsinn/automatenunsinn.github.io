@@ -1,3 +1,4 @@
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { renderTeileTable } = require('./scripts/render-teile-table.cjs');
@@ -23,10 +24,27 @@ const importMap = {
 };
 
 module.exports = function (eleventyConfig) {
+  eleventyConfig.addWatchTarget('src/**/*.ts');
+  eleventyConfig.addWatchTarget('src/**/*.scss');
+  eleventyConfig.on('eleventy.after', () => {
+    execFileSync(process.execPath, [path.join(root, 'scripts/build-assets.cjs')], { stdio: 'inherit' });
+  });
+
   eleventyConfig.ignores.add('./src/pages/pages.11tydata.js');
   eleventyConfig.addCollection('htmlPages', (collectionApi) =>
     collectionApi.getFilteredByGlob('**/*.html')
   );
+  eleventyConfig.addFilter('lastModified', (inputPath) => {
+    try {
+      const timestamp = execFileSync('git', ['log', '-1', '--format=%ct', '--', inputPath], {
+        cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']
+      }).trim();
+      if (timestamp) return new Date(Number(timestamp) * 1000);
+    } catch {
+      // Source archives may have no Git history.
+    }
+    return fs.statSync(path.resolve(root, inputPath)).mtime;
+  });
   eleventyConfig.addFilter('isoDate', (date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z'));
   for (const [dataName, filename] of [
     ['foulErrors', 'foul.csv'],
