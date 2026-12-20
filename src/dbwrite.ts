@@ -260,6 +260,7 @@ function handleIncoming(data: Uint8Array): void {
 }
 
 function clearFirmware(): void {
+    initializeYearInput();
     loaderData = new Uint8Array();
     factoryData = new Uint8Array();
     setInit();
@@ -300,6 +301,7 @@ async function loadSelectedFile(): Promise<void> {
         if (!xc) throw new Error('XC-Datei fehlt.');
         const info = validateXc(xc);
         logXcInfo(info);
+        initializeYearInput(info);
 
         loaderData = loader;
         if (factory.length) setFactory(factory, `Automatisch basierend auf Größe: ${config.displayName}`);
@@ -675,6 +677,7 @@ async function loadCustomXcFile(): Promise<void> {
         updateProgress(0);
         log(`Lade Datei: ${file.name}`);
         logXcInfo(info);
+        initializeYearInput(info);
         xcData = data;
         fastImage.XC = DB_GROUP_B.has(info.dbtype);
         updateFileInfo(`Eigene Datei: ${file.name}`);
@@ -796,15 +799,16 @@ function populateSizeSelector(): void {
     });
 }
 
-// Initialize year input with current year
-function initializeYearInput(): void {
-    const yearInput = document.getElementById('yearSelect') as HTMLInputElement | null;
-    if (!yearInput) return;
+function initializeYearInput(info?: XcInfo): void {
+    const input = document.querySelector<HTMLInputElement>('#yearSelect');
+    if (!input) return;
 
-    const currentYear = new Date().getFullYear();
-    yearInput.value = currentYear.toString();
-    yearInput.min = '1990';
-    yearInput.max = '2050';
+    const headerYear = info?.date.slice(0, 4);
+    const copyrightYears = info?.copyright.match(/(?<![0-9])(?:19|20)[0-9]{2}(?![0-9])/g) ?? [];
+    const year = [headerYear, ...copyrightYears].find(value =>
+        Number(value) >= Number(input.min) && Number(value) <= Number(input.max)
+    );
+    input.value = year ?? String(new Date().getFullYear());
 }
 
 // Initialize event listeners

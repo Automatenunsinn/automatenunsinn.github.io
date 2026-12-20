@@ -39,3 +39,9 @@ describe('dumpXcInfo hashes', () => {
         expect(dumpXcInfo(new Uint8Array(0x100))).toBeNull();
     });
 });
+
+test('January 1 in an XC header stays in its original year', () => {
+    const data = new Uint8Array(512);
+    data.set(Buffer.from('140101'), 0x7d);
+    expect(dumpXcInfo(data, false)?.date).toBe('2014-01-01');
+});

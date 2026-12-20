@@ -79,7 +79,9 @@ export function dumpXcInfo(data: Uint8Array, calculateHashes: boolean = true): X
         const str = decoder.decode(slice);
         const date = parseDate(str);
         if (date) {
-            dateStr = date.toISOString().slice(0, 10);
+            // XC dates are calendar dates. Converting local midnight to UTC can change the year.
+            dateStr = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+                .map(part => String(part).padStart(2, '0')).join('-');
             break;
         }
     }

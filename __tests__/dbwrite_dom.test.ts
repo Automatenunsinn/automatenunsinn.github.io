@@ -7,8 +7,10 @@ jest.mock('../src/utils/serial', () => ({
 }));
 let mockExpectedSize = 512;
 let mockLengthValid = true;
+let mockDate = '';
+let mockCopyright = '';
 let mockDbtype = 0x31415902;
-jest.mock('../src/xcfunctions', () => ({ dumpXcInfo: () => ({ dbtype: mockDbtype, lengthValid: mockLengthValid, expectedSize: mockExpectedSize, size: 512 }) }));
+jest.mock('../src/xcfunctions', () => ({ dumpXcInfo: () => ({ date: mockDate, copyright: mockCopyright, dbtype: mockDbtype, lengthValid: mockLengthValid, expectedSize: mockExpectedSize, size: 512 }) }));
 
 const button = (id: string) => document.getElementById(id) as HTMLButtonElement;
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -380,4 +382,28 @@ test('rejects a truncated automatic factory image before full flash', async () =
     await chooseXc(0x31415902);
     expect(button('fullFlashBtn').disabled).toBe(true);
     expect(button('uploadFactoryBtn').disabled).toBe(true);
+});
+
+test('main XC defaults to the header year, then copyright, then current year', async () => {
+    const year = button('yearSelect');
+    try {
+        mockDate = '2014-04-23';
+        mockCopyright = 'COPYRIGHT BY ADP LUEBBECKE GERMANY 2011';
+        await chooseXc(0x31415902);
+        expect(year.value).toBe('2014');
+        year.value = '2007';
+        mockDate = '2001-01-01';
+        await chooseExtraImage('loadCustomFactoryBtn', bytes);
+        await chooseExtraImage('loadCustomInitBtn', bytes);
+        expect(year.value).toBe('2007');
+        mockDate = '';
+        await chooseXc(0x31415902);
+        expect(year.value).toBe('2011');
+        mockCopyright = '';
+        await chooseXc(0x31415902);
+        expect(year.value).toBe(String(new Date().getFullYear()));
+    } finally {
+        mockDate = '';
+        mockCopyright = '';
+    }
 });
