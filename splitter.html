@@ -1,8 +1,8 @@
-<!DOCTYPE html>
-<html lang="de">
 
-<head>
-<meta name="color-scheme" content="dark light">
+<!doctype html>
+<html lang="de">
+  <head>
+<meta name="color-scheme" content="dark light" />
 <script>
   (function () {
     var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
@@ -19,22 +19,26 @@
 </script>
 
 <script type="importmap">{"imports":{"crc":"./vendor/crc.js","crypto-js/core":"./vendor/crypto-core.js","crypto-js/md5":"./vendor/crypto-md5.js","events":"./vendor/events.js","intel-hex":"./vendor/intel-hex.js","jquery":"./vendor/jquery.js","papaparse":"./vendor/papaparse.js","stk500":"./vendor/stk500.js","stk500/lib/statics":"./vendor/stk500-statics.js","buffer":"./vendor/buffer.js"}}</script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROM Splitter/Merger - Automatenunsinn</title>
-  <meta name="description" content="Tool zum Zusammenfügen oder Aufteilen von 16-Bit-ROMs in 8-Bit-ROMs.">
-  <meta name="keywords" content="ROM, Splitter, Merger, 16-bit, 8-bit, EPROM, Automatenunsinn">
-  <meta property="og:title" content="ROM Splitter/Merger - Automatenunsinn">
-  <meta property="og:description" content="Tool zum Zusammenfügen oder Aufteilen von 16-Bit-ROMs in 8-Bit-ROMs.">
-  <meta property="og:type" content="website">
+  <meta name="description" content="Tool zum Zusammenfügen oder Aufteilen von 16-Bit-ROMs in 8-Bit-ROMs." />
   
-  <meta property="og:url" content="https://automatenunsinn.github.io/splitter.html">
-  <link rel="canonical" href="https://automatenunsinn.github.io/splitter.html">
+  <meta name="keywords" content="ROM, Splitter, Merger, 16-bit, 8-bit, EPROM, Automatenunsinn" />
   
-  <link rel="stylesheet" href="style.css">
+  <meta property="og:title" content="ROM Splitter/Merger - Automatenunsinn" />
+  <meta property="og:description" content="Tool zum Zusammenfügen oder Aufteilen von 16-Bit-ROMs in 8-Bit-ROMs." />
+  <meta property="og:type" content="website" />
   
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <script type="module" src="splitter.js" defer></script>
+  <meta property="og:url" content="https://automatenunsinn.github.io/splitter.html" />
+  <link rel="canonical" href="https://automatenunsinn.github.io/splitter.html" />
+  
+  <link rel="stylesheet" href="style.css" />
+  
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  
+  <script type="module" src="splitter.js"></script>
+  
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -61,70 +65,80 @@
       }
     }
   </script>
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json" />
 </head>
 
 
-<body>
+  <body>
     <main class="container py-5">
-        <div class="card border-secondary shadow-lg">
-            <div class="card-body">
-        <h1 class="mb-4 text-center">ROM Merger/Splitter</h1>
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1 class="mb-4 text-center">ROM Merger/Splitter</h1>
 
-        <section>
+          <section>
             <h2>ROMs mergen</h2>
             <div class="mb-3">
-                <label for="highRom" class="form-label">Odd ROM</label>
-                <input type="file" id="highRom" accept=".bin,.ic15,.u2" class="form-control">
-                <div class="invalid-feedback" id="highRomFeedback"></div>
+              <label for="highRom" class="form-label">Odd ROM</label>
+              <input type="file" id="highRom" accept=".bin,.ic15,.u2" class="form-control" />
+              <div class="invalid-feedback" id="highRomFeedback"></div>
             </div>
             <div class="mb-3">
-                <label for="lowRom" class="form-label">Even ROM</label>
-                <input type="file" id="lowRom" accept=".bin,.ic10,.u6" class="form-control">
-                <div class="invalid-feedback" id="lowRomFeedback"></div>
+              <label for="lowRom" class="form-label">Even ROM</label>
+              <input type="file" id="lowRom" accept=".bin,.ic10,.u6" class="form-control" />
+              <div class="invalid-feedback" id="lowRomFeedback"></div>
             </div>
             <button onclick="mergeROMs()" class="btn btn-primary">Merge</button>
-        </section>
+          </section>
 
-        <hr />
+          <hr />
 
-        <section>
+          <section>
             <h2>ROM splitten</h2>
             <div class="mb-3">
-                <label for="fullRom" class="form-label">16-bit ROM</label>
-                <input type="file" id="fullRom" accept=".bin" class="form-control">
-                <div class="invalid-feedback" id="fullRomFeedback"></div>
+              <label for="fullRom" class="form-label">16-bit ROM</label>
+              <input type="file" id="fullRom" accept=".bin" class="form-control" />
+              <div class="invalid-feedback" id="fullRomFeedback"></div>
             </div>
             <button onclick="splitROM()" class="btn btn-primary">Split</button>
-        </section>
+          </section>
 
-        <hr />
+          <hr />
 
-        <section>
+          <section>
             <h2>Byteswap</h2>
             <p>Vertauscht die beiden Bytes jedes 16-Bit-Wortes (Endianness).</p>
             <div class="mb-3">
-                <label for="byteswapRom" class="form-label">ROM-Datei</label>
-                <input type="file" id="byteswapRom" accept=".bin" class="form-control">
-                <div class="invalid-feedback" id="byteswapRomFeedback"></div>
+              <label for="byteswapRom" class="form-label">ROM-Datei</label>
+              <input type="file" id="byteswapRom" accept=".bin" class="form-control" />
+              <div class="invalid-feedback" id="byteswapRomFeedback"></div>
             </div>
             <button onclick="byteSwapROM()" class="btn btn-primary">Byteswap</button>
-        </section>
-        <br>
-        <a href="index.html" class="btn btn-secondary">Zurück</a>
-    </div></div></main>
-    <script type="module" src="splitter.js" defer></script>
-<footer class="footer">
+          </section>
+          <br />
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
   <div class="container">
     <p class="text-body-secondary">2024-2026 Automatenunsinn</p>
-    <p class="small text-body-secondary mt-3">Dieses Program ist freie Software; In den <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
-    <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a> nachlesen.
-    Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der
-    MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.</p>
+    <p class="small text-body-secondary mt-3">
+      Dieses Program ist freie Software; In den
+      <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
+      <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a>
+      nachlesen. Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.
+    </p>
     <p class="small text-body-secondary">Alle auf dieser Website verwendeten Markennamen werden lediglich informativ und für Bezeichnungszwecke verwendet.</p>
-    <p class="small text-body-secondary">Discord: <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a></p>
-    <p class="small text-body-secondary">Impressum: <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a></p>
+    <p class="small text-body-secondary">
+      Discord:
+      <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a>
+    </p>
+    <p class="small text-body-secondary">
+      Impressum:
+      <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a>
+    </p>
   </div>
-</footer></body>
+</footer>
 
+  </body>
 </html>

@@ -1,8 +1,8 @@
-<!DOCTYPE html>
-<html lang="de">
 
-<head>
-<meta name="color-scheme" content="dark light">
+<!doctype html>
+<html lang="de">
+  <head>
+<meta name="color-scheme" content="dark light" />
 <script>
   (function () {
     var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
@@ -18,21 +18,23 @@
   })();
 </script>
 
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ST25 Serviceprogrammschritte - Automatenunsinn</title>
-  <meta name="description" content="Standardliste der Serviceprogrammschritte für NSM ST25 Spielautomaten.">
-  <meta name="keywords" content="NSM, ST25, Serviceprogramm, Servicetastatur">
-  <meta property="og:title" content="ST25 Serviceprogrammschritte - Automatenunsinn">
-  <meta property="og:description" content="Standardliste der Serviceprogrammschritte für NSM ST25 Spielautomaten.">
-  <meta property="og:type" content="website">
+  <meta name="description" content="Standardliste der Serviceprogrammschritte für NSM ST25 Spielautomaten." />
   
-  <meta property="og:url" content="https://automatenunsinn.github.io/st25service.html">
-  <link rel="canonical" href="https://automatenunsinn.github.io/st25service.html">
+  <meta name="keywords" content="NSM, ST25, Serviceprogramm, Servicetastatur" />
   
-  <link rel="stylesheet" href="style.css">
+  <meta property="og:title" content="ST25 Serviceprogrammschritte - Automatenunsinn" />
+  <meta property="og:description" content="Standardliste der Serviceprogrammschritte für NSM ST25 Spielautomaten." />
+  <meta property="og:type" content="website" />
   
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta property="og:url" content="https://automatenunsinn.github.io/st25service.html" />
+  <link rel="canonical" href="https://automatenunsinn.github.io/st25service.html" />
+  
+  <link rel="stylesheet" href="style.css" />
+  
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
   
   <script type="application/ld+json">
     {
@@ -60,607 +62,842 @@
       }
     }
   </script>
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json" />
 </head>
 
 
-<body>
-  <main class="container py-5">
-    <div class="card border-secondary shadow-lg">
-      <div class="card-body">
-        <h1 class="mb-4 text-center">ST25 Serviceprogrammschritte</h1>
-        <div class="d-flex flex-wrap gap-2 mb-4">
-          <a href="index.html" class="btn btn-secondary">Zurück</a>
-          <a href="st25service.csv" class="btn btn-outline-primary" download>CSV herunterladen</a>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-striped table-bordered align-middle">
-            <caption>ST25-Standardliste der Serviceprogrammschritte</caption>
-            <thead>
-              <tr>
-                <th scope="col">Programm</th>
-                <th scope="col">Schritt</th>
-              </tr>
-            </thead>
-            <tbody>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">100</span></th>
-                <td>Bezahlte Spiele im Gesamtzeitraum (GR)</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">102</span></th>
-                <td>Bezahlte Spiele im Kassierzeitraum (KR)</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">103</span></th>
-                <td>Freispiele im Kassierzeitraum</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">110</span></th>
-                <td>Blockauszahlquotenliste</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">112</span></th>
-                <td>Auszahlquote im Kassierzeitraum</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">123</span></th>
-                <td>akzeptierte Scheine im Kassierzeitraum</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">121</span></th>
-                <td>Inhalt der Münzröhren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">122</span></th>
-                <td>Gelddifferenz im Kassierzeitraum</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">128</span></th>
-                <td>Fehlgeldintervalle</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">125</span></th>
-                <td>Geldeingang bei offener Tür im Kassierzeitraum</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">127</span></th>
-                <td>Geldrückgabe bei offener Tür im Kassierzeitraum</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">130</span></th>
-                <td>Datum letzte Auswertung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">131</span></th>
-                <td>Elektronisch gezählte Kasse seit der letzten Auswertung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">133</span></th>
-                <td>Löschung der Daten des KR (vorher zuerst Kasse notieren)</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">134</span></th>
-                <td>Tagesrolle in DM, mit der # Taste durchtasten</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">135</span></th>
-                <td>Die 20 letzten Kassenauswertungen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">137</span></th>
-                <td>Vorletzte Kasse elektronisch gezählt</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">140</span></th>
-                <td>Statistik löschen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">141</span></th>
-                <td>Neuaufstellung, bzw. Platzwechsel (x)</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">144</span></th>
-                <td>Flexible Einstellung Erstbefüllung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">145</span></th>
-                <td>Standardeinstellung aller Optionen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">150</span></th>
-                <td>Speicherkennzahl anzeigen und programmieren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">160</span></th>
-                <td>Autorisieren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">170</span></th>
-                <td>Gerätekennzahl anzeigen und programmieren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">171</span></th>
-                <td>Platzkennzahl anzeigen und programmieren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">172</span></th>
-                <td>Zulassungsnummer anzeigen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">173</span></th>
-                <td>Beginndatum u. Codenummer der Zulassung programmieren (x)</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">180</span></th>
-                <td>Fehleranzeige</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">181</span></th>
-                <td>Fehlerlöschung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">182</span></th>
-                <td>Fehleranzeige im Kassierzeitraum</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">190</span></th>
-                <td>Gewinneinstellung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">191</span></th>
-                <td>Kredit- und Sonderspielespeicher löschen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">192</span></th>
-                <td>Erweiterte Gewinneinstellung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">195</span></th>
-                <td>Kraus &amp; Heinzen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">200</span></th>
-                <td>Münztest / Banknotentest</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">210</span></th>
-                <td>Anzeigentest</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">220</span></th>
-                <td>Tongeneratortest</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">221</span></th>
-                <td>Abgleich der gespeicherten Klänge</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">222</span></th>
-                <td>Neuer Tontest</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">230 - 233</span></th>
-                <td>Motortest</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">238</span></th>
-                <td>Lichtspieltest</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">239</span></th>
-                <td>Lampennummer eingeben</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">240 - 242</span></th>
-                <td>Lampentest in Gruppen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">244 - 245</span></th>
-                <td>Lampentest Matrix 1</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">246 - 247</span></th>
-                <td>Lampentest Matrix 2</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">248</span></th>
-                <td>Lampennummer</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">250</span></th>
-                <td>Tastentest</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">260 / 261</span></th>
-                <td>Datum / Uhrzeit auslesen / einstellen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">270</span></th>
-                <td>Dauerlauf</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">300</span></th>
-                <td>Schiebekettentest</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">301</span></th>
-                <td>Schiebekette: Eingangsmessung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">302</span></th>
-                <td>Schiebekette: Ausgangsmessung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">304</span></th>
-                <td>Parallele Schnittstelle testen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">305</span></th>
-                <td>Serielle Schnittstelle testen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">320</span></th>
-                <td>Port-Ausgangstest</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">331</span></th>
-                <td>Reserve-Eingänge P15</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">332</span></th>
-                <td>Sensoren in Mittelstellung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">333</span></th>
-                <td>Sensoren oben</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">334</span></th>
-                <td>Überlaufsensoren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">335</span></th>
-                <td>Sensoren unten</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">336</span></th>
-                <td>Auszahlsensoren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">337</span></th>
-                <td>Münzprüfersensoren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">340</span></th>
-                <td>ROM-Test</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">450</span></th>
-                <td>PTB-Schnittstelle</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">455</span></th>
-                <td>Statistik / Schnellspiel</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">500</span></th>
-                <td>Münzannahme gesperrt ab 1,-DM</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">501</span></th>
-                <td>Annahmeengpass: 5 Cent</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">502</span></th>
-                <td>Annahmeengpass: 10 Cent</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">503</span></th>
-                <td>Annahmeengpass: 50 Cent</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">504</span></th>
-                <td>Annahmeengpass: 1 Euro</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">505</span></th>
-                <td>Annahmeengpass: 2 Euro</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">507</span></th>
-                <td>Euro-/DM-Anzeige</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">510</span></th>
-                <td>Einstellen der Animationsmelodie</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">520</span></th>
-                <td>Weniger Akustik</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">521</span></th>
-                <td>Keine Sprachausgabe für Zahlen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">522</span></th>
-                <td>Weniger Sprache / keine Sprachansagen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">523</span></th>
-                <td>Keine Akustik im Standby</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">530</span></th>
-                <td>Ohne Standby-Lichtspiel</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">531</span></th>
-                <td>Kurze Risikospielzeit / gedimmte Lampen aus</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">532</span></th>
-                <td>Keine Auszahlanimation</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">533</span></th>
-                <td>Ohne U-Spiele</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">540</span></th>
-                <td>Spielzähler: Nein = 0</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">551</span></th>
-                <td>Spielzähler einschalten</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">570</span></th>
-                <td>Banknotenannahme; bei leeren Röhren / ab 130,-DM in Röhren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">571</span></th>
-                <td>Banknotenannahme ab 260,-DM in Röhren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">572</span></th>
-                <td>Banknotenannahme ab 520,-DM in Röhren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">573</span></th>
-                <td>5,-DM Rückzahlung bei Banknotenannahme</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">574</span></th>
-                <td>Banknotenprüferfreigabe nach Handauffüllung der Röhren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">575</span></th>
-                <td>Gesteuerte Auszahlung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">586</span></th>
-                <td>100,-DM Banknoten annehmen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">587</span></th>
-                <td>Scheine sperren</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">588</span></th>
-                <td>Eingeschränkter Betrieb auf Solo-Perfekt</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">589</span></th>
-                <td>Reststapel</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">590</span></th>
-                <td>Überwachung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">591 - 593</span></th>
-                <td>10,-DM, 20,-DM und 50,-DM Banknoten annehmen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">594</span></th>
-                <td>Flexible Einstellung Maximalpegel bzw. Kassenüberlauf</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">595 - 599</span></th>
-                <td>10Pf, 50Pf, 1,-DM, 2,-DM, 5,-DM Münzen annehmen</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">600</span></th>
-                <td>Wirtespeicheranzeige</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">601</span></th>
-                <td>Wirtespeicherlöschung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">602</span></th>
-                <td>Nachfüllspeicheranzeige</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">603</span></th>
-                <td>Nachfüllspeicherlöschung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">610</span></th>
-                <td>Aktionsspiel</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">611</span></th>
-                <td>Zeitlimit für Aktionsspiel</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">681</span></th>
-                <td>Dispenser: normale Auszahlung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">682</span></th>
-                <td>Dispenser: minimaler Münzvorrat</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">683</span></th>
-                <td>Dispenser: maximaler Inhalt</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">684</span></th>
-                <td>Dispenser: Fehleranzeige</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">685</span></th>
-                <td>Dispenser: Transportsicherung</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">686</span></th>
-                <td>Dispenser: Magazin auf/ab</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">687</span></th>
-                <td>Dispenser: Schieber</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">688</span></th>
-                <td>Dispenser: Schieber manuell</td>
-              </tr>
-              
-              <tr>
-                <th scope="row"><span class="lcd-screen lcd-screen-code">689</span></th>
-                <td>Dispenser: Lift fahren</td>
-              </tr>
-              
-            </tbody>
-          </table>
+  <body>
+    <main class="container py-5">
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1 class="mb-4 text-center">ST25 Serviceprogrammschritte</h1>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="index.html" class="btn btn-secondary">Zurück</a>
+            <a href="st25service.csv" class="btn btn-outline-primary" download>CSV herunterladen</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped table-bordered align-middle">
+              <caption>
+                ST25-Standardliste der Serviceprogrammschritte
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Programm</th>
+                  <th scope="col">Schritt</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">100</span>
+                  </th>
+                  <td>Bezahlte Spiele im Gesamtzeitraum (GR)</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">102</span>
+                  </th>
+                  <td>Bezahlte Spiele im Kassierzeitraum (KR)</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">103</span>
+                  </th>
+                  <td>Freispiele im Kassierzeitraum</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">110</span>
+                  </th>
+                  <td>Blockauszahlquotenliste</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">112</span>
+                  </th>
+                  <td>Auszahlquote im Kassierzeitraum</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">123</span>
+                  </th>
+                  <td>akzeptierte Scheine im Kassierzeitraum</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">121</span>
+                  </th>
+                  <td>Inhalt der Münzröhren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">122</span>
+                  </th>
+                  <td>Gelddifferenz im Kassierzeitraum</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">128</span>
+                  </th>
+                  <td>Fehlgeldintervalle</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">125</span>
+                  </th>
+                  <td>Geldeingang bei offener Tür im Kassierzeitraum</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">127</span>
+                  </th>
+                  <td>Geldrückgabe bei offener Tür im Kassierzeitraum</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">130</span>
+                  </th>
+                  <td>Datum letzte Auswertung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">131</span>
+                  </th>
+                  <td>Elektronisch gezählte Kasse seit der letzten Auswertung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">133</span>
+                  </th>
+                  <td>Löschung der Daten des KR (vorher zuerst Kasse notieren)</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">134</span>
+                  </th>
+                  <td>Tagesrolle in DM, mit der # Taste durchtasten</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">135</span>
+                  </th>
+                  <td>Die 20 letzten Kassenauswertungen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">137</span>
+                  </th>
+                  <td>Vorletzte Kasse elektronisch gezählt</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">140</span>
+                  </th>
+                  <td>Statistik löschen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">141</span>
+                  </th>
+                  <td>Neuaufstellung, bzw. Platzwechsel (x)</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">144</span>
+                  </th>
+                  <td>Flexible Einstellung Erstbefüllung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">145</span>
+                  </th>
+                  <td>Standardeinstellung aller Optionen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">150</span>
+                  </th>
+                  <td>Speicherkennzahl anzeigen und programmieren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">160</span>
+                  </th>
+                  <td>Autorisieren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">170</span>
+                  </th>
+                  <td>Gerätekennzahl anzeigen und programmieren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">171</span>
+                  </th>
+                  <td>Platzkennzahl anzeigen und programmieren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">172</span>
+                  </th>
+                  <td>Zulassungsnummer anzeigen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">173</span>
+                  </th>
+                  <td>Beginndatum u. Codenummer der Zulassung programmieren (x)</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">180</span>
+                  </th>
+                  <td>Fehleranzeige</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">181</span>
+                  </th>
+                  <td>Fehlerlöschung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">182</span>
+                  </th>
+                  <td>Fehleranzeige im Kassierzeitraum</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">190</span>
+                  </th>
+                  <td>Gewinneinstellung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">191</span>
+                  </th>
+                  <td>Kredit- und Sonderspielespeicher löschen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">192</span>
+                  </th>
+                  <td>Erweiterte Gewinneinstellung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">195</span>
+                  </th>
+                  <td>Kraus &amp; Heinzen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">200</span>
+                  </th>
+                  <td>Münztest / Banknotentest</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">210</span>
+                  </th>
+                  <td>Anzeigentest</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">220</span>
+                  </th>
+                  <td>Tongeneratortest</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">221</span>
+                  </th>
+                  <td>Abgleich der gespeicherten Klänge</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">222</span>
+                  </th>
+                  <td>Neuer Tontest</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">230 - 233</span>
+                  </th>
+                  <td>Motortest</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">238</span>
+                  </th>
+                  <td>Lichtspieltest</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">239</span>
+                  </th>
+                  <td>Lampennummer eingeben</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">240 - 242</span>
+                  </th>
+                  <td>Lampentest in Gruppen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">244 - 245</span>
+                  </th>
+                  <td>Lampentest Matrix 1</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">246 - 247</span>
+                  </th>
+                  <td>Lampentest Matrix 2</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">248</span>
+                  </th>
+                  <td>Lampennummer</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">250</span>
+                  </th>
+                  <td>Tastentest</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">260 / 261</span>
+                  </th>
+                  <td>Datum / Uhrzeit auslesen / einstellen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">270</span>
+                  </th>
+                  <td>Dauerlauf</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">300</span>
+                  </th>
+                  <td>Schiebekettentest</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">301</span>
+                  </th>
+                  <td>Schiebekette: Eingangsmessung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">302</span>
+                  </th>
+                  <td>Schiebekette: Ausgangsmessung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">304</span>
+                  </th>
+                  <td>Parallele Schnittstelle testen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">305</span>
+                  </th>
+                  <td>Serielle Schnittstelle testen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">320</span>
+                  </th>
+                  <td>Port-Ausgangstest</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">331</span>
+                  </th>
+                  <td>Reserve-Eingänge P15</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">332</span>
+                  </th>
+                  <td>Sensoren in Mittelstellung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">333</span>
+                  </th>
+                  <td>Sensoren oben</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">334</span>
+                  </th>
+                  <td>Überlaufsensoren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">335</span>
+                  </th>
+                  <td>Sensoren unten</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">336</span>
+                  </th>
+                  <td>Auszahlsensoren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">337</span>
+                  </th>
+                  <td>Münzprüfersensoren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">340</span>
+                  </th>
+                  <td>ROM-Test</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">450</span>
+                  </th>
+                  <td>PTB-Schnittstelle</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">455</span>
+                  </th>
+                  <td>Statistik / Schnellspiel</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">500</span>
+                  </th>
+                  <td>Münzannahme gesperrt ab 1,-DM</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">501</span>
+                  </th>
+                  <td>Annahmeengpass: 5 Cent</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">502</span>
+                  </th>
+                  <td>Annahmeengpass: 10 Cent</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">503</span>
+                  </th>
+                  <td>Annahmeengpass: 50 Cent</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">504</span>
+                  </th>
+                  <td>Annahmeengpass: 1 Euro</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">505</span>
+                  </th>
+                  <td>Annahmeengpass: 2 Euro</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">507</span>
+                  </th>
+                  <td>Euro-/DM-Anzeige</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">510</span>
+                  </th>
+                  <td>Einstellen der Animationsmelodie</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">520</span>
+                  </th>
+                  <td>Weniger Akustik</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">521</span>
+                  </th>
+                  <td>Keine Sprachausgabe für Zahlen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">522</span>
+                  </th>
+                  <td>Weniger Sprache / keine Sprachansagen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">523</span>
+                  </th>
+                  <td>Keine Akustik im Standby</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">530</span>
+                  </th>
+                  <td>Ohne Standby-Lichtspiel</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">531</span>
+                  </th>
+                  <td>Kurze Risikospielzeit / gedimmte Lampen aus</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">532</span>
+                  </th>
+                  <td>Keine Auszahlanimation</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">533</span>
+                  </th>
+                  <td>Ohne U-Spiele</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">540</span>
+                  </th>
+                  <td>Spielzähler: Nein = 0</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">551</span>
+                  </th>
+                  <td>Spielzähler einschalten</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">570</span>
+                  </th>
+                  <td>Banknotenannahme; bei leeren Röhren / ab 130,-DM in Röhren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">571</span>
+                  </th>
+                  <td>Banknotenannahme ab 260,-DM in Röhren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">572</span>
+                  </th>
+                  <td>Banknotenannahme ab 520,-DM in Röhren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">573</span>
+                  </th>
+                  <td>5,-DM Rückzahlung bei Banknotenannahme</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">574</span>
+                  </th>
+                  <td>Banknotenprüferfreigabe nach Handauffüllung der Röhren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">575</span>
+                  </th>
+                  <td>Gesteuerte Auszahlung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">586</span>
+                  </th>
+                  <td>100,-DM Banknoten annehmen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">587</span>
+                  </th>
+                  <td>Scheine sperren</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">588</span>
+                  </th>
+                  <td>Eingeschränkter Betrieb auf Solo-Perfekt</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">589</span>
+                  </th>
+                  <td>Reststapel</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">590</span>
+                  </th>
+                  <td>Überwachung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">591 - 593</span>
+                  </th>
+                  <td>10,-DM, 20,-DM und 50,-DM Banknoten annehmen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">594</span>
+                  </th>
+                  <td>Flexible Einstellung Maximalpegel bzw. Kassenüberlauf</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">595 - 599</span>
+                  </th>
+                  <td>10Pf, 50Pf, 1,-DM, 2,-DM, 5,-DM Münzen annehmen</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">600</span>
+                  </th>
+                  <td>Wirtespeicheranzeige</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">601</span>
+                  </th>
+                  <td>Wirtespeicherlöschung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">602</span>
+                  </th>
+                  <td>Nachfüllspeicheranzeige</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">603</span>
+                  </th>
+                  <td>Nachfüllspeicherlöschung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">610</span>
+                  </th>
+                  <td>Aktionsspiel</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">611</span>
+                  </th>
+                  <td>Zeitlimit für Aktionsspiel</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">681</span>
+                  </th>
+                  <td>Dispenser: normale Auszahlung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">682</span>
+                  </th>
+                  <td>Dispenser: minimaler Münzvorrat</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">683</span>
+                  </th>
+                  <td>Dispenser: maximaler Inhalt</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">684</span>
+                  </th>
+                  <td>Dispenser: Fehleranzeige</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">685</span>
+                  </th>
+                  <td>Dispenser: Transportsicherung</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">686</span>
+                  </th>
+                  <td>Dispenser: Magazin auf/ab</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">687</span>
+                  </th>
+                  <td>Dispenser: Schieber</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">688</span>
+                  </th>
+                  <td>Dispenser: Schieber manuell</td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">
+                    <span class="lcd-screen lcd-screen-code">689</span>
+                  </th>
+                  <td>Dispenser: Lift fahren</td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
-    </div>
-  </main>
-<footer class="footer">
+    </main>
+    <footer class="footer">
   <div class="container">
     <p class="text-body-secondary">2024-2026 Automatenunsinn</p>
-    <p class="small text-body-secondary mt-3">Dieses Program ist freie Software; In den <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
-    <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a> nachlesen.
-    Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der
-    MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.</p>
+    <p class="small text-body-secondary mt-3">
+      Dieses Program ist freie Software; In den
+      <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
+      <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a>
+      nachlesen. Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.
+    </p>
     <p class="small text-body-secondary">Alle auf dieser Website verwendeten Markennamen werden lediglich informativ und für Bezeichnungszwecke verwendet.</p>
-    <p class="small text-body-secondary">Discord: <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a></p>
-    <p class="small text-body-secondary">Impressum: <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a></p>
+    <p class="small text-body-secondary">
+      Discord:
+      <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a>
+    </p>
+    <p class="small text-body-secondary">
+      Impressum:
+      <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a>
+    </p>
   </div>
-</footer></body>
+</footer>
 
+  </body>
 </html>

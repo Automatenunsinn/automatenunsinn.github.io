@@ -1,8 +1,8 @@
-<!DOCTYPE html>
-<html lang="de">
 
-<head>
-<meta name="color-scheme" content="dark light">
+<!doctype html>
+<html lang="de">
+  <head>
+<meta name="color-scheme" content="dark light" />
 <script>
   (function () {
     var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
@@ -19,22 +19,26 @@
 </script>
 
 <script type="importmap">{"imports":{"crc":"./vendor/crc.js","crypto-js/core":"./vendor/crypto-core.js","crypto-js/md5":"./vendor/crypto-md5.js","events":"./vendor/events.js","intel-hex":"./vendor/intel-hex.js","jquery":"./vendor/jquery.js","papaparse":"./vendor/papaparse.js","stk500":"./vendor/stk500.js","stk500/lib/statics":"./vendor/stk500-statics.js","buffer":"./vendor/buffer.js"}}</script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ADP Freischaltcode Rechner - Automatenunsinn</title>
-  <meta name="description" content="Kostenloser Online-Rechner zur Generierung von Freischaltcodes für ADP/Merkur Spielautomaten (Walzen- und Bildschirmgeräte).">
-  <meta name="keywords" content="ADP, Merkur, Freischaltcode, Rechner, Generator, Spielautomat, Walzengeräte, Bildschirmgeräte">
-  <meta property="og:title" content="ADP Freischaltcode Rechner - Automatenunsinn">
-  <meta property="og:description" content="Kostenloser Online-Rechner zur Generierung von Freischaltcodes für ADP/Merkur Spielautomaten (Walzen- und Bildschirmgeräte).">
-  <meta property="og:type" content="website">
+  <meta name="description" content="Kostenloser Online-Rechner zur Generierung von Freischaltcodes für ADP/Merkur Spielautomaten (Walzen- und Bildschirmgeräte)." />
   
-  <meta property="og:url" content="https://automatenunsinn.github.io/zl.html">
-  <link rel="canonical" href="https://automatenunsinn.github.io/zl.html">
+  <meta name="keywords" content="ADP, Merkur, Freischaltcode, Rechner, Generator, Spielautomat, Walzengeräte, Bildschirmgeräte" />
   
-  <link rel="stylesheet" href="style.css">
+  <meta property="og:title" content="ADP Freischaltcode Rechner - Automatenunsinn" />
+  <meta property="og:description" content="Kostenloser Online-Rechner zur Generierung von Freischaltcodes für ADP/Merkur Spielautomaten (Walzen- und Bildschirmgeräte)." />
+  <meta property="og:type" content="website" />
   
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <script type="module" src="zl.js" defer></script>
+  <meta property="og:url" content="https://automatenunsinn.github.io/zl.html" />
+  <link rel="canonical" href="https://automatenunsinn.github.io/zl.html" />
+  
+  <link rel="stylesheet" href="style.css" />
+  
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  
+  <script type="module" src="zl.js"></script>
+  
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -63,76 +67,81 @@
       "applicationCategory": "UtilitiesApplication"
     }
   </script>
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json" />
 </head>
 
 
-<body>
-  <main class="container">
-    <div class="card border-secondary shadow-lg">
-      <div class="card-body">
-        <h1 style="background-color: firebrick;color: white;border: ridge darkred;padding: 1em;font-weight: bold;">Code / NEU</h1>
-        <h2>Testprogramme</h2>
-        <h3>Info</h3>
-        <div class="mb-3" style="background-color: lightgray;color: black;border: ridge gray;padding: 0.2em;">
-          <label for="machinename" class="form-label">Geräte Name :</label>
-          <input type="text" id="machinename" readonly class="form-control" style="display: inline;width: auto;">
-        </div>
-        <div class="mb-3" style="background-color: lightgray;color: black;border: ridge gray;padding: 0.2em;">
-          <label for="zlNr" class="form-label">Zulassungs-Nr :</label>
-          <input type="tel" inputmode="numeric" name="zlNr" id="zlNr" pattern="\d{9,9}" maxlength="9"
-            placeholder="123456789" class="form-control" style="display: inline;width: auto;">
-        </div>
-        <div class="mb-3">
-          <label for="date" class="form-label">Systemdatum:</label>
-          <input type="date" name="date" id="date" class="form-control">
-          <div class="invalid-feedback">Ungültiges Datum.</div>
-        </div>
-        <div class="mb-3">
-          <select name="version" id="version" class="form-select">
-            <option value="V3">Neuere Geräte</option>
-            <option value="V2">Ältere Geräte</option>
-          </select>
-        </div>
-        <input type="button" value="weiter" onclick="main()" class="btn btn-primary">
-        <br>
-        <br>
-        <h2>Inbetriebnahme</h2>
-        <h3>System</h3>
-        <div class="output card text-bg-primary text-light">
-          <div class="card-header">
-            <h2>Freischaltcode :</h2>
+  <body>
+    <main class="container">
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1 style="background-color: firebrick;color: white;border: ridge darkred;padding: 1em;font-weight: bold;">Code / NEU</h1>
+          <h2>Testprogramme</h2>
+          <h3>Info</h3>
+          <div class="mb-3" style="background-color: lightgray;color: black;border: ridge gray;padding: 0.2em;">
+            <label for="machinename" class="form-label">Geräte Name :</label>
+            <input type="text" id="machinename" readonly class="form-control" style="display: inline;width: auto;" />
           </div>
-          <div class="card-body">
-          <input type="text" name="out" id="out" placeholder="Neuen Code eingeben?"
-            style="letter-spacing: 1em;"
-            class="form-control text-bg-primary text-light"><br>
-          <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-            <a href="index.html" class="btn btn-secondary text-dark">weiter</a>
-            <a href="index.html" class="btn btn-secondary text-dark">Ende</a>
+          <div class="mb-3" style="background-color: lightgray;color: black;border: ridge gray;padding: 0.2em;">
+            <label for="zlNr" class="form-label">Zulassungs-Nr :</label>
+            <input type="tel" inputmode="numeric" name="zlNr" id="zlNr" pattern="\d{9,9}" maxlength="9" placeholder="123456789" class="form-control" style="display: inline;width: auto;" />
           </div>
+          <div class="mb-3">
+            <label for="date" class="form-label">Systemdatum:</label>
+            <input type="date" name="date" id="date" class="form-control" />
+            <div class="invalid-feedback">Ungültiges Datum.</div>
           </div>
+          <div class="mb-3">
+            <select name="version" id="version" class="form-select">
+              <option value="V3">Neuere Geräte</option>
+              <option value="V2">Ältere Geräte</option>
+            </select>
+          </div>
+          <input type="button" value="weiter" onclick="main()" class="btn btn-primary" />
+          <br />
+          <br />
+          <h2>Inbetriebnahme</h2>
+          <h3>System</h3>
+          <div class="output card text-bg-primary text-light">
+            <div class="card-header">
+              <h2>Freischaltcode :</h2>
+            </div>
+            <div class="card-body">
+              <input type="text" name="out" id="out" placeholder="Neuen Code eingeben?" style="letter-spacing: 1em;" class="form-control text-bg-primary text-light" /><br />
+              <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="index.html" class="btn btn-secondary text-dark">weiter</a>
+                <a href="index.html" class="btn btn-secondary text-dark">Ende</a>
+              </div>
+            </div>
+          </div>
+          <br />
+          <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/archive/refs/heads/gh-pages.zip" class="btn btn-info float-end">⤓ Generator Download</a>
+          <br />
+          <br />
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
         </div>
-        <br>
-        <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/archive/refs/heads/gh-pages.zip"
-          class="btn btn-info float-end">⤓ Generator Download</a>
-        <br>
-        <br>
-        <a href="index.html" class="btn btn-secondary">Zurück</a>
       </div>
-    </div>
-  </main>
-<footer class="footer">
+    </main>
+    <footer class="footer">
   <div class="container">
     <p class="text-body-secondary">2024-2026 Automatenunsinn</p>
-    <p class="small text-body-secondary mt-3">Dieses Program ist freie Software; In den <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
-    <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a> nachlesen.
-    Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der
-    MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.</p>
+    <p class="small text-body-secondary mt-3">
+      Dieses Program ist freie Software; In den
+      <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
+      <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a>
+      nachlesen. Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.
+    </p>
     <p class="small text-body-secondary">Alle auf dieser Website verwendeten Markennamen werden lediglich informativ und für Bezeichnungszwecke verwendet.</p>
-    <p class="small text-body-secondary">Discord: <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a></p>
-    <p class="small text-body-secondary">Impressum: <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a></p>
+    <p class="small text-body-secondary">
+      Discord:
+      <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a>
+    </p>
+    <p class="small text-body-secondary">
+      Impressum:
+      <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a>
+    </p>
   </div>
-</footer></body>
+</footer>
 
+  </body>
 </html>

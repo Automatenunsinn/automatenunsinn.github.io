@@ -12,7 +12,6 @@ module.exports = {
             const scripts = { atmega: 'atmega.js', bpatcher: 'bpatcher.js', bw: 'bally.js', dbwrite: 'dbwrite.js', druck: 'druck.js', game: 'game.js', isp: 'isp.js', st25code: 'st25code.js', pt: 'pt.js', readout: 'readout.js', roul: 'roul.js', sound: 'sound.js', soundeditor: 'soundeditor.js', splitter: 'splitter.js', st25date: 'st25date.js', teileliste: 'teileliste.js', tk: 'tk.js', zl: 'zl.js', zlk: 'zlk.js' };
             return scripts[file.replace('.html', '')];
         },
-        defer: true,
         permalink: (data) => {
             const fileName = data.page.inputPath.split('/').pop();
             if (fileName === 'sitemap.xml.njk')
