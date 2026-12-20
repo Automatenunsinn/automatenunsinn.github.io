@@ -12,15 +12,15 @@ describe('ROM byte lanes', () => {
         expect(Array.from(second)).toEqual([0x34, 0xcd]);
     });
 
-    test('truncates mismatched lanes in either order', () => {
+    test('rejects mismatched lanes in either order', () => {
         const short = new Uint8Array([1]);
         const long = new Uint8Array([2, 3]);
-        expect(Array.from(interleaveBytes(short, long))).toEqual([1, 2]);
-        expect(Array.from(interleaveBytes(long, short))).toEqual([2, 1]);
+        expect(() => interleaveBytes(short, long)).toThrow(RangeError);
+        expect(() => interleaveBytes(long, short)).toThrow(RangeError);
     });
 
     test('handles empty lanes and ignores an incomplete final word', () => {
-        expect(interleaveBytes(new Uint8Array(), new Uint8Array([1]))).toHaveLength(0);
+        expect(interleaveBytes(new Uint8Array(), new Uint8Array())).toHaveLength(0);
         expect(deinterleaveBytes(new Uint8Array())).toEqual([new Uint8Array(), new Uint8Array()]);
         expect(deinterleaveBytes(new Uint8Array([1, 2, 3])))
             .toEqual([new Uint8Array([1]), new Uint8Array([2])]);
