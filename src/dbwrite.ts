@@ -1,3 +1,5 @@
+import { resolveConfig } from './dbwrite/firmware.js';
+import { DeviceReplies, sendImage } from './dbwrite/protocol.js';
 import { bytesToHex, toBcd } from './utils/binary.js';
 import { delay } from './utils/async.js';
 import { dumpXcInfo, XcInfo } from './xcfunctions.js';
@@ -35,90 +37,60 @@ let commandBuffer: Uint8Array = convertHexStringToByteArray(KILL_COMMAND_HEX);
 let loaderData: Uint8Array = new Uint8Array();
 let xcData: Uint8Array = new Uint8Array();
 let factoryData: Uint8Array = new Uint8Array();
-let remainingLoaderBytes = 0;
-let remainingXcBytes = 0;
-let remainingFactoryBytes = 0;
 let isFastDB = false;
-let stopUpload = false;
-let currentFactoryReset: FileMappingEntry | null = null;
+let factoryDownloadFailed = false;
 
 // Serial port
 let port: SerialPort | null = null;
 let serialReadLoop: ReturnType<typeof readLoop> | undefined;
 let busy = false;
 
-// Serial status replies can be split across reads (or arrive before the
-// upload function starts waiting), so keep a small protocol buffer/queue.
-let rxPending = new Uint8Array();
-const responseQueue: number[] = [];
-const responseWaiters: Array<{ expected: number | null; resolve: (code: number | null) => void; timer: ReturnType<typeof setTimeout> }> = [];
+const replies = new DeviceReplies();
+let unconfirmed = false;
 
-function waitForDeviceResponse(expected: number | null, timeoutMs: number = 5000): Promise<number | null> {
-    const queued = expected === null ? responseQueue.shift() : responseQueue.indexOf(expected);
-    if (queued !== undefined && queued !== -1) {
-        if (expected !== null) responseQueue.splice(queued as number, 1);
-        return Promise.resolve(expected === null ? queued as number : expected);
-    }
-    return new Promise(resolve => {
-        const timer = setTimeout(() => {
-            const index = responseWaiters.findIndex(waiter => waiter.timer === timer);
-            if (index >= 0) responseWaiters.splice(index, 1);
-            resolve(null);
-        }, timeoutMs);
-        responseWaiters.push({ expected, resolve, timer });
-    });
-}
-
-function notifyDeviceResponse(code: number): void {
-    const waiterIndex = responseWaiters.findIndex(waiter => waiter.expected === null || waiter.expected === code);
-    if (waiterIndex >= 0) {
-        const waiter = responseWaiters.splice(waiterIndex, 1)[0];
-        clearTimeout(waiter.timer);
-        waiter.resolve(code);
+async function waitForStepResponse(description: string): Promise<void> {
+    if (await replies.wait()) {
+        log(description + ': bestätigt.');
     } else {
-        responseQueue.push(code);
-        // Avoid retaining stale replies indefinitely.
-        if (responseQueue.length > 16) responseQueue.shift();
+        unconfirmed = true;
+        log(description + ': keine Antwort nach 15 Sekunden. Fortsetzung ohne Bestätigung.');
     }
 }
 
-async function waitForStepResponse(expected: number, description: string): Promise<boolean> {
-    // Ignore unrelated queued replies (for example the loader's 1B32) and
-    // wait specifically for this step's response.
-    const received = await waitForDeviceResponse(expected, 15000);
-    if (received === null) {
-        log(`${description}: keine Antwort innerhalb von 15 Sekunden.`);
-        return false;
-    } else {
-        // The status byte is emitted before the board has finished applying
-        // the image. Keep the port idle for the full processing window before
-        // beginning another protocol step/transfer.
-        await delay(5000);
-        return received === expected;
+function resetConnection(): void {
+    replies.reset();
+    serialReadLoop = undefined;
+    port = null;
+    const button = document.querySelector<HTMLButtonElement>('#connectBtn');
+    if (button) {
+        button.textContent = 'Verbinden';
+        setButtonState(button, 'default');
     }
+    disableControls('#killBtn, #setTimeBtn, #uploadXcBtn');
+    setStatus('Getrennt...');
 }
 
-// WebSerial exposes baud rate only when opening a port.  Keep the reader
-// running after each reopen and allow the USB UART/device a moment to settle.
+async function clearSignals(device: SerialPort): Promise<void> {
+    try {
+        await device.setSignals?.({ dataTerminalReady: false, requestToSend: false });
+    } catch { /* Optional on some USB UARTs. */ }
+}
+
 async function changeBaudRate(baudRate: number): Promise<void> {
-    if (!port) return;
-    const signalPort = port as SerialPort & { setSignals?: (signals: { dataTerminalReady?: boolean; requestToSend?: boolean }) => Promise<void> };
+    if (!port) throw new Error('Nicht verbunden');
+    const device = port;
     try {
-        if (signalPort.setSignals) {
-            await signalPort.setSignals({ dataTerminalReady: false, requestToSend: false });
-        }
-    } catch (_) { /* optional WebSerial feature */ }
-    await serialReadLoop?.stop();
-    await port.close();
-    await port.open({ baudRate });
-    serialReadLoop = readLoop(port, handleIncoming);
-    try {
-        if (signalPort.setSignals) {
-            await signalPort.setSignals({ dataTerminalReady: false, requestToSend: false });
-        }
-    } catch (_) { /* optional WebSerial feature */ }
-    // Let the adapter settle before sending at the new rate.
-    await delay(150);
+        await clearSignals(device);
+        await serialReadLoop?.stop();
+        await device.close();
+        await device.open({ baudRate });
+        serialReadLoop = readLoop(device, handleIncoming);
+        await clearSignals(device);
+        await delay(150);
+    } catch (error) {
+        resetConnection();
+        throw error;
+    }
 }
 
 function convertHexStringToByteArray(hexString: string): Uint8Array {
@@ -130,10 +102,6 @@ function convertHexStringToByteArray(hexString: string): Uint8Array {
         bytes[i / 2] = parseInt(hexString.substring(i, i + 2), 16);
     }
     return bytes;
-}
-
-function determineDeviceConfig(info: XcInfo) {
-    return info.dbtype.toString(16).padStart(8, '0');
 }
 
 // Log XC info to the log area
@@ -153,16 +121,8 @@ function logXcInfo(info: XcInfo): void {
     log(`MD5: ${info.md5}`);
     log(`CRC32: ${info.crc32}`);
 
-    // Determine device config from XC info
-    const determinedConfig = determineDeviceConfig(info);
-    log(`Geeignete Konfiguration: ${determinedConfig || 'Unbekannt'}`);
-
-    // Check if determined config matches selected config
-    const selectedConfig = getSelectedSize();
-    if (determinedConfig && selectedConfig && determinedConfig.slice(0, 6) !== selectedConfig.slice(0, 6)) {
-        console.warn(`Warnung: Die ausgewählte Konfiguration (${selectedConfig}) stimmt nicht mit der empfohlenen Konfiguration (${determinedConfig}) überein!`);
-        log(`Warnung: Die ausgewählte Konfiguration (${selectedConfig}) stimmt nicht mit der empfohlenen Konfiguration (${determinedConfig}) überein!`);
-    }
+    const config = resolveConfig(info.dbtype, getSelectedSize());
+    log(config ? `Geeignete Konfiguration: ${config}` : 'DB-Typ unbekannt. Gewählte Konfiguration bleibt erhalten.');
 }
 
 // Get currently selected size
@@ -227,15 +187,8 @@ async function loadFactoryResetFile(): Promise<void> {
     }
 
     try {
-        currentFactoryReset = {
-            name: config.displayName,
-            bin: config.factoryFile
-        };
-
-        log(`Lade Factory Reset für: ${currentFactoryReset.name}`);
-
-        // Download factory reset file
-        const factoryUrl = `${BASE_URL}/factory/${currentFactoryReset.bin}`;
+        log(`Lade Factory Reset für: ${config.displayName}`);
+        const factoryUrl = `${BASE_URL}/factory/${config.factoryFile}`;
         const loadedFactory = await loadFileFromUrl(factoryUrl);
         if (!loadedFactory?.length) {
             clearFirmware();
@@ -243,7 +196,8 @@ async function loadFactoryResetFile(): Promise<void> {
             return;
         }
         factoryData = loadedFactory;
-        remainingFactoryBytes = factoryData.length % 64;
+        factoryDownloadFailed = false;
+        updateFullFlashButton();
 
         log(`Factory Reset geladen: ${factoryData.length} Bytes`);
         setStatus('Factory Reset geladen');
@@ -264,23 +218,10 @@ async function loadFactoryResetFile(): Promise<void> {
 
 // Handle incoming data
 function handleIncoming(data: Uint8Array): void {
-    console.log('Incoming data:', data);
-    // Ignore filler bytes, then parse status pairs across arbitrary read chunks.
-    const filtered = data.filter(byte => byte !== 0xFF);
-    if (filtered.length === 0) return;
-    const combined = new Uint8Array(rxPending.length + filtered.length);
-    combined.set(rxPending);
-    combined.set(filtered, rxPending.length);
-    rxPending = combined;
-
-    let offset = 0;
-    while (offset + 1 < rxPending.length) {
-        if (rxPending[offset] !== 0x1B) {
-            offset++;
-            continue;
-        }
-        const code = rxPending[offset + 1];
-        notifyDeviceResponse(code);
+    if (new URLSearchParams(location.search).has('debug')) {
+        console.debug('RX: ' + bytesToHex(data, ' ').toUpperCase());
+    }
+    replies.feed(data, code => {
         if (code in DEVICE_RESPONSES) {
             const msg = "Datenbank meldet: " + DEVICE_RESPONSES[code];
             log(msg);
@@ -288,20 +229,14 @@ function handleIncoming(data: Uint8Array): void {
         } else {
             setStatus(`1B ${code.toString(16).padStart(2, '0').toUpperCase()}`);
         }
-        offset += 2;
-    }
-    rxPending = rxPending.slice(offset);
-    console.debug('RX: ' + bytesToHex(data, ' ').toUpperCase());
+    });
 }
-
-
 
 function clearFirmware(): void {
     loaderData = new Uint8Array();
     factoryData = new Uint8Array();
+    factoryDownloadFailed = false;
     xcData = new Uint8Array();
-    remainingLoaderBytes = remainingFactoryBytes = remainingXcBytes = 0;
-    currentFactoryReset = null;
     isFastDB = false;
     disableControls('#uploadLoaderBtn, #uploadFactoryBtn, #uploadXcBtn, #fullFlashBtn, #setTimeBtn');
     updateProgress(0);
@@ -342,9 +277,6 @@ async function loadSelectedFile(): Promise<void> {
         loaderData = loader;
         factoryData = factory;
         xcData = xc;
-        remainingLoaderBytes = loader.length % 64;
-        remainingFactoryBytes = factory.length % 64;
-        remainingXcBytes = xc.length % 64;
         isFastDB = DB_GROUP_B.has(info.dbtype);
         updateFileInfo(`Loader: ${size} | Datei: ${entry.bin}`);
         setStatus('Dateien geladen');
@@ -359,7 +291,7 @@ async function loadSelectedFile(): Promise<void> {
 }
 
 // Reusable function to load a custom file from user's computer
-async function loadCustomFile(accept: string, onLoad: (file: File, data: Uint8Array) => void): Promise<void> {
+async function loadCustomFile(accept: string, onLoad: (file: File, data: Uint8Array) => void | Promise<void>): Promise<void> {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = accept;
@@ -392,13 +324,8 @@ async function loadCustomFactoryFile(): Promise<void> {
     await loadCustomFile('.xc,.Xc,.XC,.bin', (file, data) => {
         log(`Lade Factory Reset Datei: ${file.name}`);
         factoryData = data;
-        remainingFactoryBytes = factoryData.length % 64;
-
-        // Create a pseudo entry for the custom file
-        currentFactoryReset = {
-            name: file.name,
-            bin: file.name
-        };
+        factoryDownloadFailed = false;
+        updateFullFlashButton();
 
         log(`Factory Reset geladen: ${factoryData.length} Bytes`);
         setStatus('Factory Reset geladen');
@@ -415,80 +342,38 @@ async function loadCustomFactoryFile(): Promise<void> {
     });
 }
 
-// Upload factory reset file to device
-async function uploadFactory(progressOffset: number = 0, totalMax?: number): Promise<boolean> {
-    if (!port || !port.writable) {
-        log('Nicht verbunden...!');
+async function uploadImage(data: Uint8Array, name: string, preambleDelay: number,
+    progressOffset: number, totalMax?: number): Promise<boolean> {
+    if (!port?.writable || !data.length) {
+        log(!port?.writable ? 'Nicht verbunden...!' : `Keine Datei für ${name} geladen!`);
         return false;
     }
-
-    if (factoryData.length === 0) {
-        log('Keine Factory Reset Datei geladen!');
-        return false;
-    }
-
-    log('Uploade Factory Reset...');
-    setStatus('Uploade Factory Reset...');
-
     try {
-        const factoryTotal = factoryData.length;
-        updateProgress(progressOffset, totalMax ?? factoryTotal);
-
-        // Send upload header first
-        const head = commandBuffer.slice(8, 24);
-        const buffer = new Uint8Array(24);
-        buffer.set(head, 0);
-        await writePort(port, buffer, 2);
-
-        // Upload first 256 bytes
-        for (let i = 0; i < 256; i++) {
-            if (stopUpload) {
-                log('Upload abgebrochen...!');
-                return false;
-            }
-            await writePort(port, new Uint8Array([factoryData[i]]), 0);
-            updateProgress(progressOffset + i);
-        }
-
-        // The reference loader waits 100 ms before changing baud, allowing
-        // the board to finish consuming the preamble and emit its status.
-        await delay(100);
-
-        if (isFastDB) await changeBaudRate(115200);
-
-        let num = 256;
-        while (num < factoryTotal - remainingFactoryBytes) {
-            if (stopUpload) {
-                log('Upload abgebrochen...!');
-                return false;
-            }
-            await writePort(port, factoryData.slice(num, num + 64), 0);
-            await delay(5);
-            updateProgress(progressOffset + num);
-            num += 64;
-        }
-
-        if (remainingFactoryBytes > 0) {
-            await writePort(port, factoryData.slice(num, num + remainingFactoryBytes), 0);
-        }
-        updateProgress(progressOffset + num + remainingFactoryBytes);
-
-        // Return to the response baud rate immediately after the final byte.
-        if (isFastDB) await changeBaudRate(57600);
-
-        await waitForStepResponse(0x33, 'Factory Reset');
-
-        log('Factory Reset Upload fertig...!');
-        setStatus('Factory Reset hochgeladen');
-
+        log(`Uploade ${name}...`);
+        setStatus(`Uploade ${name}...`);
+        updateProgress(progressOffset, totalMax ?? data.length);
+        const header = new Uint8Array(24);
+        header.set(commandBuffer.slice(8, 24));
+        replies.begin(0x33);
+        await sendImage(port, header, data, preambleDelay,
+            sent => updateProgress(progressOffset + sent), isFastDB ? changeBaudRate : undefined);
+        log(`${name} gesendet.`);
+        await waitForStepResponse(name);
         return true;
-    } catch (e) {
-        log('Factory Reset Upload Fehler: ' + e);
+    } catch (error) {
+        log(`${name} Upload Fehler: ${error}`);
         return false;
     }
 }
 
-// Upload loader to device
+function uploadFactory(offset = 0, max?: number): Promise<boolean> {
+    return uploadImage(factoryData, 'Factory Reset', 100, offset, max);
+}
+
+function uploadXc(offset = 0, max?: number): Promise<boolean> {
+    return uploadImage(xcData, 'XC', 20, offset, max);
+}
+
 async function uploadLoader(progressOffset: number = 0, totalMax?: number): Promise<boolean> {
     if (!port || !port.writable) {
         log('Nicht verbunden...!');
@@ -506,23 +391,12 @@ async function uploadLoader(progressOffset: number = 0, totalMax?: number): Prom
     try {
         const total = loaderData.length;
         updateProgress(progressOffset, totalMax ?? total);
-        stopUpload = false;
 
-        let num = 0;
-        while (num < total - remainingLoaderBytes) {
-            if (stopUpload) {
-                log('Upload abgebrochen...!');
-                return false;
-            }
-            await writePort(port, loaderData.slice(num, num + 64), 0);
-            updateProgress(progressOffset + num);
-            num += 64;
+        for (let i = 0; i < total; i += 64) {
+            const block = loaderData.subarray(i, i + 64);
+            await writePort(port, block, 0);
+            updateProgress(progressOffset + i + block.length);
         }
-
-        if (remainingLoaderBytes > 0) {
-            await writePort(port, loaderData.slice(num, num + remainingLoaderBytes), 0);
-        }
-        updateProgress(progressOffset + num + remainingLoaderBytes);
 
         log('Loader Upload fertig...!');
         setStatus('Loader hochgeladen');
@@ -586,13 +460,10 @@ async function setTime(date: Date): Promise<boolean> {
         }
         numArray[23] = s;
 
+        replies.begin(0x31);
         await writePort(port, numArray, 2);
-
-        log(`Zeit gesetzt: ${date.toLocaleDateString('de-DE')} ${date.toLocaleTimeString('de-DE')}`);
-        setStatus('Zeit gesetzt');
-
-        await waitForStepResponse(0x31, 'Zeit setzen');
-
+        log(`Zeit gesendet: ${date.toLocaleDateString('de-DE')} ${date.toLocaleTimeString('de-DE')}`);
+        await waitForStepResponse('Zeit setzen');
         return true;
     } catch (e) {
         log('Fehler beim Setzen der Zeit: ' + e);
@@ -610,85 +481,10 @@ async function setTimeFromDOM(): Promise<boolean> {
     return result;
 }
 
-// Upload XC file to device
-async function uploadXc(progressOffset: number = 0, totalMax?: number): Promise<boolean> {
-    if (!port || !port.writable) {
-        log('Nicht verbunden...!');
-        return false;
-    }
-
-    if (xcData.length === 0) {
-        log('Keine XC-Datei geladen!');
-        return false;
-    }
-
-    log('Uploade XC-Datei...');
-    setStatus('Uploade XC-Datei...');
-
-    try {
-        // Send upload header first
-        const head = commandBuffer.slice(8, 24);
-        const buffer = new Uint8Array(24);
-        buffer.set(head, 0);
-        await writePort(port, buffer, 2);
-
-        const total = xcData.length;
-        updateProgress(progressOffset, totalMax ?? total);
-        stopUpload = false;
-
-        // Upload first 256 bytes
-        for (let i = 0; i < 256; i++) {
-            if (stopUpload) {
-                log('Upload abgebrochen...!');
-                return false;
-            }
-            await writePort(port, new Uint8Array([xcData[i]]), 0);
-            updateProgress(progressOffset + i);
-        }
-
-        await delay(20);
-
-        if (isFastDB) await changeBaudRate(115200);
-
-        let num = 256;
-        while (num < total - remainingXcBytes) {
-            if (stopUpload) {
-                log('Upload abgebrochen...!');
-                return false;
-            }
-            await writePort(port, xcData.slice(num, num + 64), 0);
-            // Keep a short inter-block gap so the loader's polling loop and
-            // USB-UART FIFO cannot overrun during long XC images.
-            await delay(5);
-            updateProgress(progressOffset + num);
-            num += 64;
-        }
-
-        if (remainingXcBytes > 0) {
-            await writePort(port, xcData.slice(num, num + remainingXcBytes), 0);
-        }
-        updateProgress(progressOffset + num + remainingXcBytes);
-
-        // Return before waiting for the device's status/error response.
-        if (isFastDB) await changeBaudRate(57600);
-
-        log('XC Upload fertig...!');
-        setStatus('XC hochgeladen');
-
-        const ok = await waitForStepResponse(0x33, 'XC Upload');
-        if (!ok) {
-            log('XC Upload fehlgeschlagen: DB hat kein OK gemeldet.');
-        }
-        return ok;
-    } catch (e) {
-        log('XC Upload Fehler: ' + e);
-        return false;
-    }
-}
-
 async function runExclusive(transfer: () => Promise<unknown>): Promise<void> {
     if (busy) return;
     busy = true;
+    unconfirmed = false;
     const restoreKill = transfer === connect ? () => {} : disableControls('#killBtn');
     const restoreFileControls = disableControls(
         '#connectBtn, #fileSelect, #sizeSelector input, #loadFileBtn, #loadCustomXcBtn, ' +
@@ -697,10 +493,16 @@ async function runExclusive(transfer: () => Promise<unknown>): Promise<void> {
     try {
         await transfer();
     } finally {
+        replies.reset();
         busy = false;
         restoreFileControls();
-        restoreKill();
+        if (port) restoreKill();
     }
+}
+
+function updateFullFlashButton(): void {
+    const button = document.querySelector<HTMLButtonElement>('#fullFlashBtn');
+    if (button) button.disabled = !loaderData.length || !xcData.length || factoryDownloadFailed;
 }
 
 // Full flash workflow: loader -> time -> [factory reset] -> xc
@@ -710,6 +512,10 @@ async function fullFlash(): Promise<void> {
         return;
     }
 
+    if (factoryDownloadFailed) {
+        log('Factory Reset konnte nicht geladen werden.');
+        return;
+    }
     if (loaderData.length === 0 || xcData.length === 0) {
         log('Keine Dateien geladen!');
         return;
@@ -731,11 +537,12 @@ async function fullFlash(): Promise<void> {
 
     // Step 2: Set time
     const timeOk = await setTime(getSelectedDate());
-    enableUiAfterTimeSet();
     if (!timeOk) {
         log('Flash-Vorgang abgebrochen: Zeit setzen fehlgeschlagen');
         return;
     }
+
+    enableUiAfterTimeSet();
 
     // Step 3: Upload factory reset if selected
     if (factoryData.length > 0) {
@@ -759,8 +566,9 @@ async function fullFlash(): Promise<void> {
         return;
     }
 
-    log('Kompletter Flash-Vorgang abgeschlossen!');
-    setStatus('Fertig!');
+    const result = unconfirmed ? 'Flash-Vorgang gesendet, Bestätigung unvollständig.' : 'Kompletter Flash-Vorgang abgeschlossen!';
+    log(result);
+    setStatus(result);
 }
 
 // Connect to serial port
@@ -769,21 +577,12 @@ async function connect(): Promise<void> {
 
     try {
         if (port) {
-            await serialReadLoop?.stop();
-            await port.close();
-            serialReadLoop = undefined;
-            port = null;
-
-            if (connectBtn) {
-                connectBtn.textContent = 'Verbinden';
-                setButtonState(connectBtn, 'default');
+            try {
+                await serialReadLoop?.stop();
+                await port.close();
+            } finally {
+                resetConnection();
             }
-
-            // Disable kill button when disconnected
-            const killBtn = document.getElementById('killBtn') as HTMLButtonElement | null;
-            if (killBtn) killBtn.disabled = true;
-
-            setStatus('Getrennt...');
             return;
         }
 
@@ -812,137 +611,68 @@ async function connect(): Promise<void> {
     }
 }
 
+function selectModule(id: string): void {
+    clearFirmware();
+    const radio = document.querySelector<HTMLInputElement>('#size' + id);
+    if (radio) radio.checked = true;
+    const input = document.querySelector<HTMLInputElement>('#fileSelect');
+    if (input) input.value = '';
+    populateFileSelect();
+    const db = document.getElementById('db');
+    db?.classList.remove(...Object.keys(deviceConfig).map(key => 'db-' + key));
+    db?.classList.add('db-' + id);
+}
 
-
-// Load custom XC file from user's computer
 async function loadCustomXcFile(): Promise<void> {
-    // Set progress bar to idle state
-    updateProgress(0);
-    
     await loadCustomFile('.xc,.Xc,.XC,.bin', async (file, data) => {
-        xcData = new Uint8Array();
-        remainingXcBytes = 0;
-        isFastDB = false;
+        const info = dumpXcInfo(data);
+        if (!info) throw new Error('Datei zu klein für XC-Format!');
+        const selected = getSelectedSize();
+        const id = resolveConfig(info.dbtype, selected);
+        if (id && id !== selected) selectModule(id);
+
         disableControls('#fullFlashBtn, #uploadXcBtn');
-        updateFileInfo('_');
+        updateProgress(0);
         log(`Lade Datei: ${file.name}`);
+        logXcInfo(info);
+        xcData = data;
+        isFastDB = DB_GROUP_B.has(info.dbtype);
+        updateFileInfo(`Eigene Datei: ${file.name}`);
+        setStatus('XC-Datei geladen');
 
-        // Check header
-        if (data.length <= 0x100) {
-            throw new Error('Datei zu klein für XC-Format!');
-        }
-
-        // Dump XC file info
-        const xcInfo = dumpXcInfo(data);
-        if (xcInfo) {
-            const determinedConfig = determineDeviceConfig(xcInfo);
-            if (deviceConfig[determinedConfig] && determinedConfig !== getSelectedSize()
-                && (!loaderData.length || !factoryData.length)) {
-                clearFirmware();
-            }
-            // Set isFastDB based on dbtype (Group B types are fast, Group A are slow)
-            const isGroupA = DB_GROUP_A.has(xcInfo.dbtype);
-            const isGroupB = DB_GROUP_B.has(xcInfo.dbtype);
-
-            if (isGroupB) {
-                isFastDB = true;
-            } else if (isGroupA) {
-                isFastDB = false;
-            } else {
-                isFastDB = false;
-                console.warn(`Unbekannter DB Typ: ${xcInfo.dbtype}`);
-            }
-
-            xcData = data;
-            remainingXcBytes = xcData.length % 64;
-
-            log(`XC-Datei geladen: ${xcData.length} Bytes`);
-            logXcInfo(xcInfo);
-            log(`Gruppe: ${isGroupA ? 'A (langsam)' : 'B (schnell)'}`);
-
-            updateFileInfo(`Eigene Datei: ${file.name}`);
-            setStatus('XC-Datei geladen');
-
-            // Check if no loader or factory files have been loaded before
-            if (loaderData.length === 0 || factoryData.length === 0) {
-                if (determinedConfig && deviceConfig[determinedConfig]) {
-                    log(`Bestimmte Gerätekonfiguration: ${determinedConfig}`);
-
-                    const config = deviceConfig[determinedConfig];
-
-                    // Load loader file if not already loaded
-                    if (loaderData.length === 0) {
-                        log('Lade passenden Loader...');
-                        const loaderUrl = `${BASE_URL}/loader/${config.loaderFile}`;
-                        const loadedLoader = await loadFileFromUrl(loaderUrl);
-                        if (loadedLoader?.length) {
-                            loaderData = loadedLoader;
-                            remainingLoaderBytes = loaderData.length % 64;
-                            log(`Loader geladen: ${loaderData.length} Bytes`);
-
-                            const loaderInfo = document.getElementById('loaderInfo') as HTMLElement | null;
-                            if (loaderInfo) {
-                                loaderInfo.textContent = `Automatisch basierend auf XC-Datei: ${config.displayName}`;
-                            }
-                        } else {
-                            throw new Error('Fehler beim Laden des passenden Loaders!');
-                        }
-                    }
-
-                    // Load factory reset file if not already loaded and available
-                    if (factoryData.length === 0 && config.factoryFile) {
-                        log('Lade passendes Factory Reset...');
-                        const factoryUrl = `${BASE_URL}/factory/${config.factoryFile}`;
-                        const loadedFactory = await loadFileFromUrl(factoryUrl);
-                        if (loadedFactory?.length) {
-                            factoryData = loadedFactory;
-                            remainingFactoryBytes = factoryData.length % 64;
-                            currentFactoryReset = {
-                                name: config.displayName,
-                                bin: config.factoryFile
-                            };
-                            log(`Factory Reset geladen: ${factoryData.length} Bytes`);
-
-                            const factoryInfo = document.getElementById('factoryInfo') as HTMLElement | null;
-                            if (factoryInfo) {
-                                factoryInfo.textContent = `Automatisch basierend auf XC-Datei: ${config.displayName}`;
-                            }
-
-                            // Enable factory upload button
-                            const uploadFactoryBtn = document.getElementById('uploadFactoryBtn') as HTMLButtonElement | null;
-                            if (uploadFactoryBtn) uploadFactoryBtn.disabled = false;
-                        } else {
-                            throw new Error('Fehler beim Laden des passenden Factory Resets!');
-                        }
-                    }
-
-                    // Update the selected size radio button to match determined config
-                    const radioBtn = document.querySelector(`input[name="size"][value="${determinedConfig}"]`) as HTMLInputElement | null;
-                    if (radioBtn) {
-                        radioBtn.checked = true;
-                        populateFileSelect();
-                    // Also update the DB element class
-                    const dbElement = document.getElementById('db');
-                    if (dbElement) {
-                        const sizeClasses = Object.keys(deviceConfig);
-                        sizeClasses.forEach(cls => {
-                            dbElement.classList.remove(`db-${cls}`);
-                        });
-                        dbElement.classList.add(`db-${determinedConfig}`);
-                    }
-                    }
+        // Missing metadata must still allow manually supplied files offline.
+        if (id) {
+            const config = deviceConfig[id];
+            if (!loaderData.length) {
+                const loader = await loadFileFromUrl(`${BASE_URL}/loader/${config.loaderFile}`);
+                if (loader?.length) {
+                    loaderData = loader;
+                    const label = document.getElementById('loaderInfo');
+                    if (label) label.textContent = `Automatisch basierend auf XC-Datei: ${config.displayName}`;
+                    log(`Loader geladen: ${loader.length} Bytes`);
+                } else {
+                    log('Loader konnte nicht geladen werden. Bitte eigenen Loader auswählen.');
                 }
             }
-
-            // Enable buttons
-            const uploadLoaderBtn = document.getElementById('uploadLoaderBtn') as HTMLButtonElement | null;
-            const fullFlashBtn = document.getElementById('fullFlashBtn') as HTMLButtonElement | null;
-
-            if (uploadLoaderBtn) uploadLoaderBtn.disabled = !loaderData.length;
-            if (fullFlashBtn) fullFlashBtn.disabled = !loaderData.length;
-        } else {
-            throw new Error('Header kaputt oder falscher Dateityp...!');
+            if (!factoryData.length && config.factoryFile) {
+                const factory = await loadFileFromUrl(`${BASE_URL}/factory/${config.factoryFile}`);
+                if (factory?.length) {
+                    factoryData = factory;
+                    factoryDownloadFailed = false;
+                    const label = document.getElementById('factoryInfo');
+                    if (label) label.textContent = `Automatisch basierend auf XC-Datei: ${config.displayName}`;
+                    log(`Factory Reset geladen: ${factory.length} Bytes`);
+                    const button = document.querySelector<HTMLButtonElement>('#uploadFactoryBtn');
+                    if (button) button.disabled = false;
+                } else {
+                    factoryDownloadFailed = true;
+                    log('Factory Reset fehlt. Bitte eigene Datei auswählen oder die Schritte einzeln ausführen.');
+                }
+            }
         }
+        const button = document.querySelector<HTMLButtonElement>('#uploadLoaderBtn');
+        if (button) button.disabled = !loaderData.length;
+        updateFullFlashButton();
     });
 }
 
@@ -954,7 +684,6 @@ async function loadCustomLoaderFile(): Promise<void> {
     await loadCustomFile('.xc,.Xc,.XC,.bin', (file, data) => {
         log(`Lade Loader: ${file.name}`);
         loaderData = data;
-        remainingLoaderBytes = loaderData.length % 64;
 
         log(`Loader geladen: ${loaderData.length} Bytes`);
         setStatus('Loader geladen');
@@ -964,8 +693,7 @@ async function loadCustomLoaderFile(): Promise<void> {
             loaderInfo.textContent = `Eigener Loader: ${file.name} (${loaderData.length} Bytes)`;
         }
 
-        const fullFlashBtn = document.querySelector<HTMLButtonElement>('#fullFlashBtn');
-        if (fullFlashBtn) fullFlashBtn.disabled = !xcData.length;
+        updateFullFlashButton();
         // Enable upload button
         const uploadLoaderBtn = document.getElementById('uploadLoaderBtn') as HTMLButtonElement | null;
         if (uploadLoaderBtn) uploadLoaderBtn.disabled = false;
@@ -976,7 +704,6 @@ async function loadCustomLoaderFile(): Promise<void> {
 function resetLoader(): void {
     disableControls('#uploadLoaderBtn, #fullFlashBtn, #setTimeBtn, #uploadXcBtn');
     loaderData = new Uint8Array();
-    remainingLoaderBytes = 0;
 
     const loaderInfo = document.getElementById('loaderInfo') as HTMLElement | null;
     if (loaderInfo) {
@@ -1086,34 +813,13 @@ if (typeof window !== 'undefined') {
         document.getElementById('fullFlashBtn')?.addEventListener('click', () => runExclusive(fullFlash));
         document.getElementById('killBtn')?.addEventListener('click', () => runExclusive(sendKillCommand));
 
-
-
-        // Function to change db element class to match selected size
-        function changeDbSizeClass(selectedSize: string): void {
-            const dbElement = document.getElementById('db');
-            if (dbElement) {
-                // Remove all existing size classes
-                const sizeClasses = Object.keys(deviceConfig);
-                sizeClasses.forEach(cls => {
-                    dbElement.classList.remove(`db-${cls}`);
-                });
-                // Add new size class with "db-" prefix to make it valid CSS
-                dbElement.classList.add(`db-${selectedSize}`);
-            }
-        }
-
         // Size radio buttons - update file dropdown when size changes
         const sizeSelector = document.getElementById('sizeSelector');
         if (sizeSelector) {
             sizeSelector.addEventListener('change', (e) => {
                 if (e.target && (e.target as HTMLInputElement).name === 'size') {
                     const selectedSize = (e.target as HTMLInputElement).value;
-                    clearFirmware();
-                    const input = document.querySelector<HTMLInputElement>('#fileSelect');
-                    if (input) input.value = '';
-                    populateFileSelect();
-                    // Change db element class to match selected size
-                    changeDbSizeClass(selectedSize);
+                    selectModule(selectedSize);
                 }
             });
         }

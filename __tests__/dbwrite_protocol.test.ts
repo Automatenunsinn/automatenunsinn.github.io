@@ -1,0 +1,48 @@
+import { DeviceReplies } from '../src/dbwrite/protocol';
+import { resolveConfig } from '../src/dbwrite/firmware';
+
+test('loader selection compares three bytes and respects the selected variant', () => {
+    expect(resolveConfig(0x31415902, '31415926')).toBe('31415926');
+    expect(resolveConfig(0x31415926, '31415900')).toBe('31415900');
+    expect(resolveConfig(0x61647003, '31415900')).toBe('61647000');
+    expect(resolveConfig(0x53746c02, '31415900')).toBe('53746c00');
+    expect(resolveConfig(0, '31415900')).toBeUndefined();
+});
+
+describe('device replies', () => {
+    beforeEach(() => { jest.useFakeTimers(); });
+    afterEach(() => { jest.useRealTimers(); });
+
+    test('split early response survives until wait and retains processing delay', async () => {
+        const replies = new DeviceReplies();
+        const report = jest.fn();
+        replies.begin(0x33);
+        replies.feed(Uint8Array.of(0x1b, 0x32, 0x1b), report);
+        replies.feed(Uint8Array.of(0xff, 0x33), report);
+        const result = replies.wait();
+        await jest.advanceTimersByTimeAsync(5000);
+        expect(await result).toBe(true);
+        expect(report.mock.calls).toEqual([[0x32], [0x33]]);
+    });
+
+    test('no queued or partial reply crosses a command boundary', async () => {
+        const replies = new DeviceReplies();
+        replies.begin(0x33);
+        replies.feed(Uint8Array.of(0x1b, 0x33, 0x1b), jest.fn());
+        replies.begin(0x33);
+        replies.feed(Uint8Array.of(0x33, 0x1b, 0x32), jest.fn());
+        const result = replies.wait();
+        await jest.advanceTimersByTimeAsync(15000);
+        expect(await result).toBe(false);
+    });
+
+    test('a reply during wait cancels the timeout', async () => {
+        const replies = new DeviceReplies();
+        replies.begin(0x31);
+        const result = replies.wait();
+        replies.feed(Uint8Array.of(0x1b, 0x31), jest.fn());
+        await jest.advanceTimersByTimeAsync(5000);
+        expect(await result).toBe(true);
+        expect(jest.getTimerCount()).toBe(0);
+    });
+});

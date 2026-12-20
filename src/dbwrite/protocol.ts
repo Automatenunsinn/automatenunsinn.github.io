@@ -1,0 +1,76 @@
+import { delay } from '../utils/async.js';
+import { writePort } from '../utils/serial.js';
+import type { SerialPort } from '../types/webserial.js';
+
+// Only one command is active. Keep an early reply until the write completes,
+// including across a baud switch, but never carry it into the next command.
+export class DeviceReplies {
+    private escape = false;
+    private expected?: number;
+    private received = false;
+    private finish?: (received: boolean) => void;
+
+    reset(): void {
+        this.finish?.(false);
+        this.escape = false;
+        this.expected = undefined;
+        this.received = false;
+    }
+
+    begin(code: number): void {
+        this.reset();
+        this.expected = code;
+    }
+
+    feed(data: Uint8Array, report: (code: number) => void): void {
+        for (const byte of data) {
+            if (byte === 0xff) continue;
+            if (!this.escape) {
+                this.escape = byte === 0x1b;
+                continue;
+            }
+            this.escape = false;
+            if (byte === this.expected) {
+                this.received = true;
+                this.finish?.(true);
+            }
+            report(byte);
+        }
+    }
+
+    async wait(): Promise<boolean> {
+        const confirmed = this.received || await new Promise<boolean>(resolve => {
+            const timer = setTimeout(() => this.finish?.(false), 15000);
+            this.finish = result => {
+                clearTimeout(timer);
+                this.finish = undefined;
+                resolve(result);
+            };
+        });
+        // The board still needs time to apply a confirmed command. A silent
+        // board already had the full timeout to process it.
+        if (confirmed) await delay(5000);
+        return confirmed;
+    }
+}
+
+export async function sendImage(
+    port: SerialPort, header: Uint8Array, data: Uint8Array, preambleDelay: number,
+    progress: (sent: number) => void, changeRate?: (baud: number) => Promise<void>
+): Promise<void> {
+    await writePort(port, header, 2);
+    for (let i = 0; i < Math.min(256, data.length); i++) {
+        await writePort(port, data.subarray(i, i + 1), 0);
+        progress(i + 1);
+    }
+    await delay(preambleDelay);
+    if (changeRate) await changeRate(115200);
+    for (let i = 256; i < data.length; i += 64) {
+        const block = data.subarray(i, i + 64);
+        await writePort(port, block, 0);
+        // Keep the UART FIFO from overrunning. Switch immediately after a short tail.
+        if (block.length === 64) await delay(5);
+        progress(i + block.length);
+    }
+    if (changeRate) await changeRate(57600);
+}

@@ -5,7 +5,8 @@ import { loadFileFromUrl, writePort } from '../src/utils/serial';
 jest.mock('../src/utils/serial', () => ({
     loadFileFromUrl: jest.fn(), writePort: jest.fn(), readLoop: jest.fn()
 }));
-jest.mock('../src/xcfunctions', () => ({ dumpXcInfo: () => ({ dbtype: 0x31415902 }) }));
+let mockDbtype = 0x31415902;
+jest.mock('../src/xcfunctions', () => ({ dumpXcInfo: () => ({ dbtype: mockDbtype }) }));
 
 const button = (id: string) => document.getElementById(id) as HTMLButtonElement;
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -86,4 +87,88 @@ test('unreadable custom XC clears a previously loaded selection', async () => {
     } finally {
         picker.mockRestore();
     }
+});
+
+async function chooseXc(type: number): Promise<void> {
+    mockDbtype = type;
+    const picker = jest.spyOn(HTMLInputElement.prototype, 'click').mockImplementationOnce(function (this: HTMLInputElement) {
+        Object.defineProperty(this, 'files', { value: [{ name: 'test.xc', arrayBuffer: async () => bytes.buffer }] });
+        this.dispatchEvent(new Event('change'));
+    });
+    try {
+        button('loadCustomXcBtn').click();
+        await settle();
+    } finally {
+        picker.mockRestore();
+        mockDbtype = 0x31415902;
+    }
+}
+
+test('replaces both components on prefix change and retains them for incomplete XC headers', async () => {
+    button('size31415900').click();
+    await chooseXc(0x31415902);
+    download.mockClear();
+    await chooseXc(0x61640302);
+    expect(download.mock.calls).toEqual([
+        [expect.stringMatching(/loader\/61640300.bin$/)],
+        [expect.stringMatching(/factory\/61640302.bin$/)]
+    ]);
+    download.mockClear();
+    await chooseXc(0x61640311);
+    await chooseXc(0);
+    expect(download).not.toHaveBeenCalled();
+    expect(document.querySelector<HTMLInputElement>('#size61640300')!.checked).toBe(true);
+    expect(button('fullFlashBtn').disabled).toBe(false);
+});
+
+test('full flash sends all steps without RX and reports missing confirmations', async () => {
+    await chooseXc(0x31415902);
+    const port = { open: jest.fn(), close: jest.fn(), writable: {} };
+    Object.assign(navigator, { serial: { requestPort: async () => port } });
+    button('connectBtn').click();
+    await settle();
+    jest.mocked(writePort).mockClear();
+    jest.useFakeTimers();
+    try {
+        button('fullFlashBtn').click();
+        await jest.runAllTimersAsync();
+        const writes = jest.mocked(writePort).mock.calls;
+        expect(writes.reduce((sum, [, block]) => sum + block.length, 0)).toBe(3 * bytes.length + 3 * 24);
+        expect(button('logArea').value).toContain('Bestätigung unvollständig');
+    } finally {
+        jest.useRealTimers();
+        button('connectBtn').click();
+        await settle();
+    }
+});
+
+test('failed fast baud reopen allows a fresh connection', async () => {
+    await chooseXc(0x61640302);
+    const open = jest.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('reopen failed'));
+    const port = { open, close: jest.fn(), writable: {} };
+    const requestPort = jest.fn(async () => port);
+    Object.assign(navigator, { serial: { requestPort } });
+    button('connectBtn').click();
+    await settle();
+    button('uploadFactoryBtn').click();
+    await new Promise(resolve => setTimeout(resolve, 200));
+    expect(open).toHaveBeenLastCalledWith({ baudRate: 115200 });
+    expect(button('killBtn').disabled).toBe(true);
+    button('connectBtn').click();
+    await settle();
+    expect(requestPort).toHaveBeenCalledTimes(2);
+    expect(port.close).toHaveBeenCalledTimes(1);
+    button('connectBtn').click();
+    await settle();
+});
+
+test('failed automatic factory download leaves manual uploads available and retries cleanly', async () => {
+    button('size61647000').click();
+    download.mockResolvedValueOnce(bytes).mockResolvedValueOnce(null);
+    await chooseXc(0x31415902);
+    expect(button('fullFlashBtn').disabled).toBe(true);
+    expect(button('uploadLoaderBtn').disabled).toBe(false);
+    expect(button('uploadFactoryBtn').disabled).toBe(true);
+    await chooseXc(0x31415902);
+    expect(button('fullFlashBtn').disabled).toBe(false);
 });
