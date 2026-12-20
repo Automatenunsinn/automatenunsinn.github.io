@@ -319,3 +319,65 @@ test('automatic flash waits for both replies and a quiet second between stages',
         await settle();
     }
 });
+
+async function chooseExtraImage(id: string, data: Uint8Array): Promise<void> {
+    const picker = jest.spyOn(HTMLInputElement.prototype, 'click').mockImplementationOnce(function (this: HTMLInputElement) {
+        Object.defineProperty(this, 'files', { value: [{ name: 'extra.xc', arrayBuffer: async () => data.buffer }] });
+        this.dispatchEvent(new Event('change'));
+    });
+    try {
+        button(id).click();
+        await settle();
+    } finally {
+        picker.mockRestore();
+    }
+}
+
+test('optional Init is sent once between factory and XC and can be removed', async () => {
+    await chooseXc(0x31415902);
+    const init = new Uint8Array(512).fill(0x55);
+    await chooseExtraImage('loadCustomInitBtn', init);
+    expect(button('uploadInitBtn').disabled).toBe(false);
+    const port = { open: jest.fn(), close: jest.fn(), writable: {} };
+    Object.assign(navigator, { serial: { requestPort: async () => port } });
+    button('connectBtn').click();
+    await settle();
+    jest.mocked(writePort).mockClear();
+    const start = button('logArea').value.length;
+    jest.useFakeTimers();
+    try {
+        button('fullFlashBtn').click();
+        expect(button('clearInitBtn').disabled).toBe(true);
+        await jest.runAllTimersAsync();
+        const log = button('logArea').value.slice(start);
+        expect(log).toMatch(/Factory Reset gesendet\.[\s\S]*Init gesendet\.[\s\S]*XC gesendet\./);
+        const wire = Buffer.concat(jest.mocked(writePort).mock.calls.map(([, data]) => data));
+        expect(wire).toHaveLength(4 * bytes.length + 4 * 24);
+        const offset = 2 * bytes.length + 3 * 24;
+        expect(wire.subarray(offset, offset + init.length)).toEqual(Buffer.from(init));
+        button('clearInitBtn').click();
+        expect(button('uploadInitBtn').disabled).toBe(true);
+        expect(button('fullFlashBtn').disabled).toBe(false);
+    } finally {
+        jest.useRealTimers();
+        button('connectBtn').click();
+        await settle();
+    }
+});
+
+test.each(['loadCustomFactoryBtn', 'loadCustomInitBtn'])('%s rejects truncated XC images', async id => {
+    await chooseXc(0x31415902);
+    const start = button('logArea').value.length;
+    await chooseExtraImage(id, new Uint8Array(511));
+    expect(button('logArea').value.slice(start)).toContain('XC-Größe falsch');
+    expect(button('fullFlashBtn').disabled).toBe(true);
+    expect(button('uploadInitBtn').disabled).toBe(true);
+    expect(button('uploadFactoryBtn').disabled).toBe(true);
+});
+
+test('rejects a truncated automatic factory image before full flash', async () => {
+    download.mockResolvedValueOnce(bytes).mockResolvedValueOnce(new Uint8Array(511));
+    await chooseXc(0x31415902);
+    expect(button('fullFlashBtn').disabled).toBe(true);
+    expect(button('uploadFactoryBtn').disabled).toBe(true);
+});

@@ -38,7 +38,9 @@ let commandBuffer: Uint8Array = convertHexStringToByteArray(KILL_COMMAND_HEX);
 let loaderData: Uint8Array = new Uint8Array();
 let xcData: Uint8Array = new Uint8Array();
 let factoryData: Uint8Array = new Uint8Array();
-let isFastDB = false;
+let initData: Uint8Array = new Uint8Array();
+type ImageName = 'Factory Reset' | 'Init' | 'XC';
+const fastImage: Record<ImageName, boolean> = { 'Factory Reset': false, Init: false, XC: false };
 let factoryDownloadFailed = false;
 
 // Serial port
@@ -198,47 +200,47 @@ function populateFileSelect(): void {
     (window as any).fileEntries = fileEntries;
 }
 
-// Load factory reset file based on selected size
-async function loadFactoryResetFile(): Promise<void> {
-    // Set progress bar to idle state
-    updateProgress(0);
-    
-    const selectedSize = getSelectedSize();
-    const config = deviceConfig[selectedSize];
+function setFactory(data: Uint8Array, description: string): void {
+    fastImage['Factory Reset'] = DB_GROUP_B.has(validateXc(data).dbtype);
+    factoryData = data;
+    factoryDownloadFailed = false;
+    const label = document.getElementById('factoryInfo');
+    if (label) label.textContent = description;
+    const button = document.querySelector<HTMLButtonElement>('#uploadFactoryBtn');
+    if (button) button.disabled = false;
+    log(`Factory Reset geladen: ${data.length} Bytes`);
+}
 
-    if (!config || !config.factoryFile) {
+async function loadFactoryResetFile(): Promise<void> {
+    updateProgress(0);
+    const config = deviceConfig[getSelectedSize()];
+    if (!config?.factoryFile) {
         log('Kein Factory Reset für diese Größe verfügbar!');
         return;
     }
-
     try {
-        log(`Lade Factory Reset für: ${config.displayName}`);
-        const factoryUrl = `${BASE_URL}/factory/${config.factoryFile}`;
-        const loadedFactory = await loadFileFromUrl(factoryUrl);
-        if (!loadedFactory?.length) {
-            clearFirmware();
-            log('Fehler beim Laden der Factory Reset Datei!');
-            return;
-        }
-        factoryData = loadedFactory;
-        factoryDownloadFailed = false;
+        const data = await loadFileFromUrl(`${BASE_URL}/factory/${config.factoryFile}`);
+        if (!data) throw new Error('Factory Reset konnte nicht geladen werden.');
+        setFactory(data, `Automatisch basierend auf Größe: ${config.displayName}`);
         updateFullFlashButton();
-
-        log(`Factory Reset geladen: ${factoryData.length} Bytes`);
         setStatus('Factory Reset geladen');
-
-        // Update factory info display
-        const factoryInfo = document.getElementById('factoryInfo') as HTMLElement | null;
-        if (factoryInfo) {
-            factoryInfo.textContent = `Automatisch basierend auf Größe: ${config.displayName}`;
-        }
-
-        // Enable factory upload button
-        const uploadFactoryBtn = document.getElementById('uploadFactoryBtn') as HTMLButtonElement | null;
-        if (uploadFactoryBtn) uploadFactoryBtn.disabled = false;
     } catch (e) {
+        clearFirmware();
         log('Fehler: ' + e);
     }
+}
+
+function setInit(data?: Uint8Array, fileName?: string): void {
+    fastImage.Init = !!data && DB_GROUP_B.has(validateXc(data).dbtype);
+    initData = data ?? new Uint8Array();
+    const label = document.getElementById('initInfo');
+    if (label) label.textContent = data
+        ? `${fileName} (${data.length} Bytes) – nach Factory Reset, vor XC`
+        : 'Keine Datei ausgewählt. Init wird übersprungen.';
+    const upload = document.querySelector<HTMLButtonElement>('#uploadInitBtn');
+    if (upload) upload.disabled = !data;
+    const clear = document.querySelector<HTMLButtonElement>('#clearInitBtn');
+    if (clear) clear.disabled = !data;
 }
 
 // Handle incoming data
@@ -260,9 +262,9 @@ function handleIncoming(data: Uint8Array): void {
 function clearFirmware(): void {
     loaderData = new Uint8Array();
     factoryData = new Uint8Array();
+    setInit();
     factoryDownloadFailed = false;
     xcData = new Uint8Array();
-    isFastDB = false;
     disableControls('#uploadLoaderBtn, #uploadFactoryBtn, #uploadXcBtn, #fullFlashBtn, #setTimeBtn');
     updateProgress(0);
     updateFileInfo('_');
@@ -300,14 +302,14 @@ async function loadSelectedFile(): Promise<void> {
         logXcInfo(info);
 
         loaderData = loader;
-        factoryData = factory;
+        if (factory.length) setFactory(factory, `Automatisch basierend auf Größe: ${config.displayName}`);
         xcData = xc;
-        isFastDB = DB_GROUP_B.has(info.dbtype);
+        fastImage.XC = DB_GROUP_B.has(info.dbtype);
         updateFileInfo(`Loader: ${size} | Datei: ${entry.bin}`);
         setStatus('Dateien geladen');
-        for (const id of ['uploadLoaderBtn', 'fullFlashBtn', 'uploadFactoryBtn']) {
+        for (const id of ['uploadLoaderBtn', 'fullFlashBtn']) {
             const button = document.getElementById(id) as HTMLButtonElement | null;
-            if (button) button.disabled = id === 'uploadFactoryBtn' && !factory.length;
+            if (button) button.disabled = false;
         }
     } catch (error) {
         clearFirmware();
@@ -348,26 +350,22 @@ async function loadCustomFactoryFile(): Promise<void> {
     
     await loadCustomFile('.xc,.Xc,.XC,.bin', (file, data) => {
         log(`Lade Factory Reset Datei: ${file.name}`);
-        factoryData = data;
-        factoryDownloadFailed = false;
+        setFactory(data, `Eigene Datei: ${file.name} (${data.length} Bytes)`);
         updateFullFlashButton();
-
-        log(`Factory Reset geladen: ${factoryData.length} Bytes`);
         setStatus('Factory Reset geladen');
-
-        // Update factory info display
-        const factoryInfo = document.getElementById('factoryInfo') as HTMLElement | null;
-        if (factoryInfo) {
-            factoryInfo.textContent = `Eigene Datei: ${file.name} (${factoryData.length} Bytes)`;
-        }
-
-        // Enable factory upload button
-        const uploadFactoryBtn = document.getElementById('uploadFactoryBtn') as HTMLButtonElement | null;
-        if (uploadFactoryBtn) uploadFactoryBtn.disabled = false;
     });
 }
 
-async function uploadImage(data: Uint8Array, name: 'Factory Reset' | 'XC', preambleDelay: number,
+async function loadCustomInitFile(): Promise<void> {
+    await loadCustomFile('.xc,.Xc,.XC,.bin', (file, data) => {
+        setInit(data, file.name);
+        updateProgress(0);
+        log(`Init geladen: ${file.name} (${data.length} Bytes)`);
+        setStatus('Init geladen');
+    });
+}
+
+async function uploadImage(data: Uint8Array, name: ImageName, preambleDelay: number,
     progressOffset: number, totalMax?: number): Promise<boolean> {
     if (!port?.writable || !data.length) {
         log(!port?.writable ? 'Nicht verbunden...!' : `Keine Datei für ${name} geladen!`);
@@ -379,10 +377,10 @@ async function uploadImage(data: Uint8Array, name: 'Factory Reset' | 'XC', pream
         updateProgress(progressOffset, totalMax ?? data.length);
         const header = new Uint8Array(24);
         header.set(commandBuffer.slice(8, 24));
-        if (name === 'Factory Reset') replies.begin(0x33, 0x32);
+        if (name !== 'XC') replies.begin(0x33, 0x32);
         else replies.begin(0x33);
         await sendImage(port, header, data, preambleDelay,
-            sent => updateProgress(progressOffset + sent), isFastDB ? changeBaudRate : undefined);
+            sent => updateProgress(progressOffset + sent), fastImage[name] ? changeBaudRate : undefined);
         log(`${name} gesendet.`);
         await waitForStepResponse(name);
         return true;
@@ -394,6 +392,10 @@ async function uploadImage(data: Uint8Array, name: 'Factory Reset' | 'XC', pream
 
 function uploadFactory(offset = 0, max?: number): Promise<boolean> {
     return uploadImage(factoryData, 'Factory Reset', 100, offset, max);
+}
+
+function uploadInit(offset = 0, max?: number): Promise<boolean> {
+    return uploadImage(initData, 'Init', 100, offset, max);
 }
 
 function uploadXc(offset = 0, max?: number): Promise<boolean> {
@@ -519,7 +521,8 @@ async function runExclusive(transfer: () => Promise<unknown>): Promise<void> {
     const restoreKill = transfer === connect ? () => {} : disableControls('#killBtn');
     const restoreFileControls = disableControls(
         '#connectBtn, #fileSelect, #sizeSelector input, #loadFileBtn, #loadCustomXcBtn, ' +
-        '#loadCustomLoaderBtn, #resetLoaderBtn, #resetFactoryBtn, #loadCustomFactoryBtn'
+        '#loadCustomLoaderBtn, #resetLoaderBtn, #resetFactoryBtn, #loadCustomFactoryBtn, ' +
+        '#loadCustomInitBtn, #clearInitBtn'
     );
     try {
         await transfer();
@@ -527,6 +530,7 @@ async function runExclusive(transfer: () => Promise<unknown>): Promise<void> {
         replies.reset();
         busy = false;
         restoreFileControls();
+        if (!initData.length) disableControls('#clearInitBtn');
         if (port) restoreKill();
     }
 }
@@ -536,7 +540,7 @@ function updateFullFlashButton(): void {
     if (button) button.disabled = !loaderData.length || !xcData.length || factoryDownloadFailed;
 }
 
-// Full flash workflow: loader -> time -> [factory reset] -> xc
+// Full flash workflow: loader -> time -> [factory reset] -> [init] -> xc
 async function fullFlash(): Promise<void> {
     if (!port || !port.writable) {
         log('Nicht verbunden...!');
@@ -555,7 +559,7 @@ async function fullFlash(): Promise<void> {
     log('Starte kompletten Flash-Vorgang...');
 
     // Calculate total size for progress bar
-    const totalSize = loaderData.length + (factoryData.length > 0 ? factoryData.length : 0) + xcData.length;
+    const totalSize = loaderData.length + factoryData.length + initData.length + xcData.length;
     let currentOffset = 0;
 
     // Step 1: Upload loader
@@ -586,7 +590,16 @@ async function fullFlash(): Promise<void> {
         currentOffset += factoryData.length;
     }
 
-    // Step 4: Upload XC file
+    // Step 4: Optional Init image
+    if (initData.length) {
+        if (!await uploadInit(currentOffset, totalSize)) {
+            log('Flash-Vorgang abgebrochen: Init fehlgeschlagen');
+            return;
+        }
+        currentOffset += initData.length;
+    }
+
+    // Step 5: Upload XC file
     const xcOk = await uploadXc(currentOffset, totalSize);
     if (!xcOk) {
         log('Flash-Vorgang abgebrochen: XC Upload fehlgeschlagen');
@@ -663,7 +676,7 @@ async function loadCustomXcFile(): Promise<void> {
         log(`Lade Datei: ${file.name}`);
         logXcInfo(info);
         xcData = data;
-        isFastDB = DB_GROUP_B.has(info.dbtype);
+        fastImage.XC = DB_GROUP_B.has(info.dbtype);
         updateFileInfo(`Eigene Datei: ${file.name}`);
         setStatus('XC-Datei geladen');
 
@@ -684,13 +697,7 @@ async function loadCustomXcFile(): Promise<void> {
             if (!factoryData.length && config.factoryFile) {
                 const factory = await loadFileFromUrl(`${BASE_URL}/factory/${config.factoryFile}`);
                 if (factory?.length) {
-                    factoryData = factory;
-                    factoryDownloadFailed = false;
-                    const label = document.getElementById('factoryInfo');
-                    if (label) label.textContent = `Automatisch basierend auf XC-Datei: ${config.displayName}`;
-                    log(`Factory Reset geladen: ${factory.length} Bytes`);
-                    const button = document.querySelector<HTMLButtonElement>('#uploadFactoryBtn');
-                    if (button) button.disabled = false;
+                    setFactory(factory, `Automatisch basierend auf XC-Datei: ${config.displayName}`);
                 } else {
                     factoryDownloadFailed = true;
                     log('Factory Reset fehlt. Bitte eigene Datei auswählen oder die Schritte einzeln ausführen.');
@@ -831,6 +838,14 @@ if (typeof window !== 'undefined') {
         // Factory reset buttons
         document.getElementById('resetFactoryBtn')?.addEventListener('click', () => runExclusive(loadFactoryResetFile));
         document.getElementById('loadCustomFactoryBtn')?.addEventListener('click', loadCustomFactoryFile);
+        document.getElementById('loadCustomInitBtn')?.addEventListener('click', loadCustomInitFile);
+        document.getElementById('clearInitBtn')?.addEventListener('click', () => {
+            if (busy) return;
+            setInit();
+            updateProgress(0);
+            setStatus('Init entfernt');
+        });
+        document.getElementById('uploadInitBtn')?.addEventListener('click', () => runExclusive(uploadInit));
         document.getElementById('uploadFactoryBtn')?.addEventListener('click', () => runExclusive(uploadFactory));
 
         // Action buttons

@@ -64,6 +64,13 @@ extraStylesheets: ["db.css"]
                         <button id="resetFactoryBtn" class="btn btn-primary" disabled>Factory zurücksetzen</button>
                         <button id="loadCustomFactoryBtn" class="btn btn-primary">Eigenes Factory...</button>
                     </fieldset>
+
+                    <fieldset>
+                        <legend>Init (optional)</legend>
+                        <div id="initInfo" class="small text-body-secondary">Keine Datei ausgewählt. Init wird übersprungen.</div>
+                        <button id="loadCustomInitBtn" class="btn btn-primary">Init-Datei auswählen...</button>
+                        <button id="clearInitBtn" disabled class="btn btn-secondary">Init entfernen</button>
+                    </fieldset>
                 </details>
 
                 <details class="accordion-hint">
@@ -73,6 +80,7 @@ extraStylesheets: ["db.css"]
                         <button id="uploadLoaderBtn" disabled class="btn btn-primary">Loader hochladen</button>
                         <button id="setTimeBtn" disabled class="btn btn-primary">Zeit setzen</button>
                         <button id="uploadFactoryBtn" disabled class="btn btn-primary">Factory hochladen</button>
+                        <button id="uploadInitBtn" disabled class="btn btn-primary">Init hochladen</button>
                         <button id="uploadXcBtn" disabled class="btn btn-primary">XC hochladen</button>
                     </fieldset>
                 </details>
