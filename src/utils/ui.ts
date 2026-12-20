@@ -74,7 +74,7 @@ export function downloadBlob(data: Blob, filename: string): void {
 }
 
 export function downloadUint8Array(data: Uint8Array, filename: string, type: string = 'application/octet-stream'): void {
-    downloadBlob(new Blob([data.buffer as ArrayBuffer], { type }), filename);
+    downloadBlob(new Blob([new Uint8Array(data)], { type }), filename);
 }
 
 export function getInputValue(id: string): string {
