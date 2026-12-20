@@ -1,3 +1,4 @@
+import { watchConnection } from './utils/serialConnection.js';
 import { resolveConfig } from './dbwrite/firmware.js';
 import { DeviceReplies, sendImage } from './dbwrite/protocol.js';
 import { bytesToHex, toBcd } from './utils/binary.js';
@@ -22,7 +23,7 @@ const KILL_COMMAND_HEX = "7c6b696c6cfdc4551b53594e4353594e4357414954474f0a";
 
 // Response codes from device
 const DEVICE_RESPONSES: Record<number, string> = {
-    0x31: "Zeit OK/Unbekannter Befehl",
+    0x31: "Loader-Status 0x31 (möglicher Fehler)",
     0x32: "Warte auf weitere Daten.",
     0x33: "Datei OK, wird gestartet.",
     0x34: "Initialisierung der Daten abgeschlossen."
@@ -43,6 +44,7 @@ let factoryDownloadFailed = false;
 // Serial port
 let port: SerialPort | null = null;
 let serialReadLoop: ReturnType<typeof readLoop> | undefined;
+let connection: ReturnType<typeof watchConnection> | undefined;
 let busy = false;
 
 const replies = new DeviceReplies();
@@ -59,6 +61,8 @@ async function waitForStepResponse(description: string): Promise<void> {
 
 function resetConnection(): void {
     replies.reset();
+    connection?.stop();
+    connection = undefined;
     serialReadLoop = undefined;
     port = null;
     const button = document.querySelector<HTMLButtonElement>('#connectBtn');
@@ -77,13 +81,12 @@ async function clearSignals(device: SerialPort): Promise<void> {
 }
 
 async function changeBaudRate(baudRate: number): Promise<void> {
-    if (!port) throw new Error('Nicht verbunden');
+    if (!port || !connection) throw new Error('Nicht verbunden');
     const device = port;
     try {
         await clearSignals(device);
         await serialReadLoop?.stop();
-        await device.close();
-        await device.open({ baudRate });
+        await connection.reopen(baudRate);
         serialReadLoop = readLoop(device, handleIncoming);
         await clearSignals(device);
         await delay(150);
@@ -104,7 +107,16 @@ function convertHexStringToByteArray(hexString: string): Uint8Array {
     return bytes;
 }
 
-// Log XC info to the log area
+function validateXc(data: Uint8Array): XcInfo {
+    const info = dumpXcInfo(data);
+    if (!info) throw new Error('Datei zu klein für XC-Format!');
+    if (!info.lengthValid) throw new Error('Ungültige Längenangabe im XC-Header.');
+    if (data.length !== info.expectedSize) {
+        throw new Error(`XC-Größe falsch: ${data.length} Bytes, erwartet ${info.expectedSize} Bytes.`);
+    }
+    return info;
+}
+
 function logXcInfo(info: XcInfo): void {
     log('');
     log('=== XC-Datei Info ===');
@@ -270,8 +282,8 @@ async function loadSelectedFile(): Promise<void> {
             throw new Error('Factory Reset konnte nicht geladen werden.');
         }
         const xc = await loadFileFromUrl(`${BASE_URL}/xc/${entry.subdir}/${entry.bin}`);
-        const info = xc && dumpXcInfo(xc);
-        if (!xc || !info) throw new Error('XC-Datei fehlt oder ist ungültig.');
+        if (!xc) throw new Error('XC-Datei fehlt.');
+        const info = validateXc(xc);
         logXcInfo(info);
 
         loaderData = loader;
@@ -389,6 +401,8 @@ async function uploadLoader(progressOffset: number = 0, totalMax?: number): Prom
     setStatus('Uploade Loader...');
 
     try {
+        // main_task sends ESC 2 on startup, before reading any command.
+        replies.begin(0x32);
         const total = loaderData.length;
         updateProgress(progressOffset, totalMax ?? total);
 
@@ -399,7 +413,10 @@ async function uploadLoader(progressOffset: number = 0, totalMax?: number): Prom
         }
 
         log('Loader Upload fertig...!');
-        setStatus('Loader hochgeladen');
+        setStatus('Warte auf Loader...');
+        await waitForStepResponse('Loader-Start');
+        replies.reset();
+        setStatus('Loader gesendet');
 
         // Enable time button after loader upload
         const setTimeBtn = document.getElementById('setTimeBtn') as HTMLButtonElement | null;
@@ -460,10 +477,10 @@ async function setTime(date: Date): Promise<boolean> {
         }
         numArray[23] = s;
 
-        replies.begin(0x31);
+        // The date header has no dedicated success reply.
         await writePort(port, numArray, 2);
         log(`Zeit gesendet: ${date.toLocaleDateString('de-DE')} ${date.toLocaleTimeString('de-DE')}`);
-        await waitForStepResponse('Zeit setzen');
+        setStatus('Zeit gesendet (ohne Bestätigung)');
         return true;
     } catch (e) {
         log('Fehler beim Setzen der Zeit: ' + e);
@@ -589,6 +606,7 @@ async function connect(): Promise<void> {
         const selectedPort = await navigator.serial.requestPort();
         await selectedPort.open({ baudRate: 57600 });
         port = selectedPort;
+        connection = watchConnection(port);
 
         serialReadLoop = readLoop(port, handleIncoming);
 
@@ -625,8 +643,7 @@ function selectModule(id: string): void {
 
 async function loadCustomXcFile(): Promise<void> {
     await loadCustomFile('.xc,.Xc,.XC,.bin', async (file, data) => {
-        const info = dumpXcInfo(data);
-        if (!info) throw new Error('Datei zu klein für XC-Format!');
+        const info = validateXc(data);
         const selected = getSelectedSize();
         const id = resolveConfig(info.dbtype, selected);
         if (id && id !== selected) selectModule(id);

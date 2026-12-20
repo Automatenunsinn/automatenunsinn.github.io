@@ -65,12 +65,15 @@ export async function sendImage(
     }
     await delay(preambleDelay);
     if (changeRate) await changeRate(115200);
-    for (let i = 256; i < data.length; i += 64) {
-        const block = data.subarray(i, i + 64);
-        await writePort(port, block, 0);
-        // Keep the UART FIFO from overrunning. Switch immediately after a short tail.
-        if (block.length === 64) await delay(5);
-        progress(i + block.length);
+    try {
+        for (let i = 256; i < data.length; i += 64) {
+            const block = data.subarray(i, i + 64);
+            await writePort(port, block, 0);
+            // Keep the UART FIFO from overrunning. Switch immediately after a short tail.
+            if (block.length === 64) await delay(5);
+            progress(i + block.length);
+        }
+    } finally {
+        if (changeRate) await changeRate(57600);
     }
-    if (changeRate) await changeRate(57600);
 }

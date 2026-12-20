@@ -1,3 +1,4 @@
+import { watchConnection } from './utils/serialConnection.js';
 import { delay } from './utils/async.js';
 import abCheck from './abCheck.js';
 import { dumpXcInfo } from './xcfunctions.js';
@@ -115,6 +116,7 @@ if (typeof window !== 'undefined') {
     const commandBaud = 9600;
     const readoutBaud = 19200;
     let port: SerialPort | null = null;
+    let connection: ReturnType<typeof watchConnection> | undefined;
     let inReadoutMode = false;
 
     const readData = async (): Promise<void> => {
@@ -183,6 +185,8 @@ if (typeof window !== 'undefined') {
         try {
             port = await navigator.serial.requestPort();
             await port.open({ baudRate: commandBaud });
+            connection?.stop();
+            connection = watchConnection(port);
             inReadoutMode = false;
             (document.getElementById('connectBtn') as HTMLButtonElement).disabled = true;
             setButtonState(document.getElementById('connectBtn') as HTMLButtonElement | null, 'success');
@@ -193,16 +197,19 @@ if (typeof window !== 'undefined') {
     });
 
     document.getElementById('sendBtn')!.addEventListener('click', async () => {
-        if (!port?.writable || !abCheck()) return;
+        if (!port?.writable || !connection || !abCheck()) return;
         const send = document.getElementById('sendBtn') as HTMLButtonElement;
         const download = document.getElementById('downloadBtn') as HTMLButtonElement;
         send.disabled = true;
         download.disabled = true;
+        for (const field of document.querySelectorAll<HTMLElement>('[id$="Field"]')) {
+            field.textContent = '';
+            field.classList.remove('is-valid', 'is-invalid');
+        }
         try {
             // A completed or timed-out read leaves the port at the data rate.
             if (inReadoutMode) {
-                await port.close();
-                await port.open({ baudRate: commandBaud });
+                await connection.reopen(commandBaud);
                 inReadoutMode = false;
             }
             const speed = (document.querySelector('input[name="speed"]:checked') as HTMLInputElement).value;
@@ -214,8 +221,7 @@ if (typeof window !== 'undefined') {
             } finally {
                 writer.releaseLock();
             }
-            await port.close();
-            await port.open({ baudRate: readoutBaud });
+            await connection.reopen(readoutBaud);
             inReadoutMode = true;
             await readData();
             setButtonState(send, 'success');

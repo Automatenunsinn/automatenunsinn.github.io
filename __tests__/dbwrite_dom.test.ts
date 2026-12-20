@@ -5,8 +5,10 @@ import { loadFileFromUrl, writePort } from '../src/utils/serial';
 jest.mock('../src/utils/serial', () => ({
     loadFileFromUrl: jest.fn(), writePort: jest.fn(), readLoop: jest.fn()
 }));
+let mockExpectedSize = 512;
+let mockLengthValid = true;
 let mockDbtype = 0x31415902;
-jest.mock('../src/xcfunctions', () => ({ dumpXcInfo: () => ({ dbtype: mockDbtype }) }));
+jest.mock('../src/xcfunctions', () => ({ dumpXcInfo: () => ({ dbtype: mockDbtype, lengthValid: mockLengthValid, expectedSize: mockExpectedSize, size: 512 }) }));
 
 const button = (id: string) => document.getElementById(id) as HTMLButtonElement;
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -171,4 +173,62 @@ test('failed automatic factory download leaves manual uploads available and retr
     expect(button('uploadFactoryBtn').disabled).toBe(true);
     await chooseXc(0x31415902);
     expect(button('fullFlashBtn').disabled).toBe(false);
+});
+
+test.each([511, 513])('rejects custom XC with declared size %i and clears previous data', async size => {
+    mockExpectedSize = size;
+    try {
+        await chooseXc(0x31415902);
+        expect(button('fullFlashBtn').disabled).toBe(true);
+        expect(button('uploadXcBtn').disabled).toBe(true);
+        expect(button('logArea').value).toContain(`erwartet ${size} Bytes`);
+    } finally {
+        mockExpectedSize = 512;
+    }
+});
+
+test('the startup reply belongs to the loader, not the clock', async () => {
+    await chooseXc(0x61640302);
+    const { readLoop } = await import('../src/utils/serial');
+    const port = { open: jest.fn(), close: jest.fn(), writable: {} };
+    Object.assign(navigator, { serial: { requestPort: async () => port } });
+    button('connectBtn').click();
+    await settle();
+    const receive = jest.mocked(readLoop).mock.calls.at(-1)![1];
+    jest.useFakeTimers();
+    try {
+        const start = button('logArea').value.length;
+        button('uploadLoaderBtn').click();
+        await jest.advanceTimersByTimeAsync(1);
+        expect(button('setTimeBtn').disabled).toBe(true);
+        receive(Uint8Array.of(0x00, 0xff, 0x1b, 0x32, 0xff, 0xff));
+        await jest.advanceTimersByTimeAsync(5000);
+        expect(button('setTimeBtn').disabled).toBe(false);
+        button('setTimeBtn').click();
+        receive(Uint8Array.of(0x1b, 0x31));
+        await jest.advanceTimersByTimeAsync(1);
+        const log = button('logArea').value.slice(start);
+        expect(log).toContain('Loader-Start: bestätigt.');
+        expect(log).toContain('Zeit gesendet:');
+        expect(log).not.toContain('Zeit setzen: bestätigt.');
+        expect(log).not.toContain('keine Antwort');
+        expect(button('connectBtn').disabled).toBe(false);
+    } finally {
+        jest.useRealTimers();
+        button('connectBtn').click();
+        await settle();
+    }
+});
+
+test('rejects a catalog XC with inconsistent length and inverse length', async () => {
+    button('fileSelect').value = document.querySelector<HTMLOptionElement>('#fileList option')!.value;
+    mockLengthValid = false;
+    try {
+        button('loadFileBtn').click();
+        await settle();
+        expect(button('logArea').value).toContain('Ungültige Längenangabe');
+        expect(button('fullFlashBtn').disabled).toBe(true);
+    } finally {
+        mockLengthValid = true;
+    }
 });

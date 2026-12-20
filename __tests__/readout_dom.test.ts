@@ -35,11 +35,14 @@ test('only a complete serial read enables download, including after a retry', as
         expect(read).toHaveBeenCalledTimes(1);
         expect(jest.getTimerCount()).toBe(0);
 
+        const hashes = ['md5Field', 'crc32Field'].map(id => document.getElementById(id)!);
+        hashes.forEach(field => { field.textContent = 'previous'; });
         read.mockResolvedValueOnce({ value: data.slice(0, 512) }).mockReturnValueOnce(new Promise(() => {}));
         send.click();
         expect(download.disabled).toBe(true);
         await jest.advanceTimersByTimeAsync(5100);
         expect(download.disabled).toBe(true);
+        hashes.forEach(field => expect(field.textContent).toBe(''));
         expect(send.disabled).toBe(false);
         expect(send.classList.contains('btn-danger')).toBe(true);
         expect(releaseLock).toHaveBeenCalledTimes(4);

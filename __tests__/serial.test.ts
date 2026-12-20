@@ -1,3 +1,4 @@
+import { watchConnection } from '../src/utils/serialConnection';
 import { SerialPort } from '../src/types/webserial';
 import { assembleChunks, readLoop, writePort } from '../src/utils/serial';
 
@@ -78,5 +79,57 @@ describe('assembleChunks', () => {
             2
         );
         expect(Array.from(result)).toEqual([1, 2]);
+    });
+});
+
+describe('serial connection changes', () => {
+    function adapter() {
+        return Object.assign(new EventTarget(), {
+            readable: null, writable: null, getInfo: () => ({}),
+            open: jest.fn(), close: jest.fn()
+        });
+    }
+
+    test('a baud switch tolerates a temporary disconnect and retries the same port', async () => {
+        jest.useFakeTimers();
+        try {
+            const port = adapter();
+            const reset = jest.fn();
+            const connection = watchConnection(port, reset);
+            port.close.mockImplementation(() => port.dispatchEvent(new Event('disconnect')));
+            port.open.mockRejectedValueOnce(new Error('adapter resetting')).mockResolvedValueOnce(undefined);
+            const switching = connection.reopen(115200);
+            await jest.advanceTimersByTimeAsync(100);
+            await switching;
+            expect(port.open).toHaveBeenCalledTimes(2);
+            expect(port.open).toHaveBeenLastCalledWith({ baudRate: 115200 });
+            port.dispatchEvent(new Event('disconnect'));
+            port.dispatchEvent(new Event('connect'));
+            await jest.advanceTimersByTimeAsync(500);
+            expect(reset).not.toHaveBeenCalled();
+            port.dispatchEvent(new Event('disconnect'));
+            expect(reset).toHaveBeenCalledTimes(1);
+            connection.stop();
+            port.dispatchEvent(new Event('disconnect'));
+            expect(reset).toHaveBeenCalledTimes(1);
+        } finally {
+            jest.useRealTimers();
+        }
+    });
+
+    test('an unplug during a baud change resets after the retry window', async () => {
+        jest.useFakeTimers();
+        try {
+            const port = adapter();
+            const reset = jest.fn();
+            port.close.mockImplementation(() => port.dispatchEvent(new Event('disconnect')));
+            port.open.mockRejectedValue(new Error('unplugged'));
+            const failed = expect(watchConnection(port, reset).reopen(57600)).rejects.toThrow('unplugged');
+            await jest.runAllTimersAsync();
+            await failed;
+            expect(reset).toHaveBeenCalledTimes(1);
+        } finally {
+            jest.useRealTimers();
+        }
     });
 });

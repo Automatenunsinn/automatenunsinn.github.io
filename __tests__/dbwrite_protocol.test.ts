@@ -1,4 +1,4 @@
-import { DeviceReplies } from '../src/dbwrite/protocol';
+import { DeviceReplies, sendImage } from '../src/dbwrite/protocol';
 import { resolveConfig } from '../src/dbwrite/firmware';
 
 test('loader selection compares three bytes and respects the selected variant', () => {
@@ -45,4 +45,26 @@ describe('device replies', () => {
         expect(await result).toBe(true);
         expect(jest.getTimerCount()).toBe(0);
     });
+});
+
+test('fast payload failure restores command baud before reporting the error', async () => {
+    jest.useFakeTimers();
+    try {
+        const rate = jest.fn().mockResolvedValue(undefined);
+        const port = {
+            writable: { getWriter: () => ({
+                releaseLock: jest.fn(),
+                write: async (bytes: Uint8Array) => {
+                    if (bytes.length === 64) throw new Error('payload failed');
+                }
+            }) }
+        } as unknown as import('../src/types/webserial').SerialPort;
+        const failed = expect(sendImage(port, new Uint8Array(24), new Uint8Array(320), 20,
+            jest.fn(), rate)).rejects.toThrow('payload failed');
+        await jest.runAllTimersAsync();
+        await failed;
+        expect(rate.mock.calls).toEqual([[115200], [57600]]);
+    } finally {
+        jest.useRealTimers();
+    }
 });
