@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+
+    function updateTheme() {
+      document.documentElement.setAttribute('data-bs-theme', prefersLight && prefersLight.matches ? 'light' : 'dark');
+    }
+
+    updateTheme();
+    if (prefersLight && prefersLight.addEventListener) {
+      prefersLight.addEventListener('change', updateTheme);
+    }
+  })();
+</script>
+
+<script type="importmap">{"imports":{"crc":"./vendor/crc.js","crypto-js/core":"./vendor/crypto-core.js","crypto-js/md5":"./vendor/crypto-md5.js","events":"./vendor/events.js","intel-hex":"./vendor/intel-hex.js","jquery":"./vendor/jquery.js","papaparse":"./vendor/papaparse.js","stk500":"./vendor/stk500.js","stk500/lib/statics":"./vendor/stk500-statics.js","buffer":"./vendor/buffer.js"}}</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sound-ROM-Editor - Automatenunsinn</title>
+  <meta name="description" content="Sound-ROMs für OKI M6376 und YMZ280B im Browser anhören und bearbeiten.">
+  
+  <meta property="og:title" content="Sound-ROM-Editor - Automatenunsinn">
+  <meta property="og:description" content="Sound-ROMs für OKI M6376 und YMZ280B im Browser anhören und bearbeiten.">
+  <meta property="og:type" content="website">
+  
+  <meta property="og:url" content="https://automatenunsinn.github.io/soundeditor.html">
+  <link rel="canonical" href="https://automatenunsinn.github.io/soundeditor.html">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script type="module" src="soundeditor.js" defer></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "url": "https://automatenunsinn.github.io/soundeditor.html",
+      "name": "Sound-ROM-Editor - Automatenunsinn",
+      "description": "Sound-ROMs für OKI M6376 und YMZ280B im Browser anhören und bearbeiten.",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://automatenunsinn.github.io/#website",
+        "name": "Automatenunsinn",
+        "url": "https://automatenunsinn.github.io/"
+      },
+      "author": {
+        "@type": "Organization",
+        "@id": "https://automatenunsinn.github.io/#organization",
+        "name": "Automatenunsinn"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    }
+  </script>
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+    <main class="container py-5">
+        <div class="card border-secondary shadow-lg">
+            <div class="card-body">
+                <h1 class="mb-4 text-center">Sound-ROM-Editor</h1>
+                <div id="romDrop" class="border rounded p-3 mb-3">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md">
+                            <span id="romLabel" class="form-label d-block">ROM-Datei</span>
+                            <div class="input-group flex-nowrap" role="group" aria-labelledby="romLabel">
+                                <button id="openRom" type="button" class="btn btn-outline-secondary text-nowrap" aria-describedby="romFilename romHelp">Datei auswählen</button>
+                                <span id="romFilename" class="form-control text-truncate">Keine ROM geladen</span>
+                            </div>
+                            <input id="romFile" type="file" hidden>
+                        </div>
+                        <div class="col-md-auto">
+                            <label for="chip" class="form-label">ROM-Format</label>
+                            <select id="chip" class="form-select">
+                                <option value="auto">Automatisch erkennen</option>
+                                <option value="oki">OKI M6376</option>
+                                <option value="ymz">YMZ280B</option>
+                            </select>
+                        </div>
+                        <div class="col-md-auto">
+                            <button id="build" type="button" class="btn btn-primary" disabled>ROM herunterladen</button>
+                        </div>
+                    </div>
+                    <div id="romHelp" class="form-text">ROM hierher ziehen oder auswählen. Die Datei bleibt im Browser.</div>
+                </div>
+                <p id="status" role="status" class="text-body-secondary"></p>
+                <div id="editor" hidden>
+                    <div class="row g-3 align-items-start mb-3">
+                        <div class="col-lg-4">
+                            <div id="okiSettings" class="mb-3" hidden>
+                                <label for="okiRate" class="form-label">Wiedergaberate</label>
+                                <select id="okiRate" class="form-select" aria-describedby="okiHelp">
+                                    <option value="8000" selected>8 kHz</option>
+                                    <option value="12000">12 kHz</option>
+                                    <option value="16000">16 kHz</option>
+                                    <option value="20000">20 kHz</option>
+                                    <option value="24000">24 kHz</option>
+                                    <option value="32000">32 kHz</option>
+                                    <option value="40000">40 kHz</option>
+                                    <option value="64000">64 kHz</option>
+                                    <option value="80000">80 kHz</option>
+                                </select>
+                                <div id="okiHelp" class="form-text">Die Wiedergaberate hängt vom Chiptakt der Platine ab.</div>
+                            </div>
+                            <label for="samples" class="form-label">Samples</label>
+                            <select id="samples" class="form-select" size="8"></select>
+                            <div id="ymzSettings" class="mb-3" hidden>
+                                <label for="clock" class="form-label">Chiptakt (MHz)</label>
+                                <input id="clock" class="form-control mb-3" type="number" min="1" max="40" step="any" value="16.667">
+                                <form id="rangeForm" class="border rounded p-3">
+                                    <h2 class="h6">Samplebereich hinzufügen</h2>
+                                    <div class="row g-2">
+                                        <div class="col-sm-6">
+                                            <label for="rangeStart" class="form-label">Startadresse</label>
+                                            <input id="rangeStart" class="form-control" required>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label for="rangeEnd" class="form-label">Endadresse</label>
+                                            <input id="rangeEnd" class="form-control" required>
+                                        </div>
+                                        <div class="col-12 form-text">Adressen dezimal oder mit 0x-Präfix eingeben. Die Endadresse ist exklusiv.</div>
+                                        <div class="col-sm-6">
+                                            <label for="encoding" class="form-label">Kodierung</label>
+                                            <select id="encoding" class="form-select">
+                                                <option value="adpcm">4-Bit ADPCM</option>
+                                                <option value="pcm8">8-Bit PCM</option>
+                                                <option value="pcm16">16-Bit PCM (LE)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label for="manualRate" class="form-label">Abtastrate (Hz)</label>
+                                            <input id="manualRate" class="form-control" type="number" min="1000" max="96000" value="22050" required>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-secondary mt-3">Bereich hinzufügen</button>
+                                    <p id="rangeError" role="alert" class="text-danger mb-0"></p>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="col-lg-8">
+                            <p id="emptySamples" class="text-body-secondary"></p>
+                            <section id="detail" class="border rounded p-3" hidden>
+                                <h2 id="sampleName" class="h5"></h2>
+                                <p id="sampleInfo" class="text-body-secondary"></p>
+                                <canvas id="wave" class="w-100 rounded border bg-body-tertiary" style="height: 160px" aria-hidden="true"></canvas>
+                                <audio id="player" class="w-100 my-3" controls aria-label="Sample abspielen"></audio>
+                                <label for="audioFile" class="form-label">Sample durch Audiodatei ersetzen</label>
+                                <input id="audioFile" type="file" class="form-control" accept="audio/*,.wav" aria-describedby="replaceHelp">
+                                <p id="replaceHelp" class="form-text"></p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button id="restore" type="button" class="btn btn-secondary">Original wiederherstellen</button>
+                                    <button id="remove" type="button" class="btn btn-outline-danger" hidden>Bereich entfernen</button>
+                                </div>
+                                <p id="replaceStatus" class="mb-0 mt-2" role="status"></p>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+                <a href="index.html" class="btn btn-secondary">Zurück</a>
+            </div>
+        </div>
+    </main>
+<footer class="footer">
+  <div class="container">
+    <p class="text-body-secondary">2024-2026 Automatenunsinn</p>
+    <p class="small text-body-secondary mt-3">Dieses Program ist freie Software; In den <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
+    <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a> nachlesen.
+    Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der
+    MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.</p>
+    <p class="small text-body-secondary">Alle auf dieser Website verwendeten Markennamen werden lediglich informativ und für Bezeichnungszwecke verwendet.</p>
+    <p class="small text-body-secondary">Discord: <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a></p>
+    <p class="small text-body-secondary">Impressum: <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a></p>
+  </div>
+</footer></body>
+</html>
