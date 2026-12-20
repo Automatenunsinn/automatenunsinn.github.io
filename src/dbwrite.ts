@@ -647,6 +647,18 @@ function selectModule(id: string): void {
     const db = document.getElementById('db');
     db?.classList.remove(...Object.keys(deviceConfig).map(key => 'db-' + key));
     db?.classList.add('db-' + id);
+    updatePcbPreview(id);
+}
+
+function updatePcbPreview(id: string): void {
+    const preview = document.getElementById('dbPcbPreview') as HTMLImageElement | null;
+    if (!preview) return;
+    const image = id === '31415900'
+        ? '512kb.png'
+        : id === '61640300' || id === '31415926'
+            ? '1mb_rd.png'
+            : '1mb_alt.png';
+    preview.src = `img/db/${image}`;
 }
 
 async function loadCustomXcFile(): Promise<void> {
@@ -803,6 +815,7 @@ if (typeof window !== 'undefined') {
 
         // Populate file selects from imported mappings
         populateFileSelect();
+        updatePcbPreview(getSelectedSize());
 
         // Connect button
         document.getElementById('connectBtn')?.addEventListener('click', () => runExclusive(connect));
