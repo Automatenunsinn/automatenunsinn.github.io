@@ -1,6 +1,6 @@
 # Automatenunsinn
 
-Sammlung browserbasierter Werkzeuge rund um Spielautomaten. Die Website wird mit [Eleventy](https://www.11ty.dev/) aus HTML/Nunjucks-Vorlagen und TypeScript-/SCSS-Dateien gebaut und als statische Website veröffentlicht.
+Sammlung browserbasierter Werkzeuge rund um Spielautomaten. Die Website wird mit Eleventy aus HTML/Nunjucks-Vorlagen und TypeScript-/SCSS-Dateien gebaut und als statische Website veröffentlicht.
 
 ## Offline Download
 Alle Tools sollten offline funktionieren und es wird nichts auf einen Server hochgeladen.
@@ -18,7 +18,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Eleventy baut die Website und startet anschließend den Entwicklungsserver mit Live-Reload. Die lokale Adresse wird im Terminal ausgegeben (standardmäßig `http://localhost:8080`). Mit `Ctrl+C` wird der Server beendet.
+Eleventy baut die Website und startet anschließend den Entwicklungsserver mit Live-Reload. Die lokale Adresse wird im Terminal ausgegeben (standardmäßig `http://localhost:8081`). Mit `Strg+C` wird der Server beendet.
 
 ## Befehle
 
