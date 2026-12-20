@@ -28,7 +28,7 @@
   max-height: 18rem;
   object-fit: contain;
   transform: translateY(0);
-  transition: transform 320ms ease-in;
+  transition: transform 650ms cubic-bezier(0.7, 0.1, 0.3, 1.1);
   border: 1px solid var(--bs-border-color);
   border-radius: 0.375rem;
   background: var(--bs-body-bg);
@@ -36,7 +36,7 @@
   pointer-events: none;
 }
 
-#db-shell:has(#datenbank-text:hover) .db-pcb-preview,
+#db-shell:has(#db:hover) .db-pcb-preview,
 #db-shell:has(#datenbank-text:focus-visible) .db-pcb-preview {
   transform: translateY(10.5rem);
 }
