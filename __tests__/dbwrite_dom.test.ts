@@ -456,3 +456,26 @@ test('manual uploads require only their own file and survive a disconnect', asyn
     expect(button('fullFlashBtn').disabled).toBe(true);
     for (const id of ids) expect(button(id).disabled).toBe(false);
 });
+
+test('invalid years block both clock writes and the loader phase of full flash', async () => {
+    await chooseXc(0x31415902);
+    const port = { open: jest.fn(), close: jest.fn(), writable: {} };
+    Object.assign(navigator, { serial: { requestPort: async () => port } });
+    button('connectBtn').click();
+    await settle();
+    jest.mocked(writePort).mockClear();
+    try {
+        for (const year of ['', '1991', '2038', '2005.5']) {
+            button('yearSelect').value = year;
+            for (const id of ['setTimeBtn', 'fullFlashBtn']) {
+                expect(button(id).disabled).toBe(false);
+                button(id).click();
+                await settle();
+                expect(writePort).not.toHaveBeenCalled();
+            }
+        }
+    } finally {
+        button('connectBtn').click();
+        await settle();
+    }
+});

@@ -1,4 +1,4 @@
-import { DeviceReplies, sendImage } from '../src/dbwrite/protocol';
+import { dateForYear, buildClockCommand, DeviceReplies, sendImage } from '../src/dbwrite/protocol';
 import { resolveConfig } from '../src/dbwrite/firmware';
 
 test('loader selection compares three bytes and respects the selected variant', () => {
@@ -76,4 +76,13 @@ test('fast payload failure restores command baud before reporting the error', as
     } finally {
         jest.useRealTimers();
     }
+});
+
+test('clock rejects calendar rollover and encodes a valid leap day', () => {
+    const now = new Date(2024, 1, 29, 13, 59);
+    expect(dateForYear(2023, now)).toBeNull();
+    const date = dateForYear(2020, now)!;
+    const packet = buildClockCommand(new Uint8Array(24), date);
+    expect(Array.from(packet.slice(16, 23))).toEqual([0x13, 0x59, date.getTimezoneOffset() > 0 ? 1 : 0, 0x29, 2, 0x20, 6]);
+    expect(packet[23]).toBe(packet.slice(16, 23).reduce((a, b) => a + b) & 255);
 });
