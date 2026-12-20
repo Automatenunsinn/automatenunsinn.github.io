@@ -7,7 +7,7 @@ eleventyExcludeFromCollections: true
 {% for page in collections.htmlPages %}
   <url>
     <loc>https://automatenunsinn.github.io{{ page.url }}</loc>
-    <lastmod>{{ page.date | isoDate }}</lastmod>
+    <lastmod>{{ page.inputPath | lastModified | isoDate }}</lastmod>
   </url>
 {% endfor %}
 </urlset>
