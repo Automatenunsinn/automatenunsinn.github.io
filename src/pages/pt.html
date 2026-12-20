@@ -4,28 +4,32 @@ description: "Kostenloser Online-Rechner für Merkur PowerTool Codes aus dem Abr
 keywords: "Merkur, PowerTool, Code, Rechner, Generator, Abrufcode, Volumeseriennummer"
 mathSolver: true
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="de">
-{% include "head.njk" %}
-<body>
+  {% include "head.njk" %}
+  <body>
     <main class="container py-5">
-        <div class="card border-secondary shadow-lg">
-            <div class="card-body">
-        <h1 class="mb-4 text-center">PowerTool Code Calculator</h1>
-        <input type="text" id="volumeSerial" placeholder="Volumeseriennummer von C:\ (einsehbar mit Befehl vol C: )" maxlength=9 class="form-control"><br>
-        <input type="button" onclick="calcRequestCode()" value="Ausrechnen" class="btn btn-primary"><br>
-        <i>oder direkt</i><br>
-        <input type="text" id="requestCode" placeholder="Abrufcode" maxlength=10 class="form-control">
-        <div class="invalid-feedback">Ungültiger Abrufcode.</div><br>
-        <input type="button" onclick="calculateCode()" value="Ausrechnen" class="btn btn-primary"><br><br>
-        <div class="card bg-body-secondary border-secondary p-3 mb-3">
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1 class="mb-4 text-center">PowerTool Code Calculator</h1>
+          <input type="text" id="volumeSerial" placeholder="Volumeseriennummer von C:\ (einsehbar mit Befehl vol C: )" maxlength="9" class="form-control" /><br />
+          <input type="button" onclick="calcRequestCode()" value="Ausrechnen" class="btn btn-primary" /><br />
+          <i>oder direkt</i><br />
+          <input type="text" id="requestCode" placeholder="Abrufcode" maxlength="10" class="form-control" />
+          <div class="invalid-feedback">Ungültiger Abrufcode.</div>
+          <br />
+          <input type="button" onclick="calculateCode()" value="Ausrechnen" class="btn btn-primary" /><br /><br />
+          <div class="card bg-body-secondary border-secondary p-3 mb-3">
             <label for="out" class="form-label">Code:</label>
-            <input type="text" name="out" id="out" value="" readonly class="form-control">
+            <input type="text" name="out" id="out" value="" readonly class="form-control" />
+          </div>
+          <input type="button" id="downloadButton" onclick="downloadCode()" value="⤓ .reg runterladen" disabled class="btn btn-success float-end" />
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
         </div>
-        <input type="button" id="downloadButton" onclick="downloadCode()" value="⤓ .reg runterladen" disabled class="btn btn-success float-end">
-        <a href="index.html" class="btn btn-secondary">Zurück</a>
-    </div></div></main>
+      </div>
+    </main>
     <script src="pt.js"></script>
-{% include "footer.njk" %}
-</body>
+    {% include "footer.njk" %}
+  </body>
 </html>

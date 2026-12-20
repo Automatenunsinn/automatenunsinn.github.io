@@ -3,74 +3,70 @@ title: "NSM Code Rechner - Automatenunsinn"
 description: "Kostenloser Online-Rechner zur Generierung von Codenummern für NSM/Löwen/Panther/Rotamint/Triomint Geräte (ST25)."
 keywords: "NSM, Löwen, Panther, Rotamint, Triomint, Codenummer, Rechner, Generator, Spielautomat"
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="de">
+  {% include "head.njk" %}
 
-{% include "head.njk" %}
-
-<body>
-  <main class="container">
-    <div class="card border-secondary shadow-lg">
-      <div class="card-body">
-        <h1 class="mb-3"><span class="error-code-display fs-1">NSM COdE</span></h1>
-        <form id="nsmcode-form" novalidate>
-          <div class="row g-3 align-items-start mb-3">
-            <h2 class="fs-5">Zulassungsnummer</h2>
-            <div class="col-12 col-sm-auto lcd-field">
+  <body>
+    <main class="container">
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1 class="mb-3"><span class="error-code-display fs-1">NSM COdE</span></h1>
+          <form id="nsmcode-form" novalidate>
+            <div class="row g-3 align-items-start mb-3">
+              <h2 class="fs-5">Zulassungsnummer</h2>
+              <div class="col-12 col-sm-auto lcd-field">
+                <div class="lcd-screen">
+                  <label for="zlNr">172 ZLnr</label>
+                  <div class="lcd-block-cursor">
+                    <input type="tel" inputmode="numeric" name="zlNr" id="zlNr" pattern="[0-9]{9}" maxlength="9" required class="form-control" aria-label="172 – Zulassungsnummer" aria-describedby="zlNr-feedback" />
+                  </div>
+                </div>
+                <div id="zlNr-feedback" class="invalid-feedback">Bitte neun Ziffern eingeben.</div>
+              </div>
+              <div class="col-12 col-sm">
+                <div class="atu-identification" role="group" aria-label="ATU Gerätekennzeichnung">
+                  <div class="atu-heading">
+                    <span class="atu-seal" aria-hidden="true">ATU</span><span>Gerätekennzeichnung<br />Automatenunsinn</span>
+                  </div>
+                  <div class="atu-identification-number">
+                    <label for="atuZlInput">Nr.</label>
+                    <input type="tel" inputmode="numeric" id="atuZlInput" maxlength="9" placeholder="?????????" class="form-control" aria-describedby="zlNr-feedback" style="padding-inline: 0.4rem; border: 1px solid #64765a; background: #ffffff66;" />
+                  </div>
+                  <div class="atu-identification-name">
+                    <label for="atuMachinename">Spielgerät:</label>
+                    <input type="text" id="atuMachinename" readonly placeholder="Maschinenname" class="form-control" />
+                  </div>
+                  <div class="atu-detail"><span>Inhaber der Zulassung:</span><span id="plateManufacturer">-</span></div>
+                  <div class="atu-detail"><span>Gültig:</span><span id="plateApprovalDate">-</span></div>
+                </div>
+              </div>
+            </div>
+            <h2>Zulassungsbeginn</h2>
+            <div class="lcd-field mb-3">
               <div class="lcd-screen">
-                <label for="zlNr">172 ZLnr</label>
-                <div class="lcd-block-cursor">
-                  <input type="tel" inputmode="numeric" name="zlNr" id="zlNr" pattern="[0-9]{9}" maxlength="9"
-                    required class="form-control" aria-label="172 – Zulassungsnummer" aria-describedby="zlNr-feedback">
-                </div>
+                <label for="date">173 Beginn</label>
+                <input type="date" name="date" id="date" min="0001-01-01" max="9995-12-31" required class="form-control" aria-describedby="start-date-feedback" />
               </div>
-              <div id="zlNr-feedback" class="invalid-feedback">Bitte neun Ziffern eingeben.</div>
+              <div id="start-date-feedback" class="invalid-feedback">Ungültiges Datum.</div>
             </div>
-            <div class="col-12 col-sm">
-              <div class="atu-identification" role="group" aria-label="ATU Gerätekennzeichnung">
-                <div class="atu-heading"><span class="atu-seal" aria-hidden="true">ATU</span><span>Gerätekennzeichnung<br>Automatenunsinn</span></div>
-                <div class="atu-identification-number">
-                  <label for="atuZlInput">Nr.</label>
-                  <input type="tel" inputmode="numeric" id="atuZlInput" maxlength="9"
-                    placeholder="?????????" class="form-control" aria-describedby="zlNr-feedback"
-                    style="padding-inline: 0.4rem; border: 1px solid #64765a; background: #ffffff66;">
-                </div>
-                <div class="atu-identification-name">
-                  <label for="atuMachinename">Spielgerät:</label>
-                  <input type="text" id="atuMachinename" readonly placeholder="Maschinenname" class="form-control">
-                </div>
-                <div class="atu-detail"><span>Inhaber der Zulassung:</span><span id="plateManufacturer">-</span></div>
-                <div class="atu-detail"><span>Gültig:</span><span id="plateApprovalDate">-</span></div>
+            <button type="submit" class="btn btn-primary">Code berechnen</button>
+            <div class="lcd-field mt-3">
+              <div class="lcd-screen">
+                <label for="out">173 CodE</label>
+                <input type="text" name="out" id="out" readonly class="form-control" />
               </div>
             </div>
-          </div>
-          <h2>Zulassungsbeginn</h2>
-          <div class="lcd-field mb-3">
-            <div class="lcd-screen">
-              <label for="date">173 Beginn</label>
-              <input type="date" name="date" id="date" min="0001-01-01" max="9995-12-31" required
-                class="form-control" aria-describedby="start-date-feedback">
-            </div>
-            <div id="start-date-feedback" class="invalid-feedback">Ungültiges Datum.</div>
-          </div>
-          <button type="submit" class="btn btn-primary">Code berechnen</button>
-          <div class="lcd-field mt-3">
-            <div class="lcd-screen">
-              <label for="out">173 CodE</label>
-              <input type="text" name="out" id="out" readonly class="form-control">
-            </div>
-          </div>
-        </form>
-        <br>
-        <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/archive/refs/heads/gh-pages.zip"
-          class="btn btn-info float-end">⤓ Generator Download</a>
-        <br>
-        <br>
-        <a href="index.html" class="btn btn-secondary">Zurück</a>
+          </form>
+          <br />
+          <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/archive/refs/heads/gh-pages.zip" class="btn btn-info float-end">⤓ Generator Download</a>
+          <br />
+          <br />
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+        </div>
       </div>
-    </div>
-  </main>
-{% include "footer.njk" %}
-</body>
-
+    </main>
+    {% include "footer.njk" %}
+  </body>
 </html>

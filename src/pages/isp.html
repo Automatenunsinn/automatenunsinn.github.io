@@ -3,146 +3,99 @@ title: "ArduinoISP Flasher - Automatenunsinn"
 description: "Tool zum Beschreiben des Arduino Nano der Automatentreff Programmierstation für die Reparatur von Spielautomaten."
 keywords: "ADP, Merkur, Bally Wulff, Spielautomat, Reparatur, Automatenunsinn, Arduino, ISP, Flasher, Arduino Nano"
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="de">
-   {% set keywords = "ADP, Merkur, Bally Wulff, Spielautomat, Reparatur, Automatenunsinn, Arduino, ISP, Flasher, Arduino Nano" %}
-{% include "head.njk" %}
-   <body>
-      <main class="container py-5">
-        <div class="card border-secondary shadow-lg">
-            <div class="card-body">
-         <h1 class="mb-4 text-center">ArduinoISP Flasher</h1>
-         <p>Mit diesem Tool kann man ArduinoISP auf einen Arduino Nano flashen.</p>
-         <p>Damit kann man Atmel AVR Mikrocontroller programmieren.</p>
-         <p>Der alte Bootloader ist der, der auf Arduino Nanos vor 2018 installiert war.</p>
-         <p>Dieser ist auch oft noch auf Chinesischen Arduino Nano Klonen zu finden.</p>
-         <br>
-         <img src="./img/arduinoisp.png" alt="Arduino Nano as ISP" class="img-fluid">
-         <br>
-         <label for="flash1" class="form-label">Standard ArduinoISP flashen:</label>
-         <br>
-         <div class="d-flex flex-wrap gap-2 justify-content-start">
-         <button
-            arduino-uploader
-            hex-href="./hex/ArduinoISP.vanilla.nano.hex"
-            board="nano"
-            id="flash1" aria-describedby="uploadFeedback0"
-            verify class="btn btn-primary">
-         Nano
-         <span class="upload-progress"></span>
-         </button>
-         <button
-            arduino-uploader
-            hex-href="./hex/ArduinoISP.vanilla.nano.hex"
-            board="nanoOldBootloader"
-            id="flash1Old" aria-describedby="uploadFeedback0"
-            verify class="btn btn-primary">
-         Nano (alt)
-         <span class="upload-progress"></span>
-         </button>
-         <div id="uploadFeedback0" class="invalid-feedback w-100" aria-live="polite"></div>
-         </div>
-         <br>
-         <a href="index.html" class="btn btn-secondary">Zurück</a>
-      </div></div></main>
-      <div class="container d-none">
-         <label for="flash2" class="form-label">ProgrammierStation flashen:</label>
-         <br>
-         <div class="d-flex flex-wrap gap-2 justify-content-start">
-         <button
-            arduino-uploader
-            hex-href="./hex/ArduinoISP.ina.nano.hex"
-            board="nano"
-            id="flash2" aria-describedby="uploadFeedback1"
-            verify class="btn btn-primary">
-         Nano
-         <span class="upload-progress"></span>
-         </button>
-         <button
-            arduino-uploader
-            hex-href="./hex/ArduinoISP.ina.nano.hex"
-            board="nanoOldBootloader"
-            id="flash2Old" aria-describedby="uploadFeedback1"
-            verify class="btn btn-primary">
-         Nano (alt)
-         <span class="upload-progress"></span>
-         </button>
-         <div id="uploadFeedback1" class="invalid-feedback w-100" aria-live="polite"></div>
-         </div>
-         <br>
-         <div class="d-flex flex-wrap gap-2 justify-content-start">
-         <button
-            arduino-uploader
-            hex-href="./hex/INA226_40_messen.hex"
-            board="nano"
-            id="flash3" aria-describedby="uploadFeedback2"
-            verify class="btn btn-primary">
-         Messen
-         <span class="upload-progress"></span>
-         </button>
-         <button
-            arduino-uploader
-            hex-href="./hex/INA226_40_messen.hex"
-            board="nanoOldBootloader"
-            id="flash3Old" aria-describedby="uploadFeedback2"
-            verify class="btn btn-primary">
-         Messen (alt)
-         <span class="upload-progress"></span>
-         </button>
-         <div id="uploadFeedback2" class="invalid-feedback w-100" aria-live="polite"></div>
-         </div>
-         <br>
-         <a href="index.html" class="btn btn-secondary">Zurück</a>
+  {% include "head.njk" %}
+
+  <body>
+    <main class="container py-5">
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1 class="mb-4 text-center">ArduinoISP Flasher</h1>
+          <p>Mit diesem Tool kann man ArduinoISP auf einen Arduino Nano flashen.</p>
+          <p>Damit kann man Atmel AVR Mikrocontroller programmieren.</p>
+          <p>Der alte Bootloader ist der, der auf Arduino Nanos vor 2018 installiert war.</p>
+          <p>Dieser ist auch oft noch auf Chinesischen Arduino Nano Klonen zu finden.</p>
+          <br />
+          <img src="./img/arduinoisp.png" alt="Arduino Nano as ISP" class="img-fluid" />
+          <br />
+          <label for="flash1" class="form-label">Standard ArduinoISP flashen:</label>
+          <br />
+          <div class="d-flex flex-wrap gap-2 justify-content-start">
+            <button arduino-uploader hex-href="./hex/ArduinoISP.vanilla.nano.hex" board="nano" id="flash1" aria-describedby="uploadFeedback0" verify class="btn btn-primary">
+              Nano
+              <span class="upload-progress"></span>
+            </button>
+            <button arduino-uploader hex-href="./hex/ArduinoISP.vanilla.nano.hex" board="nanoOldBootloader" id="flash1Old" aria-describedby="uploadFeedback0" verify class="btn btn-primary">
+              Nano (alt)
+              <span class="upload-progress"></span>
+            </button>
+            <div id="uploadFeedback0" class="invalid-feedback w-100" aria-live="polite"></div>
+          </div>
+          <br />
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+        </div>
       </div>
-      <div class="container d-none">
-         <label for="flash4" class="form-label">ProgrammierStation chINA 0x44 flashen:</label>
-         <br>
-         <div class="d-flex flex-wrap gap-2 justify-content-start">
-         <button
-            arduino-uploader
-            hex-href="./hex/ArduinoISP.ina44.nano.hex"
-            board="nano"
-            id="flash4" aria-describedby="uploadFeedback3"
-            verify class="btn btn-primary">
-         Nano
-         <span class="upload-progress"></span>
-         </button>
-         <button
-            arduino-uploader
-            hex-href="./hex/ArduinoISP.ina44.nano.hex"
-            board="nanoOldBootloader"
-            id="flash4Old" aria-describedby="uploadFeedback3"
-            verify class="btn btn-primary">
-         Nano (alt)
-         <span class="upload-progress"></span>
-         </button>
-         <div id="uploadFeedback3" class="invalid-feedback w-100" aria-live="polite"></div>
-         </div>
-         <br>
-         <div class="d-flex flex-wrap gap-2 justify-content-start">
-         <button
-            arduino-uploader
-            hex-href="./hex/INA226_44_messen.hex"
-            board="nano"
-            id="flash5" aria-describedby="uploadFeedback4"
-            verify class="btn btn-primary">
-         Messen
-         <span class="upload-progress"></span>
-         </button>
-         <button
-            arduino-uploader
-            hex-href="./hex/INA226_44_messen.hex"
-            board="nanoOldBootloader"
-            id="flash5Old" aria-describedby="uploadFeedback4"
-            verify class="btn btn-primary">
-         Messen (alt)
-         <span class="upload-progress"></span>
-         </button>
-         <div id="uploadFeedback4" class="invalid-feedback w-100" aria-live="polite"></div>
-         </div>
-         <br>
-         <a href="index.html" class="btn btn-secondary">Zurück</a>
+    </main>
+    <div class="container d-none">
+      <label for="flash2" class="form-label">ProgrammierStation flashen:</label>
+      <br />
+      <div class="d-flex flex-wrap gap-2 justify-content-start">
+        <button arduino-uploader hex-href="./hex/ArduinoISP.ina.nano.hex" board="nano" id="flash2" aria-describedby="uploadFeedback1" verify class="btn btn-primary">
+          Nano
+          <span class="upload-progress"></span>
+        </button>
+        <button arduino-uploader hex-href="./hex/ArduinoISP.ina.nano.hex" board="nanoOldBootloader" id="flash2Old" aria-describedby="uploadFeedback1" verify class="btn btn-primary">
+          Nano (alt)
+          <span class="upload-progress"></span>
+        </button>
+        <div id="uploadFeedback1" class="invalid-feedback w-100" aria-live="polite"></div>
       </div>
-   {% include "footer.njk" %}
-   </body>
+      <br />
+      <div class="d-flex flex-wrap gap-2 justify-content-start">
+        <button arduino-uploader hex-href="./hex/INA226_40_messen.hex" board="nano" id="flash3" aria-describedby="uploadFeedback2" verify class="btn btn-primary">
+          Messen
+          <span class="upload-progress"></span>
+        </button>
+        <button arduino-uploader hex-href="./hex/INA226_40_messen.hex" board="nanoOldBootloader" id="flash3Old" aria-describedby="uploadFeedback2" verify class="btn btn-primary">
+          Messen (alt)
+          <span class="upload-progress"></span>
+        </button>
+        <div id="uploadFeedback2" class="invalid-feedback w-100" aria-live="polite"></div>
+      </div>
+      <br />
+      <a href="index.html" class="btn btn-secondary">Zurück</a>
+    </div>
+    <div class="container d-none">
+      <label for="flash4" class="form-label">ProgrammierStation chINA 0x44 flashen:</label>
+      <br />
+      <div class="d-flex flex-wrap gap-2 justify-content-start">
+        <button arduino-uploader hex-href="./hex/ArduinoISP.ina44.nano.hex" board="nano" id="flash4" aria-describedby="uploadFeedback3" verify class="btn btn-primary">
+          Nano
+          <span class="upload-progress"></span>
+        </button>
+        <button arduino-uploader hex-href="./hex/ArduinoISP.ina44.nano.hex" board="nanoOldBootloader" id="flash4Old" aria-describedby="uploadFeedback3" verify class="btn btn-primary">
+          Nano (alt)
+          <span class="upload-progress"></span>
+        </button>
+        <div id="uploadFeedback3" class="invalid-feedback w-100" aria-live="polite"></div>
+      </div>
+      <br />
+      <div class="d-flex flex-wrap gap-2 justify-content-start">
+        <button arduino-uploader hex-href="./hex/INA226_44_messen.hex" board="nano" id="flash5" aria-describedby="uploadFeedback4" verify class="btn btn-primary">
+          Messen
+          <span class="upload-progress"></span>
+        </button>
+        <button arduino-uploader hex-href="./hex/INA226_44_messen.hex" board="nanoOldBootloader" id="flash5Old" aria-describedby="uploadFeedback4" verify class="btn btn-primary">
+          Messen (alt)
+          <span class="upload-progress"></span>
+        </button>
+        <div id="uploadFeedback4" class="invalid-feedback w-100" aria-live="polite"></div>
+      </div>
+      <br />
+      <a href="index.html" class="btn btn-secondary">Zurück</a>
+    </div>
+    {% include "footer.njk" %}
+  </body>
 </html>

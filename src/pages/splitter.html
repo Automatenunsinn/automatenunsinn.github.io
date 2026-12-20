@@ -3,61 +3,62 @@ title: "ROM Splitter/Merger - Automatenunsinn"
 description: "Tool zum Zusammenfügen oder Aufteilen von 16-Bit-ROMs in 8-Bit-ROMs."
 keywords: "ROM, Splitter, Merger, 16-bit, 8-bit, EPROM, Automatenunsinn"
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="de">
+  {% include "head.njk" %}
 
-{% include "head.njk" %}
-
-<body>
+  <body>
     <main class="container py-5">
-        <div class="card border-secondary shadow-lg">
-            <div class="card-body">
-        <h1 class="mb-4 text-center">ROM Merger/Splitter</h1>
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1 class="mb-4 text-center">ROM Merger/Splitter</h1>
 
-        <section>
+          <section>
             <h2>ROMs mergen</h2>
             <div class="mb-3">
-                <label for="highRom" class="form-label">Odd ROM</label>
-                <input type="file" id="highRom" accept=".bin,.ic15,.u2" class="form-control">
-                <div class="invalid-feedback" id="highRomFeedback"></div>
+              <label for="highRom" class="form-label">Odd ROM</label>
+              <input type="file" id="highRom" accept=".bin,.ic15,.u2" class="form-control" />
+              <div class="invalid-feedback" id="highRomFeedback"></div>
             </div>
             <div class="mb-3">
-                <label for="lowRom" class="form-label">Even ROM</label>
-                <input type="file" id="lowRom" accept=".bin,.ic10,.u6" class="form-control">
-                <div class="invalid-feedback" id="lowRomFeedback"></div>
+              <label for="lowRom" class="form-label">Even ROM</label>
+              <input type="file" id="lowRom" accept=".bin,.ic10,.u6" class="form-control" />
+              <div class="invalid-feedback" id="lowRomFeedback"></div>
             </div>
             <button onclick="mergeROMs()" class="btn btn-primary">Merge</button>
-        </section>
+          </section>
 
-        <hr />
+          <hr />
 
-        <section>
+          <section>
             <h2>ROM splitten</h2>
             <div class="mb-3">
-                <label for="fullRom" class="form-label">16-bit ROM</label>
-                <input type="file" id="fullRom" accept=".bin" class="form-control">
-                <div class="invalid-feedback" id="fullRomFeedback"></div>
+              <label for="fullRom" class="form-label">16-bit ROM</label>
+              <input type="file" id="fullRom" accept=".bin" class="form-control" />
+              <div class="invalid-feedback" id="fullRomFeedback"></div>
             </div>
             <button onclick="splitROM()" class="btn btn-primary">Split</button>
-        </section>
+          </section>
 
-        <hr />
+          <hr />
 
-        <section>
+          <section>
             <h2>Byteswap</h2>
             <p>Vertauscht die beiden Bytes jedes 16-Bit-Wortes (Endianness).</p>
             <div class="mb-3">
-                <label for="byteswapRom" class="form-label">ROM-Datei</label>
-                <input type="file" id="byteswapRom" accept=".bin" class="form-control">
-                <div class="invalid-feedback" id="byteswapRomFeedback"></div>
+              <label for="byteswapRom" class="form-label">ROM-Datei</label>
+              <input type="file" id="byteswapRom" accept=".bin" class="form-control" />
+              <div class="invalid-feedback" id="byteswapRomFeedback"></div>
             </div>
             <button onclick="byteSwapROM()" class="btn btn-primary">Byteswap</button>
-        </section>
-        <br>
-        <a href="index.html" class="btn btn-secondary">Zurück</a>
-    </div></div></main>
+          </section>
+          <br />
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+        </div>
+      </div>
+    </main>
     <script src="splitter.js" defer></script>
-{% include "footer.njk" %}
-</body>
-
+    {% include "footer.njk" %}
+  </body>
 </html>

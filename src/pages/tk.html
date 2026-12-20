@@ -3,63 +3,62 @@ title: "Timekeeper-Editor - Automatenunsinn"
 description: "Generator für ST M48T18, M48T35 und M48T02 Datum und Uhrzeit."
 keywords: "NVRAM, Ablaufsdatum, Setzer, Timekeeper, Patcher, NSM, ST25, Spielautomat, Automatenunsinn"
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="de">
+  {% include "head.njk" %}
 
-{% include "head.njk" %}
+  <body>
+    <main class="container py-5">
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1 class="mb-4 text-center">Timekeeper-Editor ST M48T18/35/02</h1>
+          <p>Datum und Uhrzeit eines ST M48T18, M48T35 oder M48T02 Timekeepers in einer NVRAM-Datei ändern.</p>
 
-<body>
-  <main class="container py-5">
-    <div class="card border-secondary shadow-lg">
-      <div class="card-body">
-        <h1 class="mb-4 text-center">Timekeeper-Editor ST M48T18/35/02</h1>
-        <p>Datum und Uhrzeit eines ST M48T18, M48T35 oder M48T02 Timekeepers in einer NVRAM-Datei ändern.</p>
-
-        <section>
-          <div class="col">
-            <div class="card">
-              <div class="card-header">NVRAM-Datei</div>
-              <div class="card-body">
-                <input type="file" id="singleRom" accept=".bin,.ic3" class="form-control mb-3">
-                <button onclick="loadTkFile()" class="btn btn-primary">Laden</button>
-                <p class="form-text">Die Datei muss 32768 Bytes (M48T35), 8192 Bytes (M48T18) oder 2048 Bytes (M48T02) groß sein.</p>
+          <section>
+            <div class="col">
+              <div class="card">
+                <div class="card-header">NVRAM-Datei</div>
+                <div class="card-body">
+                  <input type="file" id="singleRom" accept=".bin,.ic3" class="form-control mb-3" />
+                  <button onclick="loadTkFile()" class="btn btn-primary">Laden</button>
+                  <p class="form-text">Die Datei muss 32768 Bytes (M48T35), 8192 Bytes (M48T18) oder 2048 Bytes (M48T02) groß sein.</p>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section>
-          <h2>Einstellungen</h2>
+          <section>
+            <h2>Einstellungen</h2>
             <div class="mb-3">
-                <label for="variantSelect" class="form-label">Timekeeper-Variante:</label>
-                <select id="variantSelect" class="form-select mb-2">
-                    <option value="auto">Auto (automatisch erkennen)</option>
-                    <option value="m48t18">M48T18 (8KB, 0x2000 Bytes)</option>
-                    <option value="m48t35">M48T35 (32KB, 0x8000 Bytes)</option>
-                    <option value="m48t02">M48T02 (2KB, 0x800 Bytes)</option>
-                </select>
+              <label for="variantSelect" class="form-label">Timekeeper-Variante:</label>
+              <select id="variantSelect" class="form-select mb-2">
+                <option value="auto">Auto (automatisch erkennen)</option>
+                <option value="m48t18">M48T18 (8KB, 0x2000 Bytes)</option>
+                <option value="m48t35">M48T35 (32KB, 0x8000 Bytes)</option>
+                <option value="m48t02">M48T02 (2KB, 0x800 Bytes)</option>
+              </select>
             </div>
             <div class="mb-3">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="currentTimeCheckbox">
-                    <label class="form-check-label" for="currentTimeCheckbox">Aktuelle Zeit verwenden</label>
-                </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="currentTimeCheckbox" />
+                <label class="form-check-label" for="currentTimeCheckbox">Aktuelle Zeit verwenden</label>
+              </div>
             </div>
             <div class="mb-3">
-                <label for="timeInput" class="form-label">Timekeeper-Datum und Uhrzeit:</label>
-                <input type="datetime-local" id="timeInput" min="2000-01-01T00:00" max="2099-12-31T23:59:59" step="1" class="form-control" aria-describedby="clockHelp">
-                <p id="clockHelp" class="form-text">Die Eingabe wird als lokale Gerätezeit übernommen.</p>
+              <label for="timeInput" class="form-label">Timekeeper-Datum und Uhrzeit:</label>
+              <input type="datetime-local" id="timeInput" min="2000-01-01T00:00" max="2099-12-31T23:59:59" step="1" class="form-control" aria-describedby="clockHelp" />
+              <p id="clockHelp" class="form-text">Die Eingabe wird als lokale Gerätezeit übernommen.</p>
             </div>
-        </section>
-        <p id="statusText" role="status" aria-live="polite"></p>
-        <input type="button" id="downloadButton" onclick="downloadTk()" value="⤓ runterladen" disabled class="btn btn-success float-end">
-        <br>
-        <a href="index.html" class="btn btn-secondary">Zurück</a>
+          </section>
+          <p id="statusText" role="status" aria-live="polite"></p>
+          <input type="button" id="downloadButton" onclick="downloadTk()" value="⤓ runterladen" disabled class="btn btn-success float-end" />
+          <br />
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+        </div>
       </div>
-    </div>
-  </main>
-  <script src="tk.js"></script>
-{% include "footer.njk" %}
-</body>
-
+    </main>
+    <script src="tk.js"></script>
+    {% include "footer.njk" %}
+  </body>
 </html>

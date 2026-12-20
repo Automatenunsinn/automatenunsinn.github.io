@@ -1,0 +1,13 @@
+{
+  "overrides": [
+    {
+      "files": ["src/**/*.html", "src/_includes/**/*.njk"],
+      "options": {
+        "parser": "html",
+        "tabWidth": 2,
+        "printWidth": 200,
+        "embeddedLanguageFormatting": "off"
+      }
+    }
+  ]
+}
