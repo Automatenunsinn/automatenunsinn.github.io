@@ -1,3 +1,5 @@
+import { wakeAdp } from './adpWhite.js';
+
 // The white CPU sends all records in order. RAMSET itself is a write command,
 // even when only an index is supplied. Never use it to request a record.
 export interface RamsetWrite {
@@ -74,26 +76,7 @@ export async function transferRamset(
     }
 
     try {
-        // The firmware may poll the UART only once per machine cycle.
-        // Retry only an empty line until the machine echoes it, never a write.
-        let ready: ReturnType<typeof reader.read> | undefined;
-        let awake = false;
-        for (let attempt = 0; attempt < 100; attempt++) {
-            signal.throwIfAborted();
-            await send('\r');
-            const response = await Promise.race([
-                ready ??= reader.read(),
-                new Promise<null>(resolve => setTimeout(() => resolve(null), 200))
-            ]);
-            signal.throwIfAborted();
-            if (!response) continue;
-            if (response.done || !response.value.length || !response.value.every(b => (b & 0x7f) === 13)) {
-                throw new Error('Unerwartete Antwort beim Start der RAMSET-Übertragung.');
-            }
-            awake = true;
-            break;
-        }
-        if (!awake) throw new Error('RAMSET: Der Automat antwortet nicht.');
+        await wakeAdp(reader, send, signal);
         const records = await readAll();
         if (!write) return records;
         const previous = records[write.index];

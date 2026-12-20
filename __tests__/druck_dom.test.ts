@@ -470,12 +470,14 @@ test('white CPU logs idle bytes and consecutive commands around a RAMSET read', 
     await runRamsetButton('ramsetReadBtn');
     expect(logArea.value).toContain('RAMSET0000A5');
     expect((document.getElementById('ramsetData') as HTMLInputElement).value).toBe('00A5');
-    button('milBtn').click();
+    write.mockImplementation((bytes: Uint8Array) => controller.enqueue(bytes));
+    (document.getElementById('adpaltTime') as HTMLInputElement).value = '2031-03-07T13:45';
+    button('adpaltTimeBtn').click();
     await settle();
-    await receive('MILLIONEN');
-    await receive('SPIEL\rOK\r');
-    expect(logArea.value).toContain('MILLIONENSPIEL\nOK\n');
-    expect(write).toHaveBeenLastCalledWith(new TextEncoder().encode('MILLIONENSPIEL\r'), expect.anything());
+    expect(write.mock.calls.slice(-2).map(([bytes]) => new TextDecoder().decode(bytes))).toEqual([
+        '\r', '**ZEIT*:13450703310600\r'
+    ]);
+    expect(logArea.value).toContain('Zeitbefehl bestätigt.');
     expect(port.close).not.toHaveBeenCalled();
     button('disconnectBtn').click();
     await settle();
@@ -574,4 +576,45 @@ test('VDAI ignores earlier log traffic and sends the configured printer command 
     const logArea = document.getElementById('logArea') as HTMLTextAreaElement;
     expect(logArea.value).toContain('idle');
     expect(logArea.value).toContain('REPORT');
+});
+
+test('MILLIONENSPIEL acknowledges the header, delayed progress and final summary', async () => {
+    const { port, controller, write } = mockPort();
+    Object.assign(navigator, { serial: { requestPort: jest.fn().mockResolvedValue(port) } });
+    button('size-adpalt').click();
+    button('connectBtn').click();
+    await settle();
+    const header = '\x11 \n\n\x02TEST\n 07.03.31  13:45\n\x02\r';
+    const progress = '\x11 \n\x02LAUF: 1\n\x02\r';
+    const summary = '\x11 \n\x01ZUSAMMENFASSUNG\n\x02\r';
+    const enqueue = (s: string) => controller.enqueue(new TextEncoder().encode(s));
+    write.mockImplementation((bytes: Uint8Array) => {
+        const sent = new TextDecoder().decode(bytes);
+        if (sent === '\r') enqueue(sent);
+        if (sent === 'MILLIONENSPIEL\r') {
+            enqueue('MILLIONEN');
+            enqueue('SPIEL\r' + header);
+        }
+    });
+    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+    try {
+        button('milBtn').click();
+        await jest.advanceTimersByTimeAsync(60000);
+        const log = document.getElementById('logArea') as HTMLTextAreaElement;
+        expect(log.value).toContain('MILLIONENSPIEL gestartet');
+        expect(button('adpaltOptions').disabled).toBe(true);
+        enqueue(progress + summary.slice(0, -1));
+        enqueue('\r');
+        await settle();
+        expect(log.value).toContain('Testbericht abgeschlossen');
+        expect(button('adpaltOptions').disabled).toBe(false);
+        expect(write.mock.calls.map(([bytes]) => new TextDecoder().decode(bytes))).toEqual([
+            '\r', 'MILLIONENSPIEL\r', ...Array(header.length + progress.length + summary.length).fill('@')
+        ]);
+    } finally {
+        jest.useRealTimers();
+    }
+    button('disconnectBtn').click();
+    await settle();
+    expect(port.close).toHaveBeenCalledTimes(1);
 });

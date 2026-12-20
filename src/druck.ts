@@ -1,3 +1,4 @@
+import { buildAdpTime, sendAdpService } from './utils/adpWhite.js';
 import { transferRamset } from './utils/ramset.js';
 import abCheck from './abCheck.js';
 import { SerialPort } from './types/webserial.js';
@@ -356,23 +357,26 @@ async function syncTime(): Promise<void> {
     const timeInput = document.getElementById('adpaltTime') as HTMLInputElement;
     if (!timeInput.value) return;
 
-    const d = new Date(timeInput.value);
-    const timeString = `**ZEIT*:${d.getHours().toString().padStart(2,'0')}${d.getMinutes().toString().padStart(2,'0')}${d.getDate().toString().padStart(2,'0')}${(d.getMonth()+1).toString().padStart(2,'0')}${(d.getFullYear()%100).toString().padStart(2,'0')}0000`;
-    await sendCommand(timeString);
+    await sendCommand(buildAdpTime(new Date(timeInput.value)));
 }
 
 async function sendCommand(cmd: string): Promise<void> {
-    if (!port?.writable || activeRead || closing || !abCheck() || selectedDevice() !== 'adpalt') return;
+    if (!port?.writable || !connectionAbort || activeRead || closing || !abCheck() || selectedDevice() !== 'adpalt') return;
+    const signal = connectionAbort.signal;
+    const options = document.getElementById('adpaltOptions') as HTMLFieldSetElement;
+    options.disabled = true;
     log(`Sende Befehl: ${cmd}`);
-    const operation = writeSerial(cmd + '\r');
+    const operation = withReply(input => sendAdpService(input, writeSerial, signal, cmd,
+        () => log('MILLIONENSPIEL gestartet. Warte auf Testberichte.')));
     activeRead = operation;
     try {
         await operation;
-        log('Befehl gesendet.');
+        log(cmd === 'MILLIONENSPIEL' ? 'Testbericht abgeschlossen.' : 'Zeitbefehl bestätigt.');
     } catch (e) {
-        log(`Fehler beim Senden: ${e}`);
+        if (!signal.aborted) log(`Fehler beim Senden: ${e}`);
     } finally {
         if (activeRead === operation) activeRead = null;
+        options.disabled = !port || !!closing;
     }
 }
 
