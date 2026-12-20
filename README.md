@@ -1,19 +1,56 @@
-# automatenunsinn.github.io
+# Automatenunsinn
 
-[![Build](https://github.com/Automatenunsinn/automatenunsinn.github.io/actions/workflows/publish.yml/badge.svg)](https://github.com/Automatenunsinn/automatenunsinn.github.io/actions/workflows/publish.yml)
-[![Deployment](https://github.com/Automatenunsinn/automatenunsinn.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/Automatenunsinn/automatenunsinn.github.io/actions/workflows/pages/pages-build-deployment)
+Sammlung browserbasierter Werkzeuge rund um Spielautomaten. Die Website wird mit [Eleventy](https://www.11ty.dev/) aus HTML/Nunjucks-Vorlagen und TypeScript-/SCSS-Dateien gebaut und als statische Website veröffentlicht.
 
-- [BW EPROM Patcher](https://automatenunsinn.github.io/bpatcher.html)
-- [BW Code Generator](https://automatenunsinn.github.io/bw.html)
-- [Arduino ISP Flash Tool](https://automatenunsinn.github.io/isp.html)
-- [PowerTool Code Calculator](https://automatenunsinn.github.io/pt.html)
-- [ROM Splitter](https://automatenunsinn.github.io/splitter.html)
-- [Teileliste](https://automatenunsinn.github.io/teileliste.html) _nicht vollständig_ _[Hilf mit](https://github.com/Automatenunsinn/automatenunsinn.github.io/edit/main/src/teile.tsv)_
-- [ZL Code Generator](https://automatenunsinn.github.io/zl.html)
-- [ZLK Generator](https://automatenunsinn.github.io/zlk.html)
----
+## Offline Download
+Alle Tools sollten offline funktionieren und es wird nichts auf einen Server hochgeladen.
+Eine aktuelle Kopie aller Seiten kann mit `Dowload ZIP` aus dem Branch `gh-pages` heruntergeladen werden,
+[oder mit diesem Link](https://github.com/Automatenunsinn/automatenunsinn.github.io/archive/refs/heads/gh-pages.zip)
 
-Das Tool wird in der Hoffnung, dass es nützlich sein wird, aber
-OHNE JEDE GEWÄHRLEISTUNG, bereitgestellt; sogar ohne die implizite
-Gewährleistung der MARKTFÄHIGKEIT oder EIGNUNG FÜR EINEN BESTIMMTEN ZWECK.
-Siehe die GNU General Public License für weitere Details.
+## Lokal starten
+
+Voraussetzung: eine aktuelle Bun-Version. Bun bringt die benötigte JavaScript-Laufzeit mit.
+
+```sh
+git clone https://github.com/Automatenunsinn/automatenunsinn.github.io.git
+cd automatenunsinn.github.io
+bun install --frozen-lockfile
+bun run dev
+```
+
+Eleventy baut die Website und startet anschließend den Entwicklungsserver mit Live-Reload. Die lokale Adresse wird im Terminal ausgegeben (standardmäßig `http://localhost:8080`). Mit `Ctrl+C` wird der Server beendet.
+
+## Befehle
+
+| Befehl | Zweck |
+| --- | --- |
+| `bun run dev` | Assets bauen und lokalen Eleventy-Server starten |
+| `bun run build` | Produktionsausgabe in `_site/` erzeugen |
+| `bun test` | Jest-Tests ausführen |
+
+## Projektstruktur
+
+```text
+.
+├── .eleventy.js       # Eleventy-Konfiguration und Build-Pipeline
+├── package.json       # Abhängigkeiten und npm-Befehle
+├── scripts/           # Bereinigung und Erzeugung von Browser-Assets
+├── src/
+│   ├── pages/         # Seitenvorlagen der Website (HTML/Nunjucks)
+│   ├── _includes/     # Gemeinsame Vorlagenbausteine
+│   ├── utils/         # Gemeinsam genutzte TypeScript-Helfer
+│   ├── types/         # TypeScript-Deklarationen
+│   ├── *.ts           # Logik der einzelnen Werkzeuge
+│   ├── *.scss         # Stylesheets
+│   └── *.csv, *.tsv   # Daten für Werkzeuge und Tabellen
+├── public/            # Statische Bilder, Icons und weitere Dateien
+├── __tests__/         # Jest-Tests
+├── test/              # Zusätzliche Test-/Hilfsdateien
+└── _site/             # Generierte Website (Build-Ausgabe)
+```
+
+Die meisten Seiten liegen unter `src/pages/`; die zugehörige Werkzeuglogik liegt in den TypeScript-Dateien unter `src/`. Änderungen an Vorlagen, Skripten oder Quelldaten werden beim Build in `_site/` ausgegeben. Generierte Dateien dort sollten nicht direkt bearbeitet werden.
+
+## Lizenz
+
+Das Projekt steht unter der GNU General Public License. Details stehen in [LICENSE](LICENSE). Die Software wird ohne Gewährleistung bereitgestellt.
