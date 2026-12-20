@@ -27,13 +27,17 @@ export function assembleChunks(chunks, totalLength) {
     }
     return fullData;
 }
+/** A timeout ends this stream. The caller still owns the reader lock. */
 export async function readWithTimeout(reader, timeoutMs = 5000) {
     let timer;
     try {
         return await Promise.race([
             reader.read(),
             new Promise((_, reject) => {
-                timer = setTimeout(() => reject(new Error('Timeout')), timeoutMs);
+                timer = setTimeout(() => {
+                    reject(new Error('Timeout'));
+                    void reader.cancel().catch(() => { });
+                }, timeoutMs);
             })
         ]);
     }

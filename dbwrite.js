@@ -1,7 +1,7 @@
 import { watchConnection } from './utils/serialConnection.js';
 import { resolveConfig } from './dbwrite/firmware.js';
-import { DeviceReplies, sendImage } from './dbwrite/protocol.js';
-import { bytesToHex, toBcd } from './utils/binary.js';
+import { DeviceReplies, sendImage, buildClockCommand, dateForYear } from './dbwrite/protocol.js';
+import { bytesToHex } from './utils/binary.js';
 import { delay } from './utils/async.js';
 import { dumpXcInfo } from './xcfunctions.js';
 import { BASE_URL, deviceConfig, fileMappings } from './fileMappings.js';
@@ -401,13 +401,16 @@ async function uploadLoader(progressOffset = 0, totalMax) {
         return false;
     }
 }
-// Get the selected date from DOM (year from number input, current date/time otherwise)
 function getSelectedDate() {
-    const yearInput = document.getElementById('yearSelect');
-    const selectedYear = yearInput ? parseInt(yearInput.value, 10) : new Date().getFullYear();
-    const now = new Date();
-    // Use selected year but keep current month, day, and time
-    return new Date(selectedYear, now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+    const input = document.getElementById('yearSelect');
+    const date = dateForYear(input.valueAsNumber);
+    if (!date) {
+        const message = 'Bitte ein gültiges Jahr von 1992 bis 2037 für das heutige Datum eingeben.';
+        log(message);
+        setStatus(message);
+        input.focus();
+    }
+    return date;
 }
 // Set time on device
 async function setTime(date) {
@@ -418,23 +421,7 @@ async function setTime(date) {
     log('Setze Zeit...');
     setStatus('Setze Zeit...');
     try {
-        const weekday = (date.getDay() + 6) % 7 + 1;
-        const header2 = (date.getTimezoneOffset() > 0) ? 1 : 0;
-        const yyyy = date.getFullYear() % 100;
-        const numArray = new Uint8Array(24);
-        numArray.set(commandBuffer.slice(8, 24), 0);
-        numArray[16] = toBcd(date.getHours()) & 0xFF;
-        numArray[17] = toBcd(date.getMinutes()) & 0xFF;
-        numArray[18] = header2;
-        numArray[19] = toBcd(date.getDate()) & 0xFF;
-        numArray[20] = toBcd(date.getMonth() + 1) & 0xFF;
-        numArray[21] = toBcd(yyyy) & 0xFF;
-        numArray[22] = weekday;
-        let s = 0;
-        for (let i = 16; i < numArray.length - 1; i++) {
-            s = (s + numArray[i]) & 0xFF;
-        }
-        numArray[23] = s;
+        const numArray = buildClockCommand(commandBuffer, date);
         replies.begin(0x31, 0x32);
         await writePort(port, numArray, 2);
         log(`Zeit gesendet: ${date.toLocaleDateString('de-DE')} ${date.toLocaleTimeString('de-DE')}`);
@@ -503,6 +490,9 @@ async function fullFlash() {
         log('Keine Dateien geladen!');
         return;
     }
+    const date = getSelectedDate();
+    if (!date)
+        return;
     log('Starte kompletten Flash-Vorgang...');
     // Calculate total size for progress bar
     const totalSize = loaderData.length + factoryData.length + initData.length + xcData.length;
@@ -515,7 +505,7 @@ async function fullFlash() {
     }
     currentOffset += loaderData.length;
     // Step 2: Set time
-    const timeOk = await setTime(getSelectedDate());
+    const timeOk = await setTime(date);
     if (!timeOk) {
         log('Flash-Vorgang abgebrochen: Zeit setzen fehlgeschlagen');
         return;
@@ -770,7 +760,11 @@ if (typeof window !== 'undefined') {
         document.getElementById('uploadFactoryBtn')?.addEventListener('click', () => runExclusive(uploadFactory));
         // Action buttons
         document.getElementById('uploadLoaderBtn')?.addEventListener('click', () => runExclusive(uploadLoader));
-        document.getElementById('setTimeBtn')?.addEventListener('click', () => runExclusive(() => setTime(getSelectedDate())));
+        document.getElementById('setTimeBtn')?.addEventListener('click', () => runExclusive(async () => {
+            const date = getSelectedDate();
+            if (date)
+                await setTime(date);
+        }));
         document.getElementById('uploadXcBtn')?.addEventListener('click', () => runExclusive(uploadXc));
         document.getElementById('fullFlashBtn')?.addEventListener('click', () => runExclusive(fullFlash));
         document.getElementById('killBtn')?.addEventListener('click', () => runExclusive(sendKillCommand));

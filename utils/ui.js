@@ -67,7 +67,7 @@ export function downloadBlob(data, filename) {
     URL.revokeObjectURL(url);
 }
 export function downloadUint8Array(data, filename, type = 'application/octet-stream') {
-    downloadBlob(new Blob([data.buffer], { type }), filename);
+    downloadBlob(new Blob([new Uint8Array(data)], { type }), filename);
 }
 export function getInputValue(id) {
     return document.getElementById(id)?.value?.trim() ?? '';

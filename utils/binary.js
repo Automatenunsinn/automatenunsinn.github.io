@@ -19,9 +19,11 @@ export function bytesToHex(bytes, separator = '') {
 export function toBcd(value) {
     return (Math.floor(value / 10) << 4) | (value % 10);
 }
-/** Interleave two ROM lanes, truncating to the shorter lane. */
+/** Interleave two ROM lanes, requiring equal lengths. */
 export function interleaveBytes(first, second) {
-    const length = Math.min(first.length, second.length);
+    if (first.length !== second.length)
+        throw new RangeError('Die ROM-Dateien müssen gleich groß sein.');
+    const length = first.length;
     const result = new Uint8Array(length * 2);
     for (let i = 0; i < length; i++) {
         result[i * 2] = first[i];

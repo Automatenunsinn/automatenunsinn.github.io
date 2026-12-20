@@ -116,10 +116,8 @@ if (typeof window !== 'undefined') {
         let fillFieldsCalled = false;
         const chunks = [];
         let totalLength = 0;
-        let consecutiveCount = 0;
-        let lastByte = 0;
-        let readoutProtected = false;
-        let protectedByte = 0;
+        let runLength = 0;
+        let lastByte = -1;
         try {
             while (totalLength < expectedSize) {
                 const result = await readWithTimeout(reader);
@@ -127,24 +125,17 @@ if (typeof window !== 'undefined') {
                     break;
                 const chunk = result.value;
                 chunks.push(chunk);
-                for (let i = 0; i < chunk.length; i++) {
-                    if (totalLength + i >= 0x100) {
-                        if (chunk[i] === lastByte) {
-                            consecutiveCount++;
-                        }
-                        else {
-                            consecutiveCount = 1;
-                            lastByte = chunk[i];
-                        }
-                        if (consecutiveCount > 0x100) {
-                            readoutProtected = true;
-                            protectedByte = lastByte;
-                            break;
-                        }
+                // Only runs starting in the first 0x400 bytes indicate protection.
+                // Allow a run to finish across the boundary or a serial chunk.
+                for (let i = Math.max(0, 0x100 - totalLength); i < chunk.length; i++) {
+                    if (totalLength + i - runLength >= 0x400)
+                        break;
+                    runLength = chunk[i] === lastByte ? runLength + 1 : 1;
+                    lastByte = chunk[i];
+                    if (runLength > 0x100) {
+                        throw new Error('Readout protection detected, repeated byte 0x' + lastByte.toString(16));
                     }
                 }
-                if (readoutProtected)
-                    break;
                 totalLength += chunk.length;
                 progress.value = totalLength;
                 if (!fillFieldsCalled && totalLength > 0x100) {
@@ -152,9 +143,6 @@ if (typeof window !== 'undefined') {
                     fillFields(initialData, false);
                     fillFieldsCalled = true;
                 }
-            }
-            if (readoutProtected) {
-                throw new Error('Readout protection detected, repeated byte 0x' + protectedByte.toString(16));
             }
             if (totalLength !== expectedSize)
                 throw new Error('Unexpected readout size');

@@ -1,3 +1,4 @@
+import { toBcd } from '../utils/binary.js';
 import { delay } from '../utils/async.js';
 import { writePort } from '../utils/serial.js';
 // Only one command is active. Keep an early reply until the write completes,
@@ -76,4 +77,24 @@ export async function sendImage(port, header, data, preambleDelay, progress, cha
         if (changeRate)
             await changeRate(57600);
     }
+}
+export function dateForYear(year, now = new Date()) {
+    if (!Number.isInteger(year) || year < 1992 || year > 2037)
+        return null;
+    const date = new Date(now);
+    date.setFullYear(year);
+    // Reject February 29 rolling into March in a non-leap year.
+    return date.getMonth() === now.getMonth() && date.getDate() === now.getDate() ? date : null;
+}
+export function buildClockCommand(command, date) {
+    const packet = new Uint8Array(24);
+    packet.set(command.subarray(8, 24));
+    packet.set([
+        toBcd(date.getHours()), toBcd(date.getMinutes()), date.getTimezoneOffset() > 0 ? 1 : 0,
+        toBcd(date.getDate()), toBcd(date.getMonth() + 1), toBcd(date.getFullYear() % 100),
+        (date.getDay() + 6) % 7 + 1
+    ], 16);
+    for (let i = 16; i < 23; i++)
+        packet[23] += packet[i];
+    return packet;
 }
