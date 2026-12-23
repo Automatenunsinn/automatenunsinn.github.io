@@ -185,6 +185,7 @@ export const PATCH_DATA_INITRAM3_PATTERN = new Uint8Array([0x0c, 0x80, 0x00, 0x0
 export const PATCH_DATA_INITRAM3_VALUE = new Uint8Array([0x0c, 0x80, 0x00, 0x00, 0x78, 0x0b, 0x67, 0x08, 0x0c, 0x80, 0x00, 0x00, 0x78, 0x6a, 0x4e, 0x71]);
 
 export const PATCH_DATA_DATUM_UHR_PATTERN = new TextEncoder().encode("DATUM - UHR    ");
+export const PATCH_DATA_DATUM_TIJD_PATTERN = new TextEncoder().encode("DATUM/TIJD     ");
 export const PATCH_DATA_FIXED = new Uint8Array([
     0x31, 0x12, 0x10, 0x00, 0x20, 0x3c, 0x00, 0x0f, 0xff, 0x00, 0x4e, 0x75,
     0x30, 0x2f, 0x00, 0x06, 0x22, 0x2f, 0x00, 0x08, 0x4e, 0x4d, 0x4e, 0x71,
@@ -627,7 +628,10 @@ export async function patchRom(source: Uint8Array, dateStr: string, zlStr: strin
     }
 
     if (selection.datumUhr) {
-        const textAddr = await find(PATCH_DATA_DATUM_UHR_PATTERN);
+        let textAddr = await find(PATCH_DATA_DATUM_UHR_PATTERN);
+        if (textAddr === -1) {
+            textAddr = await find(PATCH_DATA_DATUM_TIJD_PATTERN);
+        }
         let referenceAddr = -1;
         if (textAddr !== -1) {
             const addrBytes = new Uint8Array(4);
