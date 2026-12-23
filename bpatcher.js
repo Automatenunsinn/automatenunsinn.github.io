@@ -183,6 +183,7 @@ export const PATCH_DATA_INITRAM2_VALUE = new Uint8Array([0x4f, 0xef, 0x00, 0x0c,
 export const PATCH_DATA_INITRAM3_PATTERN = new Uint8Array([0x0c, 0x80, 0x00, 0x00, 0x78, 0x0b, 0x67, 0x08, 0x0c, 0x80, 0x00, 0x00, 0x78, 0x6a, 0x66, 0x16]);
 export const PATCH_DATA_INITRAM3_VALUE = new Uint8Array([0x0c, 0x80, 0x00, 0x00, 0x78, 0x0b, 0x67, 0x08, 0x0c, 0x80, 0x00, 0x00, 0x78, 0x6a, 0x4e, 0x71]);
 export const PATCH_DATA_DATUM_UHR_PATTERN = new TextEncoder().encode("DATUM - UHR    ");
+export const PATCH_DATA_DATUM_TIJD_PATTERN = new TextEncoder().encode("DATUM/TIJD     ");
 export const PATCH_DATA_FIXED = new Uint8Array([
     0x31, 0x12, 0x10, 0x00, 0x20, 0x3c, 0x00, 0x0f, 0xff, 0x00, 0x4e, 0x75,
     0x30, 0x2f, 0x00, 0x06, 0x22, 0x2f, 0x00, 0x08, 0x4e, 0x4d, 0x4e, 0x71,
@@ -199,6 +200,7 @@ const PIN_LOOP_SUFFIX = new Uint8Array([0x58, 0x8f, 0x02, 0x80, 0, 0, 0xff, 0xff
     0x80, 0xc5, 0x48, 0x40, 0x84, 0x40, 0x52, 0x43, 0xb8, 0x43, 0x62, 0xde, 0x2f, 0x02]);
 export const NAME_SEARCH_PATTERN = new Uint8Array([0x00, 0xFF, 0x53, 0x50, 0x49, 0x45, 0x4C, 0x45, 0x20, 0x00, 0x47, 0x45]);
 export const NAME_SEARCH_PATTERN_ALT = new Uint8Array([0x00, 0xFF, 0x53, 0x50, 0x49, 0x45, 0x4C, 0x45, 0x20, 0x00, 0x53, 0x53, 0x50]);
+export const NAME_SEARCH_PATTERN_NL = new Uint8Array([0x00, 0xFF, 0x53, 0x50, 0x45, 0x4C, 0x4C, 0x45, 0x4e, 0x00, 0x50, 0x45, 0x52]);
 let statusText = null;
 let romInfo = null;
 let progressBar = null;
@@ -471,7 +473,8 @@ async function setRomNameFromRom() {
     }
     const namePatterns = [
         { key: 'NAME_SEARCH_PATTERN', pattern: NAME_SEARCH_PATTERN },
-        { key: 'NAME_SEARCH_PATTERN_ALT', pattern: NAME_SEARCH_PATTERN_ALT }
+        { key: 'NAME_SEARCH_PATTERN_ALT', pattern: NAME_SEARCH_PATTERN_ALT },
+        { key: 'NAME_SEARCH_PATTERN_NL', pattern: NAME_SEARCH_PATTERN_NL }
     ];
     let addr = -1;
     let foundPatternKey = '';
@@ -582,7 +585,10 @@ export async function patchRom(source, dateStr, zlStr, selection = allPatches) {
             result.set(bytes, offset);
     }
     if (selection.datumUhr) {
-        const textAddr = await find(PATCH_DATA_DATUM_UHR_PATTERN);
+        let textAddr = await find(PATCH_DATA_DATUM_UHR_PATTERN);
+        if (textAddr === -1) {
+            textAddr = await find(PATCH_DATA_DATUM_TIJD_PATTERN);
+        }
         let referenceAddr = -1;
         if (textAddr !== -1) {
             const addrBytes = new Uint8Array(4);
