@@ -205,6 +205,7 @@ const PIN_LOOP_SUFFIX = new Uint8Array([0x58, 0x8f, 0x02, 0x80, 0, 0, 0xff, 0xff
 
 export const NAME_SEARCH_PATTERN = new Uint8Array([0x00, 0xFF, 0x53, 0x50, 0x49, 0x45, 0x4C, 0x45, 0x20, 0x00, 0x47, 0x45]);
 export const NAME_SEARCH_PATTERN_ALT = new Uint8Array([0x00, 0xFF, 0x53, 0x50, 0x49, 0x45, 0x4C, 0x45, 0x20, 0x00, 0x53, 0x53, 0x50]);
+export const NAME_SEARCH_PATTERN_NL = new Uint8Array([0x00, 0xFF, 0x53, 0x50, 0x45, 0x4C, 0x4C, 0x45, 0x4e, 0x00, 0x50, 0x45, 0x52]);
 
 let statusText: HTMLElement | null = null;
 let romInfo: HTMLElement | null = null;
@@ -507,7 +508,8 @@ async function setRomNameFromRom(): Promise<void> {
 
     const namePatterns = [
         { key: 'NAME_SEARCH_PATTERN', pattern: NAME_SEARCH_PATTERN },
-        { key: 'NAME_SEARCH_PATTERN_ALT', pattern: NAME_SEARCH_PATTERN_ALT }
+        { key: 'NAME_SEARCH_PATTERN_ALT', pattern: NAME_SEARCH_PATTERN_ALT },
+        { key: 'NAME_SEARCH_PATTERN_NL', pattern: NAME_SEARCH_PATTERN_NL }
     ];
 
     let addr = -1;
