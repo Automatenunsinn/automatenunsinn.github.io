@@ -6,3 +6,8 @@ export default function abCheck(): boolean {
     }
     return true;
 }
+
+/** Refuse to run instead of producing unusable codes or images. */
+export function requireSupportedHost(): void {
+    if (!abCheck()) throw new Error('Diese Kopie der Website wird nicht unterstützt.');
+}

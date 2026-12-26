@@ -1,7 +1,7 @@
 import { CustomBase32 } from './base32.js';
 import { Xtea } from './xtea.js';
 import crc from 'crc';
-import abCheck from './abCheck.js';
+import { requireSupportedHost } from './abCheck.js';
 import { setValidationState } from './utils/ui.js';
 
 const { crc81wire } = crc;
@@ -132,7 +132,7 @@ export class Fsc {
   }
 
   public encrypt(plaintext: Uint8Array, keyInd: number): string {
-
+    requireSupportedHost();
     plaintext[15] = calculateCrc8(plaintext.subarray(0, 15)) + 1;
     this.setKeyInd(keyInd);
 
@@ -148,7 +148,7 @@ export class Fsc {
     this.crypto.encrypt();
     encrypted.set(this.crypto.getData(), 0);
 
-    if (abCheck()) this.crypto.setData(segment2);
+    this.crypto.setData(segment2);
     this.crypto.encrypt();
     encrypted.set(this.crypto.getData(), 8);
 

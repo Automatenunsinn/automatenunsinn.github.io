@@ -22,7 +22,7 @@ import {
   verifyFirmware
 } from './stk500utils.js';
 import { patchEEPROM } from './eeprom.js';
-import abCheck from './abCheck.js';
+import { requireSupportedHost } from './abCheck.js';
 import { loadBauartMap, bauartZlkMap } from './bauartMap.js';
 import { lookupGameName, lookupMachineName } from './utils/bauartLookup.js';
 import { clearValidationState, setValidationState, downloadUint8Array } from './utils/ui.js';
@@ -227,8 +227,9 @@ function generatePatchData(serial: string, machineBytes: Uint8Array, endDate: st
 
 /** Build the 256 byte EEPROM image of a V2 card. */
 export function buildV2Eeprom(serial: string, machineBytes: Uint8Array, endDate = DEFAULT_ZLK_END_DATE): Uint8Array {
+  requireSupportedHost();
   const eeprom = new Uint8Array(EEPROM_SIZE).fill(0xFF);
-  if (abCheck()) eeprom.fill(0x00, 0, 0x4E);
+  eeprom.fill(0x00, 0, 0x4E);
 
   const { patch1, patch2 } = generatePatchData(serial, machineBytes, endDate);
   let patched = patchEEPROM({ file: eeprom.buffer as ArrayBuffer, startOffset: 0x40, newData: patch1 });
@@ -296,6 +297,7 @@ async function flashV1(wrapper: SerialPortWrapper, stk: any, firmware: Uint8Arra
 async function flashV2(wrapper: SerialPortWrapper, stk: any, board: BoardConfig, serial: string, isV3: boolean, machineBytes: Uint8Array): Promise<void> {
   const statusText = readStatusText();
   const progressBar = readProgressBar();
+  const eeprom = Buffer.from(buildV2Eeprom(serial, machineBytes, selectedEndDate()));
 
   // Load the firmware first: a failed download must not leave an erased card.
   if (statusText) statusText.textContent = 'Firmware laden...';
@@ -338,7 +340,6 @@ async function flashV2(wrapper: SerialPortWrapper, stk: any, board: BoardConfig,
   });
 
   if (statusText) statusText.textContent = 'Flashing EEPROM...';
-  const eeprom = Buffer.from(buildV2Eeprom(serial, machineBytes, selectedEndDate()));
   // The factory fuses set above make the chip erase clear the EEPROM too.
   await uploadEeprom(wrapper, stk, eeprom, (status: string, pct: number) => {
     if (statusText) statusText.textContent = status;
@@ -386,7 +387,12 @@ export async function patchCode(): Promise<void> {
     return;
   }
 
-  downloadUint8Array(buildV2Eeprom(serial, machineBytes, selectedEndDate()), 'eeprom.bin');
+  try {
+    downloadUint8Array(buildV2Eeprom(serial, machineBytes, selectedEndDate()), 'eeprom.bin');
+  } catch (error) {
+    if (statusText) statusText.textContent = (error as Error).message;
+    return;
+  }
   if (statusText) statusText.textContent = `ZLK V2 EEPROM für ${serial} erstellt.`;
 }
 

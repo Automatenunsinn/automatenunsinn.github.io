@@ -21,15 +21,14 @@ export function calcRequestCode() {
     const volSer = document.getElementById('volumeSerial') as HTMLInputElement;
     const reqField = document.getElementById('requestCode') as HTMLInputElement;
     const serial = volSer.value.trim();
-    const valid = /^[a-f0-9]{4}-?[a-f0-9]{4}$/i.test(serial);
+    const valid = abCheck() && /^[a-f0-9]{4}-?[a-f0-9]{4}$/i.test(serial);
     setValidationState(volSer, valid);
     clearValidationState(reqField);
     if (!valid) {
         reqField.value = '';
         return;
     }
-    let volNum = parseInt(serial.replace('-', ''), 16);
-    if(abCheck()) { volNum = volNum + 0x0F9DEE1; };
+    const volNum = parseInt(serial.replace('-', ''), 16) + 0x0F9DEE1;
     const hexCode = (volNum & 0x7FFFFFFF);
     reqField.value = hexCode.toString();
 }

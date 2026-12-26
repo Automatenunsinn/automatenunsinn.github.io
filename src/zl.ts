@@ -136,7 +136,7 @@ export default function main(): void {
 
     updateMachineName(zlNrInput);
     const zlNrText = cleanZlNr(zlNrInput.value);
-    const validZlNr = /^\d{9}$/.test(zlNrText);
+    const validZlNr = abCheck() && /^\d{9}$/.test(zlNrText);
     setValidationState(zlNrInput, validZlNr);
     if (!validZlNr) {
         outputField.value = '';
@@ -171,7 +171,7 @@ export default function main(): void {
 
     const firstPart: string[] = new Array(5).fill("0");
 
-    if(abCheck()) rotateZlStr(zlStr, firstPart);
+    rotateZlStr(zlStr, firstPart);
     outputField.value = datecode;
 
     let key: number | undefined;
