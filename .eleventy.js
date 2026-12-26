@@ -34,6 +34,8 @@ module.exports = function (eleventyConfig) {
   for (const [dataName, filename] of [
     ['foulErrors', 'foul.csv'],
     ['systemErrors', 'system_error.csv'],
+    ['crownErrors3', 'crown_error_3.csv'],
+    ['crownErrors4', 'crown_error_4.csv'],
     ['st25Errors', 'st25error.csv'],
     ['st25ServiceSteps', 'st25service.csv']
   ]) {

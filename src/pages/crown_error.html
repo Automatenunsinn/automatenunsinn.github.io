@@ -1,0 +1,79 @@
+---
+title: "Bergmann Crown Fehlerliste - Automatenunsinn"
+description: "Drei- und vierstellige Fehlercodes und ihre Bedeutung für Bergmann Crown Spielautomaten."
+keywords: "Bergmann, Crown, Fehlercodes, Fehlerliste, Err, LEEr, Hilfe"
+---
+
+<!doctype html>
+<html lang="de">
+  {% include "head.njk" %}
+
+  <body>
+    <main class="container py-5">
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1 class="mb-4 text-center">Bergmann Crown Fehlerliste</h1>
+          <p>
+            Diese Listen gelten für Bergmann Crown Geräte mit GSE-Steuerung ab etwa 2000. Bei einem Fehler zeigt das Gerät <strong>Err</strong> und den Fehlercode an. Je nach Gerät ist der Code drei-
+            oder vierstellig.
+          </p>
+          <a href="index.html" class="btn btn-secondary mb-4">Zurück</a>
+          <div class="row">
+            <div class="col-12 col-lg-6">
+              <h2 class="h4">Dreistellige Codes</h2>
+              <a href="crown_error_3.csv" class="btn btn-outline-primary mb-3" download>CSV herunterladen</a>
+              <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle">
+                  <caption>
+                    Bergmann Crown: dreistellige Fehlercodes und ihre Bedeutung
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Code</th>
+                      <th scope="col">Bedeutung</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for error in crownErrors3 %}
+                    <tr id="crown-error-3-{{ error.Fehlercode | escape }}">
+                      <th scope="row">{{ error.Fehlercode | escape }}</th>
+                      <td>{{ error.Bedeutung | escape }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="col-12 col-lg-6">
+              <h2 class="h4">Vierstellige Codes</h2>
+              <a href="crown_error_4.csv" class="btn btn-outline-primary mb-3" download>CSV herunterladen</a>
+              <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle">
+                  <caption>
+                    Bergmann Crown: vierstellige Fehlercodes und ihre Bedeutung
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Code</th>
+                      <th scope="col">Bedeutung</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for error in crownErrors4 %}
+                    <tr id="crown-error-4-{{ error.Fehlercode | escape }}">
+                      <th scope="row">{{ error.Fehlercode | escape }}</th>
+                      <td>{{ error.Bedeutung | escape }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+        </div>
+      </div>
+    </main>
+    {% include "footer.njk" %}
+  </body>
+</html>
