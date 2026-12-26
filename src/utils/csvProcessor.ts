@@ -6,14 +6,16 @@ export interface CSVRow {
     Bezeichnung: string;
     'Bestell-Nr': string;
     'Teile-Nr': string;
+    Merkmale?: string;
 }
 
 // papaparse parses an in-memory string synchronously, so the same logic can run
 // at build time (to pre-render the table) and at runtime.
 export function processCSVSync(csvString: string): any[] {
     const results = parse(csvString, { header: true });
-    return results.data.map(row => {
-        const { Bezeichnung, 'Bestell-Nr': bestellNr, 'Teile-Nr': teileNr } = <CSVRow>row;
+    const rows = (results.data as CSVRow[]).filter(row => Object.values(row).some(value => String(value).trim()));
+    return rows.map(row => {
+        const { Bezeichnung, 'Bestell-Nr': bestellNr, 'Teile-Nr': teileNr, Merkmale } = row;
 
         const [bestellSerie, bestellNummer] = splitBestellNr(bestellNr);
         const [teileSerie, teileNummer, erweiterung] = splitTeileNr(teileNr);
@@ -24,13 +26,10 @@ export function processCSVSync(csvString: string): any[] {
             'Bestell-Nr': bestellNummer || '',
             'Teile-Serie': teileSerie || '',
             'Teile-Nr': teileNummer || '',
-            Erweiterung: erweiterung || ''
+            Erweiterung: erweiterung || '',
+            Merkmale: Merkmale || ''
         };
     });
-}
-
-export async function processCSV(csvString: string): Promise<any[]> {
-    return processCSVSync(csvString);
 }
 
 export function splitBestellNr(bestellNr: string): [string, string] | [null, null] {
