@@ -21,7 +21,7 @@
   {% endfor %}
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   {% if script %}
-  <script type="module" src="{{ script }}"></script>
+  <script defer src="{{ script }}"></script>
   {% endif %}
   <script type="application/ld+json">
     {
