@@ -8,21 +8,6 @@ const darkHtml = fs.readFileSync(path.join(root, 'src/dark.html'), 'utf8');
 const teileTableHtml = renderTeileTable(
   fs.readFileSync(path.join(root, 'src/teile.tsv'), 'utf8')
 );
-const importMap = {
-  imports: {
-    crc: './vendor/crc.js',
-    'crypto-js/core': './vendor/crypto-core.js',
-    'crypto-js/md5': './vendor/crypto-md5.js',
-    events: './vendor/events.js',
-    'intel-hex': './vendor/intel-hex.js',
-    jquery: './vendor/jquery.js',
-    papaparse: './vendor/papaparse.js',
-    stk500: './vendor/stk500.js',
-    'stk500/lib/statics': './vendor/stk500-statics.js',
-    buffer: './vendor/buffer.js'
-  }
-};
-
 module.exports = function (eleventyConfig) {
   eleventyConfig.addWatchTarget('src/**/*.ts');
   eleventyConfig.addWatchTarget('src/**/*.scss');
@@ -98,16 +83,6 @@ module.exports = function (eleventyConfig) {
       '<div id="table-container"></div>',
       `<div id="table-container">${teileTableHtml}</div>`
     );
-    content = content.replace(
-      /<script(?=[^>]*\bsrc=)(?![^>]*\btype=)/g,
-      '<script type="module"'
-    );
-    if (/<script type="module"/.test(content)) {
-      content = content.replace(
-        /<head([^>]*)>/,
-        `<head$1>\n<script type="importmap">${JSON.stringify(importMap)}</script>`
-      );
-    }
     return content.replace(/<head([^>]*)>/, `<head$1>\n${darkHtml}`);
   });
 
