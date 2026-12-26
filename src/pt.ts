@@ -1,5 +1,5 @@
 import abCheck from './abCheck.js';
-import { downloadBlob, setValidationState } from './utils/ui.js';
+import { clearValidationState, downloadBlob, setValidationState } from './utils/ui.js';
 
 declare global {
     interface Window {
@@ -9,10 +9,26 @@ declare global {
     }
 }
 
+function clearResult(): void {
+    const output = document.getElementById('out') as HTMLInputElement;
+    output.value = '';
+    output.style.animation = '';
+    (document.getElementById('downloadButton') as HTMLInputElement).disabled = true;
+}
+
 export function calcRequestCode() {
+    clearResult();
     const volSer = document.getElementById('volumeSerial') as HTMLInputElement;
     const reqField = document.getElementById('requestCode') as HTMLInputElement;
-    let volNum = parseInt(volSer.value.replace(/-/g, ""), 16);
+    const serial = volSer.value.trim();
+    const valid = /^[a-f0-9]{4}-?[a-f0-9]{4}$/i.test(serial);
+    setValidationState(volSer, valid);
+    clearValidationState(reqField);
+    if (!valid) {
+        reqField.value = '';
+        return;
+    }
+    let volNum = parseInt(serial.replace('-', ''), 16);
     if(abCheck()) { volNum = volNum + 0x0F9DEE1; };
     const hexCode = (volNum & 0x7FFFFFFF);
     reqField.value = hexCode.toString();
@@ -31,12 +47,13 @@ export default function calculateCode() {
     const outLabel = document.getElementById('out') as HTMLInputElement;
     const dlbtn = document.getElementById('downloadButton') as HTMLInputElement;
 
+    clearResult();
     try {
-        let reqCode = parseInt(reqField.value, 10);
-        
-        if (isNaN(reqCode)) {
+        const value = reqField.value.trim();
+        if (!/^\d{1,10}$/.test(value)) {
             throw new Error('falscher Abruf Code!');
         }
+        const reqCode = Number(value);
 
         setValidationState(reqField, true);
 
@@ -47,7 +64,6 @@ export default function calculateCode() {
 
     } catch (error: unknown) {
         setValidationState(reqField, false);
-        dlbtn.disabled = true;
     }
 }
 
