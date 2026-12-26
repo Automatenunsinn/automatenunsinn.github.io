@@ -14,8 +14,13 @@ keywords: "ADP, Merkur, Bally Wulff, Spielautomat, Reparatur, Automatenunsinn, T
         <div class="card-body">
           <h1 class="mb-4 text-center">Merkur Teileliste</h1>
           <a href="index.html" class="btn btn-secondary">Zurück</a>
+          <div id="parts-filter" class="my-3" hidden>
+            <label for="parts-query" class="form-label">Teile suchen</label>
+            <input id="parts-query" type="search" class="form-control" placeholder="z. B. Luftrosette oder 60004113" aria-controls="csv-table" />
+            <p id="parts-results" class="small text-body-secondary mt-2 mb-0" role="status"></p>
+          </div>
           <div id="table-container"></div>
-          <a href="index.html" class="btn btn-secondary">Zurück</a>
+          <a href="index.html" class="btn btn-secondary mt-3">Zurück</a>
         </div>
       </div>
     </main>
