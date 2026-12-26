@@ -16,6 +16,7 @@ const button = (id: string) => document.getElementById(id) as HTMLButtonElement;
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 const download = jest.mocked(loadFileFromUrl);
 const bytes = new Uint8Array(512);
+const loader = new Uint8Array(3008);
 
 beforeAll(async () => {
     document.body.innerHTML = readFileSync('src/pages/dbwrite.html', 'utf8');
@@ -24,7 +25,7 @@ beforeAll(async () => {
     // Catalog controls are disabled in the published template.
     button('loadFileBtn').disabled = false;
     button('fileSelect').value = document.querySelector<HTMLOptionElement>('#fileList option')!.value;
-    download.mockResolvedValue(bytes);
+    download.mockImplementation(async url => url.includes('/loader/') ? loader : bytes);
 });
 
 test('time and erase are available on startup without files or a connection', async () => {
@@ -42,7 +43,7 @@ test.each([0, 1, 2])('failed download at step %i invalidates the entire selectio
     button('loadFileBtn').click();
     await settle();
     expect(button('fullFlashBtn').disabled).toBe(false);
-    for (let i = 0; i < step; i++) download.mockResolvedValueOnce(bytes);
+    for (let i = 0; i < step; i++) download.mockResolvedValueOnce(i ? bytes : loader);
     download.mockResolvedValueOnce(null);
     button('loadFileBtn').click();
     expect(button('fullFlashBtn').disabled).toBe(true);
@@ -150,7 +151,7 @@ test('full flash sends all steps without RX and reports missing confirmations', 
         button('fullFlashBtn').click();
         await jest.runAllTimersAsync();
         const writes = jest.mocked(writePort).mock.calls;
-        expect(writes.reduce((sum, [, block]) => sum + block.length, 0)).toBe(3 * bytes.length + 3 * 24);
+        expect(writes.reduce((sum, [, block]) => sum + block.length, 0)).toBe(loader.length + 2 * bytes.length + 3 * 24);
         expect(button('logArea').value).toContain('Bestätigung unvollständig');
     } finally {
         jest.useRealTimers();
@@ -181,7 +182,7 @@ test('failed fast baud reopen allows a fresh connection', async () => {
 
 test('failed automatic factory download leaves manual uploads available and retries cleanly', async () => {
     button('size61647000').click();
-    download.mockResolvedValueOnce(bytes).mockResolvedValueOnce(null);
+    download.mockResolvedValueOnce(loader).mockResolvedValueOnce(null);
     await chooseXc(0x31415902);
     expect(button('fullFlashBtn').disabled).toBe(true);
     expect(button('uploadLoaderBtn').disabled).toBe(false);
@@ -381,8 +382,8 @@ test('optional Init is sent once between factory and XC and can be removed', asy
         const log = button('logArea').value.slice(start);
         expect(log).toMatch(/Factory Reset gesendet\.[\s\S]*Init gesendet\.[\s\S]*XC gesendet\./);
         const wire = Buffer.concat(jest.mocked(writePort).mock.calls.map(([, data]) => data));
-        expect(wire).toHaveLength(4 * bytes.length + 4 * 24);
-        const offset = 2 * bytes.length + 3 * 24;
+        expect(wire).toHaveLength(loader.length + 3 * bytes.length + 4 * 24);
+        const offset = loader.length + bytes.length + 3 * 24;
         expect(wire.subarray(offset, offset + init.length)).toEqual(Buffer.from(init));
         button('clearInitBtn').click();
         expect(button('uploadInitBtn').disabled).toBe(true);
@@ -405,7 +406,7 @@ test.each(['loadCustomFactoryBtn', 'loadCustomInitBtn'])('%s rejects truncated X
 });
 
 test('rejects a truncated automatic factory image before full flash', async () => {
-    download.mockResolvedValueOnce(bytes).mockResolvedValueOnce(new Uint8Array(511));
+    download.mockResolvedValueOnce(loader).mockResolvedValueOnce(new Uint8Array(511));
     await chooseXc(0x31415902);
     expect(button('fullFlashBtn').disabled).toBe(true);
     expect(button('uploadFactoryBtn').disabled).toBe(true);
@@ -478,4 +479,40 @@ test('invalid years block both clock writes and the loader phase of full flash',
         button('connectBtn').click();
         await settle();
     }
+});
+
+describe.each([0, 16, 3007, 3009])('a loader with %i bytes', size => {
+    const expectRejected = (start: number) => {
+        expect(button('logArea').value.slice(start)).toContain(`Loader-Größe falsch: ${size} Bytes`);
+        expect(button('uploadLoaderBtn').disabled).toBe(true);
+        expect(button('fullFlashBtn').disabled).toBe(true);
+    };
+
+    beforeEach(() => button('size31415900').dispatchEvent(new Event('change', { bubbles: true })));
+
+    test('is rejected from the catalog', async () => {
+        button('fileSelect').value = document.querySelector<HTMLOptionElement>('#fileList option')!.value;
+        const start = button('logArea').value.length;
+        download.mockResolvedValueOnce(new Uint8Array(size));
+        button('loadFileBtn').click();
+        await settle();
+        expectRejected(start);
+    });
+
+    test('is rejected when loaded for a custom XC', async () => {
+        const start = button('logArea').value.length;
+        download.mockResolvedValueOnce(new Uint8Array(size));
+        await chooseXc(0x31415902);
+        expectRejected(start);
+        expect(button('uploadXcBtn').disabled).toBe(false);
+    });
+});
+
+test('a custom loader must have the exact size', async () => {
+    await chooseExtraImage('loadCustomLoaderBtn', loader);
+    expect(button('uploadLoaderBtn').disabled).toBe(false);
+    const start = button('logArea').value.length;
+    await chooseExtraImage('loadCustomLoaderBtn', new Uint8Array(3007));
+    expect(button('logArea').value.slice(start)).toContain('Loader-Größe falsch: 3007 Bytes');
+    expect(button('uploadLoaderBtn').disabled).toBe(true);
 });

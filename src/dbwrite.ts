@@ -21,6 +21,9 @@ interface FileMappingEntry {
 // Constants
 const KILL_COMMAND_HEX = "7c6b696c6cfdc4551b53594e4353594e4357414954474f0a";
 
+// Every loader has exactly this size. Anything else is damaged or an error page.
+const LOADER_SIZE = 3008;
+
 // Response codes from device
 const DEVICE_RESPONSES: Record<number, string> = {
     0x31: "Loader-Status 0x31",
@@ -118,6 +121,12 @@ function convertHexStringToByteArray(hexString: string): Uint8Array {
         bytes[i / 2] = parseInt(hexString.substring(i, i + 2), 16);
     }
     return bytes;
+}
+
+function validateLoader(data: Uint8Array): void {
+    if (data.length !== LOADER_SIZE) {
+        throw new Error(`Loader-Größe falsch: ${data.length} Bytes, erwartet ${LOADER_SIZE} Bytes.`);
+    }
 }
 
 function validateXc(data: Uint8Array): XcInfo {
@@ -284,7 +293,8 @@ async function loadSelectedFile(): Promise<void> {
 
     try {
         const loader = await loadFileFromUrl(`${BASE_URL}/loader/${config.loaderFile}`);
-        if (!loader?.length) throw new Error('Loader konnte nicht geladen werden.');
+        if (!loader) throw new Error('Loader konnte nicht geladen werden.');
+        validateLoader(loader);
         const factory = config.factoryFile
             ? await loadFileFromUrl(`${BASE_URL}/factory/${config.factoryFile}`)
             : new Uint8Array();
@@ -667,13 +677,14 @@ async function loadCustomXcFile(): Promise<void> {
             const config = deviceConfig[id];
             if (!loaderData.length) {
                 const loader = await loadFileFromUrl(`${BASE_URL}/loader/${config.loaderFile}`);
-                if (loader?.length) {
+                if (loader?.length === LOADER_SIZE) {
                     loaderData = loader;
                     const label = document.getElementById('loaderInfo');
                     if (label) label.textContent = `Automatisch basierend auf XC-Datei: ${config.displayName}`;
                     log(`Loader geladen: ${loader.length} Bytes`);
                 } else {
-                    log('Loader konnte nicht geladen werden. Bitte eigenen Loader auswählen.');
+                    log((loader ? `Loader-Größe falsch: ${loader.length} Bytes, erwartet ${LOADER_SIZE} Bytes.`
+                        : 'Loader konnte nicht geladen werden.') + ' Bitte eigenen Loader auswählen.');
                 }
             }
             if (!factoryData.length && config.factoryFile) {
@@ -697,6 +708,7 @@ async function loadCustomLoaderFile(): Promise<void> {
     
     await loadCustomFile('.xc,.Xc,.XC,.bin', (file, data) => {
         log(`Lade Loader: ${file.name}`);
+        validateLoader(data);
         loaderData = data;
 
         log(`Loader geladen: ${loaderData.length} Bytes`);
