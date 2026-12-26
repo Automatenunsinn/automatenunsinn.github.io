@@ -44,7 +44,6 @@ function setFileError(id: string, message: string): void {
   const feedbackId = id + 'Feedback';
   const feedback = document.getElementById(feedbackId)!;
   field.classList.toggle('is-invalid', Boolean(message));
-  field.setAttribute('aria-describedby', feedbackId);
   if (message) field.setAttribute('aria-invalid', 'true');
   else field.removeAttribute('aria-invalid');
   feedback.textContent = message;
@@ -59,6 +58,7 @@ async function mergeROMs() {
   if (!highFile || !lowFile) {
     if (!highFile) setFileError('highRom', 'Bitte eine Odd ROM-Datei auswählen.');
     if (!lowFile) setFileError('lowRom', 'Bitte eine Even ROM-Datei auswählen.');
+    document.getElementById(highFile ? 'lowRom' : 'highRom')?.focus();
     return;
   }
 
@@ -69,6 +69,7 @@ async function mergeROMs() {
   if (high.length !== low.length) {
     setFileError('highRom', 'Die Dateien müssen die gleiche Größe haben.');
     setFileError('lowRom', 'Die Dateien müssen die gleiche Größe haben.');
+    document.getElementById('highRom')?.focus();
     return;
   }
 
@@ -82,6 +83,7 @@ async function splitROM() {
   const fullFile = (document.getElementById("fullRom") as HTMLInputElement).files?.[0];
   if (!fullFile) {
     setFileError('fullRom', 'Bitte eine 16-bit ROM Datei auswählen.');
+    document.getElementById('fullRom')?.focus();
     return;
   }
 
@@ -90,6 +92,7 @@ async function splitROM() {
 
   if (full.length % 2 !== 0) {
     setFileError('fullRom', 'Die Dateigröße muss gerade sein.');
+    document.getElementById('fullRom')?.focus();
     return;
   }
 
@@ -104,12 +107,14 @@ async function byteSwapROM() {
   const input = (document.getElementById("byteswapRom") as HTMLInputElement).files?.[0];
   if (!input) {
     setFileError('byteswapRom', 'Bitte eine ROM-Datei auswählen.');
+    document.getElementById('byteswapRom')?.focus();
     return;
   }
 
   const data = new Uint8Array(await input.arrayBuffer());
   if (data.length % 2 !== 0) {
     setFileError('byteswapRom', 'Die Dateigröße muss gerade sein.');
+    document.getElementById('byteswapRom')?.focus();
     return;
   }
 
