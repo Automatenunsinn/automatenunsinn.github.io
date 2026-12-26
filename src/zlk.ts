@@ -25,7 +25,7 @@ import { patchEEPROM } from './eeprom.js';
 import { requireSupportedHost } from './abCheck.js';
 import { loadBauartMap, bauartZlkMap } from './bauartMap.js';
 import { lookupGameName, lookupMachineName } from './utils/bauartLookup.js';
-import { clearValidationState, setValidationState, downloadUint8Array } from './utils/ui.js';
+import { clearValidationState, disableControls, setValidationState, downloadUint8Array } from './utils/ui.js';
 import { loadFileFromUrl } from './utils/serial.js';
 
 const { Buffer } = buffer;
@@ -396,11 +396,15 @@ export async function patchCode(): Promise<void> {
   if (statusText) statusText.textContent = `ZLK V2 EEPROM für ${serial} erstellt.`;
 }
 
+let flashing = false;
+
 /**
- * Read the signature of the connected MCU and flash the matching card version,
- * independent of the type selected in the dropdown.
+ * Read the signature of the connected MCU and flash the selected machine. If
+ * the card is of the other type, nothing is written: the form switches to the
+ * detected type so the user can check the machine before starting again.
  */
 export async function flashCard(): Promise<void> {
+  if (flashing) return;
   const serialInput = <HTMLInputElement>document.getElementById('serialInput');
   const machineSelect = <HTMLSelectElement>document.getElementById('machineSelect');
   const statusText = <HTMLDivElement>document.getElementById('statusText');
@@ -431,6 +435,9 @@ export async function flashCard(): Promise<void> {
   if (!machineBytes) return;
 
   let wrapper: SerialPortWrapper | null = null;
+  let mismatch: CardType | undefined;
+  flashing = true;
+  const restoreControls = disableControls('main input, main select, main button');
 
   try {
     if (progressBar) {
@@ -463,8 +470,10 @@ export async function flashCard(): Promise<void> {
     if (progressBar) progressBar.value = 5;
 
     if (cardType !== selectedType) {
-      // Follow the connected card: the dropdown only picks the generated file.
-      setCardType(cardType);
+      // The machine was chosen for the other card type, so it must not be written.
+      mismatch = cardType;
+      await exitProgrammingMode(stk, wrapper);
+      return;
     }
 
     if (!board.signature.equals(ATMEGA48P_BOARD.signature)) {
@@ -500,7 +509,21 @@ export async function flashCard(): Promise<void> {
     if (statusText) statusText.textContent = 'Fehler: ' + err.message;
     if (progressBar) progressBar.style.display = 'none';
   } finally {
-    if (wrapper) await wrapper.close();
+    try {
+      if (wrapper) await wrapper.close();
+    } finally {
+      flashing = false;
+      restoreControls();
+    }
+    if (mismatch) {
+      // Only now, as this also decides which controls stay disabled.
+      setCardType(mismatch);
+      if (statusText) {
+        statusText.textContent = `Es ist eine ZLK ${mismatch.toUpperCase()} angeschlossen. Es wurde nichts geschrieben. `
+          + 'Der Kartentyp wurde umgestellt: Bitte den Automaten prüfen und erneut starten.';
+      }
+      if (progressBar) progressBar.style.display = 'none';
+    }
     setTimeout(() => {
       const bar = readProgressBar();
       if (bar) bar.style.display = 'none';
