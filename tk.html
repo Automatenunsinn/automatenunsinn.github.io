@@ -18,7 +18,6 @@
   })();
 </script>
 
-<script type="importmap">{"imports":{"crc":"./vendor/crc.js","crypto-js/core":"./vendor/crypto-core.js","crypto-js/md5":"./vendor/crypto-md5.js","events":"./vendor/events.js","intel-hex":"./vendor/intel-hex.js","jquery":"./vendor/jquery.js","papaparse":"./vendor/papaparse.js","stk500":"./vendor/stk500.js","stk500/lib/statics":"./vendor/stk500-statics.js","buffer":"./vendor/buffer.js"}}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Timekeeper-Editor - Automatenunsinn</title>
@@ -37,7 +36,7 @@
   
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   
-  <script type="module" src="tk.js"></script>
+  <script defer src="tk.js"></script>
   
   <script type="application/ld+json">
     {
@@ -92,15 +91,6 @@
           <section>
             <h2>Einstellungen</h2>
             <div class="mb-3">
-              <label for="variantSelect" class="form-label">Timekeeper-Variante:</label>
-              <select id="variantSelect" class="form-select mb-2">
-                <option value="auto">Auto (automatisch erkennen)</option>
-                <option value="m48t18">M48T18 (8KB, 0x2000 Bytes)</option>
-                <option value="m48t35">M48T35 (32KB, 0x8000 Bytes)</option>
-                <option value="m48t02">M48T02 (2KB, 0x800 Bytes)</option>
-              </select>
-            </div>
-            <div class="mb-3">
               <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" id="currentTimeCheckbox" />
                 <label class="form-check-label" for="currentTimeCheckbox">Aktuelle Zeit verwenden</label>
@@ -108,7 +98,7 @@
             </div>
             <div class="mb-3">
               <label for="timeInput" class="form-label">Timekeeper-Datum und Uhrzeit:</label>
-              <input type="datetime-local" id="timeInput" min="2000-01-01T00:00" max="2099-12-31T23:59:59" step="1" class="form-control" aria-describedby="clockHelp" />
+              <input type="datetime-local" id="timeInput" min="1970-01-01T00:00" max="2069-12-31T23:59:59" step="1" class="form-control" aria-describedby="clockHelp" />
               <p id="clockHelp" class="form-text">Die Eingabe wird als lokale Gerätezeit übernommen.</p>
             </div>
           </section>
