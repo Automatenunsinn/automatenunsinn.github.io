@@ -19,18 +19,17 @@ keywords: "NVRAM, Ablaufsdatum, Setzer, Timekeeper, Patcher, NSM, ST25, Spielaut
           <section>
             <div class="col">
               <div class="card">
-                <div class="card-header">NVRAM-Datei</div>
+                <div class="card-header"><label for="singleRom">NVRAM-Datei auswählen</label></div>
                 <div class="card-body">
-                  <input type="file" id="singleRom" accept=".bin" class="form-control mb-3" />
-                  <button onclick="loadTkFile()" class="btn btn-primary">Laden</button>
-                  <p class="form-text">Die Datei muss 8184 bis 8192 Bytes groß sein.</p>
+                  <input type="file" id="singleRom" accept=".bin" class="form-control" aria-describedby="nvramFileHelp nvramFileStatus" />
+                  <p id="nvramFileHelp" class="form-text mb-0">Die Datei muss 8184 bis 8192 Bytes groß sein.</p>
+                  <div id="nvramFileStatus" class="form-text" role="status"></div>
                 </div>
               </div>
             </div>
           </section>
-          <br />
-          <section>
-            <h2>Einstellungen</h2>
+          <fieldset id="nvramSettings" class="mt-3" disabled>
+            <legend class="h2">Einstellungen</legend>
             <div class="mb-3">
               <label for="gameName" class="form-label">Spielname:</label>
               <input type="text" id="gameName" readonly class="form-control" />
@@ -39,9 +38,9 @@ keywords: "NVRAM, Ablaufsdatum, Setzer, Timekeeper, Patcher, NSM, ST25, Spielaut
               <label for="dateInput" class="form-label">Ablaufdatum:</label>
               <input type="date" id="dateInput" min="1000-01-01" max="9999-12-31" required class="form-control" />
             </div>
-          </section>
-          <p id="statusText" role="status" aria-live="polite"></p>
-          <input type="button" id="downloadButton" onclick="downloadTk()" value="⤓ runterladen" disabled class="btn btn-success float-end" />
+          </fieldset>
+          <p id="statusText" role="status"></p>
+          <button type="button" id="downloadButton" disabled class="btn btn-success">Geänderte Datei herunterladen</button>
           <br />
           <img src="./img/hex_position.jpg" alt="NVRAM Hex-Adresse" class="img-fluid" />
           <br />

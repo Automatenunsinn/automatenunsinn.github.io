@@ -48,7 +48,10 @@ setupNvramEditor({
     suffix: '_st25',
     validateSize: size => size >= MIN_IMAGE_SIZE && size <= IMAGE_SIZE,
     sizeError: 'Bitte eine NVRAM-Datei mit 8184 bis 8192 Bytes (0x1FF8-0x2000) auswählen.',
-    onLoadStart: () => setInputValue('gameName', ''),
+    onLoadStart: () => {
+        setInputValue('gameName', '');
+        setInputValue('dateInput', '');
+    },
     populateFields: image => {
         const nameBytes = image.subarray(0x1F20, 0x1F30);
         const nameEnd = nameBytes.findIndex(byte => byte === 0 || byte === 0xFF);

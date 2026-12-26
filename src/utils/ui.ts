@@ -125,67 +125,78 @@ export function disableControls(selector: string): () => void {
     };
 }
 
-declare global {
-    interface Window {
-        loadTkFile: () => void;
-        downloadTk: () => void;
-    }
-}
-
 interface NvramEditorOptions {
     patch: (image: Uint8Array) => Uint8Array;
     suffix: string;
     validateSize: (size: number) => boolean;
     sizeError: string;
     populateFields: (image: Uint8Array) => string | null;
-    onLoadStart?: () => void;
+    onLoadStart: () => void;
 }
 
 export function setupNvramEditor({ patch, suffix, validateSize, sizeError, populateFields, onLoadStart }: NvramEditorOptions): void {
+    if (typeof document === 'undefined') return;
+
+    const input = document.querySelector<HTMLInputElement>('#singleRom');
+    const button = document.querySelector<HTMLButtonElement>('#downloadButton');
+    const settings = document.querySelector<HTMLFieldSetElement>('#nvramSettings');
+    if (!input || !button || !settings) return;
+
     let loadedImage: Uint8Array | null = null;
-    let loadedName = '';
+    let outputName = '';
     let loadVersion = 0;
 
-    function loadTkFile(): void {
+    const setFileStatus = (message: string, invalid = false): void => {
+        input.classList.toggle('is-invalid', invalid);
+        if (invalid) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+        setElementText('nvramFileStatus', message);
+    };
+
+    input.addEventListener('change', () => {
         const version = ++loadVersion;
-        const input = document.getElementById('singleRom') as HTMLInputElement;
-        const button = document.getElementById('downloadButton') as HTMLInputElement;
         loadedImage = null;
+        settings.disabled = true;
         button.disabled = true;
-        onLoadStart?.();
+        onLoadStart();
+        setElementText('statusText', '');
+
         const file = input.files?.[0];
-        if (!file || !validateSize(file.size)) {
-            setElementText('statusText', sizeError);
+        if (!file) {
+            setFileStatus('');
             return;
         }
+        if (!validateSize(file.size)) {
+            setFileStatus(`${file.name} hat ${file.size} Bytes. ${sizeError}`, true);
+            return;
+        }
+
+        setFileStatus(`${file.name} wird gelesen …`);
         const reader = new FileReader();
         reader.onload = () => {
             if (version !== loadVersion) return;
             loadedImage = new Uint8Array(reader.result as ArrayBuffer);
-            loadedName = file.name;
-            button.disabled = false;
+            outputName = file.name.replace(/\.[^.]+$/, '') + suffix + '.bin';
             const storedDate = populateFields(loadedImage);
-            setElementText('statusText', `${file.name} geladen (${file.size} Bytes).${storedDate === null ? ' Das gespeicherte Datum ist ungültig. Bitte ein neues Datum eingeben.' : ''}`);
+            settings.disabled = false;
+            button.disabled = false;
+            const dateHelp = storedDate === null ? ' Kein gültiges Datum gefunden. Bitte die gewünschten Einstellungen wählen.' : '';
+            setFileStatus(`${file.name} geladen (${file.size} Bytes).${dateHelp}`);
         };
         reader.onerror = () => {
-            if (version === loadVersion) setElementText('statusText', 'Die Datei konnte nicht gelesen werden.');
+            if (version === loadVersion) setFileStatus(`${file.name} konnte nicht gelesen werden.`, true);
         };
         reader.readAsArrayBuffer(file);
-    }
+    });
 
-    function downloadTk(): void {
+    button.addEventListener('click', () => {
+        if (!loadedImage) return;
         try {
-            if (!loadedImage) throw new Error('Bitte zuerst eine NVRAM-Datei laden.');
             const patched = patch(loadedImage);
-            downloadUint8Array(patched, loadedName.replace(/\.[^.]+$/, '') + suffix + '.bin');
-            setElementText('statusText', 'Die geänderte NVRAM-Datei wurde erstellt.');
+            downloadUint8Array(patched, outputName);
+            setElementText('statusText', `Download gestartet: ${outputName}`);
         } catch (error) {
             setElementText('statusText', error instanceof Error ? error.message : String(error));
         }
-    }
-
-    if (typeof window !== 'undefined') {
-        window.loadTkFile = loadTkFile;
-        window.downloadTk = downloadTk;
-    }
+    });
 }

@@ -1,5 +1,5 @@
 import { toBcd } from './utils/binary.js';
-import { getInputValue, setInputValue, setupNvramEditor, setElementText } from './utils/ui.js';
+import { getInputValue, setInputValue, setupNvramEditor } from './utils/ui.js';
 import { parseCompactDate } from './utils/date.js';
 
 const IMAGE_SIZES = [0x0800, 0x2000, 0x8000] as const;
@@ -73,8 +73,6 @@ setupNvramEditor({
             const now = new Date();
             const localClock = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
                 .toISOString().slice(0, 19);
-            setInputValue('timeInput', localClock);
-            setElementText('statusText', `Aktuelle Gerätezeit wird verwendet: ${localClock.replace('T', ' ')}.`);
             return patchTimekeeper(image, localClock);
         }
         return patchTimekeeper(image, getInputValue('timeInput'));
@@ -82,9 +80,21 @@ setupNvramEditor({
     suffix: '_tk',
     validateSize: isSupportedImageSize,
     sizeError: 'Bitte eine NVRAM-Datei mit 2048, 8192 oder 32768 Bytes auswählen.',
+    onLoadStart: () => setInputValue('timeInput', ''),
     populateFields: image => {
         const storedDate = readTimekeeper(image);
         setInputValue('timeInput', storedDate ?? '');
         return storedDate;
     }
 });
+
+if (typeof document !== 'undefined') {
+    const useDeviceTime = document.querySelector<HTMLInputElement>('#currentTimeCheckbox');
+    const timeInput = document.querySelector<HTMLInputElement>('#timeInput');
+    if (useDeviceTime && timeInput) {
+        const syncClockMode = () => { timeInput.disabled = useDeviceTime.checked; };
+        useDeviceTime.addEventListener('change', syncClockMode);
+        window.addEventListener('pageshow', syncClockMode);
+        syncClockMode();
+    }
+}
