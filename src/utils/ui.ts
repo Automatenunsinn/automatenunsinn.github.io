@@ -1,5 +1,3 @@
-let logBuffer: string[] = [];
-
 export function log(msg: string): void {
     const logArea = document.getElementById('logArea') as HTMLTextAreaElement | null;
     if (logArea) {
@@ -9,18 +7,7 @@ export function log(msg: string): void {
     console.log(msg);
 }
 
-export function logWithBuffer(text: string): void {
-    const line = `[${new Date().toISOString().substring(11, 19)}] ${text}`;
-    logBuffer.push(line);
-    const logArea = document.getElementById('logArea') as HTMLTextAreaElement | null;
-    if (logArea) {
-        logArea.value = logBuffer.join('\n');
-        logArea.scrollTop = logArea.scrollHeight;
-    }
-}
-
 export function clearLog(): void {
-    logBuffer = [];
     const logArea = document.getElementById('logArea') as HTMLTextAreaElement | null;
     if (logArea) {
         logArea.value = '';
