@@ -64,8 +64,11 @@ keywords: "ADP, Datenbank, auslesen, Backup, Merkur, Spielautomat, WebSerial, Au
             <progress id="progressBar" max="524288" value="0" class="w-100" style="height:1.25rem;"></progress>
           </div>
 
+          <p id="statusText" role="status" aria-live="polite"></p>
+
           <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
             <button id="downloadBtn" disabled class="btn btn-success">Download .Xc</button>
+            <button id="downloadPartialBtn" hidden class="btn btn-warning">Unvollständige Daten speichern</button>
             <input type="file" id="fileInput" accept=".Xc,.bin" class="form-control d-none" />
             <button id="loadFileBtn" class="btn btn-warning d-none">Test-Datei laden</button>
           </div>

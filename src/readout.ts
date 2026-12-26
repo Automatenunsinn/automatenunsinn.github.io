@@ -83,6 +83,13 @@ try {
     // ignore failures on older browsers
 }
 
+/** Carries the text shown to the user next to the technical message. */
+class ReadoutError extends Error {
+    constructor(message: string, readonly userMessage: string) {
+        super(message);
+    }
+}
+
 function fillFields(receivedData: Uint8Array, calculateHashes: boolean = true): void {
     const xcInfo = dumpXcInfo(receivedData, calculateHashes);
     if (xcInfo) {
@@ -112,6 +119,7 @@ function fillFields(receivedData: Uint8Array, calculateHashes: boolean = true): 
 
 if (typeof window !== 'undefined') {
     let receivedData: Uint8Array = new Uint8Array();
+    let partialData: Uint8Array = new Uint8Array();
 
     const commandBaud = 9600;
     const readoutBaud = 19200;
@@ -147,7 +155,9 @@ if (typeof window !== 'undefined') {
                     runLength = chunk[i] === lastByte ? runLength + 1 : 1;
                     lastByte = chunk[i];
                     if (runLength > 0x100) {
-                        throw new Error('Readout protection detected, repeated byte 0x' + lastByte.toString(16));
+                        chunks.length = 0;
+                        throw new ReadoutError('Readout protection detected, repeated byte 0x' + lastByte.toString(16),
+                            'Das Modul ist gegen Auslesen geschützt.');
                     }
                 }
 
@@ -162,12 +172,30 @@ if (typeof window !== 'undefined') {
                 }
             }
 
-            if (totalLength !== expectedSize) throw new Error('Unexpected readout size');
+            if (totalLength !== expectedSize) {
+                throw new ReadoutError('Unexpected readout size',
+                    `${totalLength} statt ${expectedSize} Bytes empfangen. Bitte Speichergröße und Verbindung prüfen.`);
+            }
             receivedData = assembleChunks(chunks, totalLength);
             fillFields(receivedData, true);
+        } catch (error) {
+            // Keep an incomplete read available, but never as a normal backup.
+            if (chunks.length) partialData = assembleChunks(chunks, totalLength);
+            if (error instanceof Error && error.message === 'Timeout') {
+                throw new ReadoutError(error.message, totalLength
+                    ? `Übertragung nach ${totalLength} von ${expectedSize} Bytes abgebrochen.`
+                    : 'Keine Antwort vom Modul. Bitte Verkabelung prüfen.');
+            }
+            throw error;
         } finally {
             reader.releaseLock();
         }
+    };
+
+    const showError = (prefix: string, error: unknown): void => {
+        const message = error instanceof ReadoutError ? error.userMessage
+            : error instanceof Error ? error.message : String(error);
+        setElementText('statusText', `${prefix}: ${message}`);
     };
 
     document.getElementById('connectBtn')!.addEventListener('click', async () => {
@@ -179,8 +207,10 @@ if (typeof window !== 'undefined') {
             inReadoutMode = false;
             (document.getElementById('connectBtn') as HTMLButtonElement).disabled = true;
             setButtonState(document.getElementById('connectBtn') as HTMLButtonElement | null, 'success');
+            setElementText('statusText', 'Verbunden.');
             (document.getElementById('sendBtn') as HTMLButtonElement).disabled = !abCheck();
-        } catch (error: any) {
+        } catch (error) {
+            showError('Verbindung fehlgeschlagen', error);
             setButtonState(document.getElementById('connectBtn') as HTMLButtonElement | null, 'failure');
         }
     });
@@ -189,8 +219,12 @@ if (typeof window !== 'undefined') {
         if (!port?.writable || !connection || !abCheck()) return;
         const send = document.getElementById('sendBtn') as HTMLButtonElement;
         const download = document.getElementById('downloadBtn') as HTMLButtonElement;
+        const downloadPartial = document.getElementById('downloadPartialBtn') as HTMLButtonElement;
         send.disabled = true;
         download.disabled = true;
+        downloadPartial.hidden = true;
+        partialData = new Uint8Array();
+        setElementText('statusText', 'Modul wird ausgelesen...');
         for (const field of document.querySelectorAll<HTMLElement>('[id$="Field"]')) {
             field.textContent = '';
             field.classList.remove('is-valid', 'is-invalid');
@@ -214,9 +248,12 @@ if (typeof window !== 'undefined') {
             inReadoutMode = true;
             await readData();
             setButtonState(send, 'success');
+            setElementText('statusText', 'Auslesen abgeschlossen.');
             download.disabled = false;
         } catch (error) {
             console.warn(error);
+            showError('Auslesen fehlgeschlagen', error);
+            downloadPartial.hidden = !partialData.length;
             setButtonState(send, 'failure');
             if (!port.writable) {
                 (document.getElementById('connectBtn') as HTMLButtonElement).disabled = false;
@@ -228,6 +265,10 @@ if (typeof window !== 'undefined') {
 
     document.getElementById('downloadBtn')!.addEventListener('click', () => {
         downloadUint8Array(receivedData, 'data.Xc');
+    });
+
+    document.getElementById('downloadPartialBtn')!.addEventListener('click', () => {
+        downloadUint8Array(partialData, 'data_unvollstaendig.Xc');
     });
 
     document.getElementById('loadFileBtn')!.addEventListener('click', () => {
