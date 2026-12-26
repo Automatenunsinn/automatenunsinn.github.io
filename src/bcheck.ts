@@ -51,7 +51,10 @@ export function preserveChecksum(rom: Uint8Array, originalChecksum?: number): bo
     const current = calculateChecksum(rom, checksumOffset, checksumSize);
     let tailSum = 0;
     for (let offset = last; offset < rom.length; offset += 2) {
-        tailSum += view.getUint16(offset, false);
+        const word = view.getUint16(offset, false);
+        // Only use blank space. Anything else may be ROM data.
+        if (word !== 0 && word !== 0xffff) return false;
+        tailSum += word;
     }
     const base = (current - tailSum) >>> 0;
     let compensation = (original - base) >>> 0;
