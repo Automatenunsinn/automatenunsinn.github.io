@@ -185,56 +185,42 @@ export function copyCode() {
         console.error('Failed to copy code: ', err);
     });
 }
-export function parseCode() {
+/** Decode the entered Rückmeldecode and flag its fields. Returns whether it is valid. */
+function decodeFields() {
+    const fields = [1, 2, 3, 4, 5].map(i => document.getElementById("code" + i));
+    if (!fields.every(field => field !== null))
+        return false;
+    let valid = true;
     try {
-        const codeEl1 = document.getElementById("code1");
-        const codeEl2 = document.getElementById("code2");
-        const codeEl3 = document.getElementById("code3");
-        const codeEl4 = document.getElementById("code4");
-        const codeEl5 = document.getElementById("code5");
-        if (!codeEl1 || !codeEl2 || !codeEl3 || !codeEl4 || !codeEl5) {
-            return; // Exit if DOM elements not found
-        }
-        const code = codeEl1.value + codeEl2.value + codeEl3.value + codeEl4.value + codeEl5.value;
-        bcrypto.decrypt(code);
-        document.getElementById("date").valueAsDate = bcrypto.Date;
-        for (let i = 1; i <= 5; i++) {
-            const input = document.getElementById("code" + i);
-            if (input)
-                setValidationState(input, true);
-        }
+        bcrypto.decrypt(fields.map(field => field.value).join(''));
     }
-    catch (e) {
-        const codeEl1 = document.getElementById("code1");
-        const codeEl2 = document.getElementById("code2");
-        const codeEl3 = document.getElementById("code3");
-        const codeEl4 = document.getElementById("code4");
-        const codeEl5 = document.getElementById("code5");
-        for (let i = 1; i <= 5; i++) {
-            const input = document.getElementById("code" + i);
-            if (input)
-                setValidationState(input, false);
-        }
+    catch {
+        valid = false;
+    }
+    fields.forEach(field => setValidationState(field, valid));
+    return valid;
+}
+export function parseCode() {
+    if (decodeFields()) {
+        document.getElementById("date").valueAsDate = bcrypto.Date;
     }
 }
 export function genCode() {
+    const outputs = [1, 2, 3, 4, 5].map(i => document.getElementById("out" + i));
+    outputs.forEach(output => { output.value = ''; });
+    // Always decode the current fields: an earlier code may belong to another machine.
+    if (!decodeFields())
+        return;
+    const dateInput = document.getElementById("date");
     try {
-        if (!bcrypto.Decoded) {
-            parseCode();
-            if (!bcrypto.Decoded) {
-                return; // parseCode() already flagged the RMC fields as invalid
-            }
-        }
-        const ndate = (document.getElementById("date").valueAsDate);
-        const fsc = bcrypto.encryptFsc(ndate);
-        const parts = fsc.split('-');
-        for (let i = 1; i <= 5; i++) {
-            document.getElementById("out" + i).value = parts[i - 1];
-        }
-        setValidationState(document.getElementById("date"), true);
+        if (!dateInput.value)
+            dateInput.valueAsDate = bcrypto.Date;
+        const parts = bcrypto.encryptFsc(dateInput.valueAsDate).split('-');
+        outputs.forEach((output, i) => { output.value = parts[i]; });
+        setValidationState(dateInput, true);
     }
     catch (e) {
-        setValidationState(document.getElementById("date"), false);
+        setValidationState(dateInput, false);
     }
 }
 export function maxDate() {

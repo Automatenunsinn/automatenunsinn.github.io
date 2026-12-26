@@ -1,9 +1,24 @@
 import abCheck from './abCheck.js';
-import { downloadBlob, setValidationState } from './utils/ui.js';
+import { clearValidationState, downloadBlob, setValidationState } from './utils/ui.js';
+function clearResult() {
+    const output = document.getElementById('out');
+    output.value = '';
+    output.style.animation = '';
+    document.getElementById('downloadButton').disabled = true;
+}
 export function calcRequestCode() {
+    clearResult();
     const volSer = document.getElementById('volumeSerial');
     const reqField = document.getElementById('requestCode');
-    let volNum = parseInt(volSer.value.replace(/-/g, ""), 16);
+    const serial = volSer.value.trim();
+    const valid = /^[a-f0-9]{4}-?[a-f0-9]{4}$/i.test(serial);
+    setValidationState(volSer, valid);
+    clearValidationState(reqField);
+    if (!valid) {
+        reqField.value = '';
+        return;
+    }
+    let volNum = parseInt(serial.replace('-', ''), 16);
     if (abCheck()) {
         volNum = volNum + 0x0F9DEE1;
     }
@@ -21,11 +36,13 @@ export default function calculateCode() {
     const reqField = document.getElementById('requestCode');
     const outLabel = document.getElementById('out');
     const dlbtn = document.getElementById('downloadButton');
+    clearResult();
     try {
-        let reqCode = parseInt(reqField.value, 10);
-        if (isNaN(reqCode)) {
+        const value = reqField.value.trim();
+        if (!/^\d{1,10}$/.test(value)) {
             throw new Error('falscher Abruf Code!');
         }
+        const reqCode = Number(value);
         setValidationState(reqField, true);
         const resultCode = calculateResponseCode(reqCode);
         outLabel.value = resultCode.toString();
@@ -34,7 +51,6 @@ export default function calculateCode() {
     }
     catch (error) {
         setValidationState(reqField, false);
-        dlbtn.disabled = true;
     }
 }
 export function downloadCode() {

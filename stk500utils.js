@@ -229,16 +229,17 @@ export async function verifyDeviceSignature(wrapper, expected, timeout = 2000) {
         throw new Error(`Ungültige MCU-Signatur: erwartet ${expected.toString('hex')}, erhalten ${signature.toString('hex')}`);
     }
 }
-export async function uploadEeprom(wrapper, stk, data, updateProgress) {
+/** Pass eepromErased only if the EEPROM is known to be blank, so 0xFF pages can be skipped. */
+export async function uploadEeprom(wrapper, stk, data, updateProgress, eepromErased = false) {
     const pageSize = ATMEGA48_BOARD.eepromPageSize;
     for (let addr = 0; addr < data.length; addr += pageSize) {
         const chunk = data.slice(addr, Math.min(addr + pageSize, data.length));
         if (updateProgress && addr % 16 === 0) {
             updateProgress(`EEPROM schreiben... (${addr}/${data.length})`, 70 + Math.floor((addr / data.length) * 20));
         }
-        // Chip erase leaves these pages at 0xFF; avoid needlessly invoking
-        // ArduinoISP's slow byte-at-a-time EEPROM writer for them.
-        if (chunk.every(byte => byte === 0xFF))
+        // Avoid needlessly invoking ArduinoISP's slow byte-at-a-time EEPROM
+        // writer for pages that are already 0xFF.
+        if (eepromErased && chunk.every(byte => byte === 0xFF))
             continue;
         // ArduinoISP's `here` is a word address and converts it to an EEPROM
         // byte address by multiplying by two.

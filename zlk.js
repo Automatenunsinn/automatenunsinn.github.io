@@ -248,6 +248,13 @@ async function flashV1(wrapper, stk, firmware) {
 async function flashV2(wrapper, stk, board, serial, isV3, machineBytes) {
     const statusText = readStatusText();
     const progressBar = readProgressBar();
+    // Load the firmware first: a failed download must not leave an erased card.
+    if (statusText)
+        statusText.textContent = 'Firmware laden...';
+    const firmwareData = await fetchHex(`./hex/firmware_${isV3 ? 'v3' : 'v2'}.bin`);
+    if (!firmwareData.length || firmwareData.length > board.flashSize) {
+        throw new Error('Die Firmware hat die falsche Größe.');
+    }
     if (statusText)
         statusText.textContent = 'Setze Fuses zurück...';
     await resetFusesToFactoryDefaults(wrapper);
@@ -271,8 +278,6 @@ async function flashV2(wrapper, stk, board, serial, isV3, machineBytes) {
     await verifyDeviceSignature(wrapper, board.signature);
     if (statusText)
         statusText.textContent = 'Flashing firmware...';
-    const firmwareUrl = `./hex/firmware_${isV3 ? 'v3' : 'v2'}.bin`;
-    const firmwareData = await fetchHex(firmwareUrl);
     await uploadFirmware(wrapper, stk, firmwareData, board.pageSize, board.timeout, (status, pct) => {
         if (statusText)
             statusText.textContent = status;
@@ -290,12 +295,13 @@ async function flashV2(wrapper, stk, board, serial, isV3, machineBytes) {
     if (statusText)
         statusText.textContent = 'Flashing EEPROM...';
     const eeprom = Buffer.from(buildV2Eeprom(serial, machineBytes, selectedEndDate()));
+    // The factory fuses set above make the chip erase clear the EEPROM too.
     await uploadEeprom(wrapper, stk, eeprom, (status, pct) => {
         if (statusText)
             statusText.textContent = status;
         if (progressBar)
             progressBar.value = pct;
-    });
+    }, true);
     await verifyEeprom(wrapper, stk, eeprom, (status, pct) => {
         if (statusText)
             statusText.textContent = status;

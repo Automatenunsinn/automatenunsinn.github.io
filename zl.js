@@ -82,6 +82,19 @@ function updateMachineName(zlNrInput) {
     const machineNameInput = document.getElementById('machinename');
     machineNameInput.value = lookupGameName(zlNrInput.value.trim());
 }
+function cleanZlNr(value) {
+    return value.replace(/\./g, '').trim();
+}
+/** Preselect the code version from the first digit of the registration number. */
+function selectVersion(zlNr) {
+    const versionSelect = document.getElementById('version');
+    if (!versionSelect)
+        return;
+    if (zlNr[0] === '2')
+        versionSelect.value = 'V2';
+    if (zlNr[0] === '4')
+        versionSelect.value = 'V3';
+}
 export default function main() {
     // Get input values
     const zlNrInput = document.getElementById('zlNr');
@@ -89,7 +102,15 @@ export default function main() {
     const versionInput = document.getElementById('version');
     const outputField = document.getElementById('out');
     updateMachineName(zlNrInput);
-    const zlNr = parseInt(zlNrInput.value.replace(".", "").trim(), 10);
+    const zlNrText = cleanZlNr(zlNrInput.value);
+    const validZlNr = /^\d{9}$/.test(zlNrText);
+    setValidationState(zlNrInput, validZlNr);
+    if (!validZlNr) {
+        outputField.value = '';
+        outputField.style.animation = '';
+        return;
+    }
+    const zlNr = parseInt(zlNrText, 10);
     const version = versionInput.value;
     // Handle date field
     if (dateField.value === "") {
@@ -150,21 +171,15 @@ function initGlow() {
         setGlow(zlInput, !isComplete());
         setGlow(dateInput, isComplete());
     }
+    let firstDigit = cleanZlNr(zlInput.value)[0];
     zlInput.addEventListener('input', () => {
         updateGlow();
         updateMachineName(zlInput);
-        const versionSelect = document.getElementById('version');
-        if (!versionSelect)
-            return;
-        const cleaned = zlInput.value.replace('.', '').trim();
-        if (cleaned === '')
-            return;
-        if (cleaned[0] === '2' && cleaned.length == 1) {
-            versionSelect.value = 'V2';
-        }
-        if (cleaned[0] === '4' && cleaned.length == 1) {
-            versionSelect.value = 'V3';
-        }
+        // Only react to a new first digit, so a manual choice survives later edits.
+        const cleaned = cleanZlNr(zlInput.value);
+        if (cleaned[0] !== firstDigit)
+            selectVersion(cleaned);
+        firstDigit = cleaned[0];
     });
     zlInput.addEventListener('blur', updateGlow);
     zlInput.addEventListener('focus', () => {
@@ -184,6 +199,7 @@ function handleUrlParams() {
         if (zlNrInput) {
             zlNrInput.value = q;
             updateMachineName(zlNrInput);
+            selectVersion(cleanZlNr(q));
             main();
         }
     }
