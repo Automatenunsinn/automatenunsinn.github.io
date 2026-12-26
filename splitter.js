@@ -82,7 +82,6 @@
     const feedbackId = id + "Feedback";
     const feedback = document.getElementById(feedbackId);
     field.classList.toggle("is-invalid", Boolean(message));
-    field.setAttribute("aria-describedby", feedbackId);
     if (message) field.setAttribute("aria-invalid", "true");
     else field.removeAttribute("aria-invalid");
     feedback.textContent = message;
@@ -95,6 +94,7 @@
     if (!highFile || !lowFile) {
       if (!highFile) setFileError("highRom", "Bitte eine Odd ROM-Datei ausw\xE4hlen.");
       if (!lowFile) setFileError("lowRom", "Bitte eine Even ROM-Datei ausw\xE4hlen.");
+      document.getElementById(highFile ? "lowRom" : "highRom")?.focus();
       return;
     }
     const [highBuf, lowBuf] = await Promise.all([highFile.arrayBuffer(), lowFile.arrayBuffer()]);
@@ -103,6 +103,7 @@
     if (high.length !== low.length) {
       setFileError("highRom", "Die Dateien m\xFCssen die gleiche Gr\xF6\xDFe haben.");
       setFileError("lowRom", "Die Dateien m\xFCssen die gleiche Gr\xF6\xDFe haben.");
+      document.getElementById("highRom")?.focus();
       return;
     }
     const merged = interleaveBytes(high, low);
@@ -113,12 +114,14 @@
     const fullFile = document.getElementById("fullRom").files?.[0];
     if (!fullFile) {
       setFileError("fullRom", "Bitte eine 16-bit ROM Datei ausw\xE4hlen.");
+      document.getElementById("fullRom")?.focus();
       return;
     }
     const buf = await fullFile.arrayBuffer();
     const full = new Uint8Array(buf);
     if (full.length % 2 !== 0) {
       setFileError("fullRom", "Die Dateigr\xF6\xDFe muss gerade sein.");
+      document.getElementById("fullRom")?.focus();
       return;
     }
     const [high, low] = deinterleaveBytes(full);
@@ -130,11 +133,13 @@
     const input = document.getElementById("byteswapRom").files?.[0];
     if (!input) {
       setFileError("byteswapRom", "Bitte eine ROM-Datei ausw\xE4hlen.");
+      document.getElementById("byteswapRom")?.focus();
       return;
     }
     const data = new Uint8Array(await input.arrayBuffer());
     if (data.length % 2 !== 0) {
       setFileError("byteswapRom", "Die Dateigr\xF6\xDFe muss gerade sein.");
+      document.getElementById("byteswapRom")?.focus();
       return;
     }
     const swapped = swapBytes(data);

@@ -85,7 +85,7 @@
         var isWindow = function isWindow2(obj) {
           return obj != null && obj === obj.window;
         };
-        var document = window2.document;
+        var document2 = window2.document;
         var preservedScriptAttributes = {
           type: true,
           src: true,
@@ -93,7 +93,7 @@
           noModule: true
         };
         function DOMEval(code, node, doc) {
-          doc = doc || document;
+          doc = doc || document2;
           var i, val, script = doc.createElement("script");
           script.text = code;
           if (node) {
@@ -289,8 +289,8 @@
             return ret;
           },
           // results is for internal usage only
-          makeArray: function(arr2, results) {
-            var ret = results || [];
+          makeArray: function(arr2, results2) {
+            var ret = results2 || [];
             if (arr2 != null) {
               if (isArrayLike(Object(arr2))) {
                 jQuery.merge(
@@ -403,9 +403,9 @@
         jQuery.escapeSelector = function(sel) {
           return (sel + "").replace(rcssescape, fcssescape);
         };
-        var preferredDoc = document, pushNative = push;
+        var preferredDoc = document2, pushNative = push;
         (function() {
-          var i, Expr, outermostContext, sortInput, hasDuplicate, push2 = pushNative, document2, documentElement2, documentIsHTML, rbuggyQSA, matches, expando = jQuery.expando, dirruns = 0, done = 0, classCache = createCache(), tokenCache = createCache(), compilerCache = createCache(), nonnativeSelectorCache = createCache(), sortOrder = function(a, b) {
+          var i, Expr, outermostContext, sortInput, hasDuplicate, push2 = pushNative, document3, documentElement2, documentIsHTML, rbuggyQSA, matches, expando = jQuery.expando, dirruns = 0, done = 0, classCache = createCache(), tokenCache = createCache(), compilerCache = createCache(), nonnativeSelectorCache = createCache(), sortOrder = function(a, b) {
             if (a === b) {
               hasDuplicate = true;
             }
@@ -442,7 +442,7 @@
           );
           function safeActiveElement() {
             try {
-              return document2.activeElement;
+              return document3.activeElement;
             } catch (_) {
             }
           }
@@ -462,39 +462,39 @@
               }
             };
           }
-          function find(selector, context, results, seed) {
+          function find(selector, context, results2, seed) {
             var m, i2, elem, nid, match, groups, newSelector, newContext = context && context.ownerDocument, nodeType = context ? context.nodeType : 9;
-            results = results || [];
+            results2 = results2 || [];
             if (typeof selector !== "string" || !selector || nodeType !== 1 && nodeType !== 9 && nodeType !== 11) {
-              return results;
+              return results2;
             }
             if (!seed) {
               setDocument(context);
-              context = context || document2;
+              context = context || document3;
               if (documentIsHTML) {
                 if (nodeType !== 11 && (match = rquickExpr2.exec(selector))) {
                   if (m = match[1]) {
                     if (nodeType === 9) {
                       if (elem = context.getElementById(m)) {
                         if (elem.id === m) {
-                          push2.call(results, elem);
-                          return results;
+                          push2.call(results2, elem);
+                          return results2;
                         }
                       } else {
-                        return results;
+                        return results2;
                       }
                     } else {
                       if (newContext && (elem = newContext.getElementById(m)) && find.contains(context, elem) && elem.id === m) {
-                        push2.call(results, elem);
-                        return results;
+                        push2.call(results2, elem);
+                        return results2;
                       }
                     }
                   } else if (match[2]) {
-                    push2.apply(results, context.getElementsByTagName(selector));
-                    return results;
+                    push2.apply(results2, context.getElementsByTagName(selector));
+                    return results2;
                   } else if ((m = match[3]) && context.getElementsByClassName) {
-                    push2.apply(results, context.getElementsByClassName(m));
-                    return results;
+                    push2.apply(results2, context.getElementsByClassName(m));
+                    return results2;
                   }
                 }
                 if (!nonnativeSelectorCache[selector + " "] && (!rbuggyQSA || !rbuggyQSA.test(selector))) {
@@ -518,10 +518,10 @@
                   }
                   try {
                     push2.apply(
-                      results,
+                      results2,
                       newContext.querySelectorAll(newSelector)
                     );
-                    return results;
+                    return results2;
                   } catch (_) {
                     nonnativeSelectorCache(selector, true);
                   } finally {
@@ -532,7 +532,7 @@
                 }
               }
             }
-            return select(selector.replace(rtrimCSS, "$1"), context, results, seed);
+            return select(selector.replace(rtrimCSS, "$1"), context, results2, seed);
           }
           function createCache() {
             var keys = [];
@@ -549,7 +549,7 @@
             return fn;
           }
           function assert(fn) {
-            var el = document2.createElement("fieldset");
+            var el = document3.createElement("fieldset");
             try {
               return !!fn(el);
             } catch (_) {
@@ -610,33 +610,33 @@
           }
           function setDocument(node) {
             var subWindow, doc = node ? node.ownerDocument || node : preferredDoc;
-            if (doc == document2 || doc.nodeType !== 9 || !doc.documentElement) {
-              return document2;
+            if (doc == document3 || doc.nodeType !== 9 || !doc.documentElement) {
+              return document3;
             }
-            document2 = doc;
-            documentElement2 = document2.documentElement;
-            documentIsHTML = !jQuery.isXMLDoc(document2);
+            document3 = doc;
+            documentElement2 = document3.documentElement;
+            documentIsHTML = !jQuery.isXMLDoc(document3);
             matches = documentElement2.matches || documentElement2.webkitMatchesSelector || documentElement2.msMatchesSelector;
             if (documentElement2.msMatchesSelector && // Support: IE 11+, Edge 17 - 18+
             // IE/Edge sometimes throw a "Permission denied" error when strict-comparing
             // two documents; shallow comparisons work.
             // eslint-disable-next-line eqeqeq
-            preferredDoc != document2 && (subWindow = document2.defaultView) && subWindow.top !== subWindow) {
+            preferredDoc != document3 && (subWindow = document3.defaultView) && subWindow.top !== subWindow) {
               subWindow.addEventListener("unload", unloadHandler);
             }
             support.getById = assert(function(el) {
               documentElement2.appendChild(el).id = jQuery.expando;
-              return !document2.getElementsByName || !document2.getElementsByName(jQuery.expando).length;
+              return !document3.getElementsByName || !document3.getElementsByName(jQuery.expando).length;
             });
             support.disconnectedMatch = assert(function(el) {
               return matches.call(el, "*");
             });
             support.scope = assert(function() {
-              return document2.querySelectorAll(":scope");
+              return document3.querySelectorAll(":scope");
             });
             support.cssHas = assert(function() {
               try {
-                document2.querySelector(":has(*,:jqfake)");
+                document3.querySelector(":has(*,:jqfake)");
                 return false;
               } catch (_) {
                 return true;
@@ -712,14 +712,14 @@
               if (!el.querySelectorAll(":checked").length) {
                 rbuggyQSA.push(":checked");
               }
-              input = document2.createElement("input");
+              input = document3.createElement("input");
               input.setAttribute("type", "hidden");
               el.appendChild(input).setAttribute("name", "D");
               documentElement2.appendChild(el).disabled = true;
               if (el.querySelectorAll(":disabled").length !== 2) {
                 rbuggyQSA.push(":enabled", ":disabled");
               }
-              input = document2.createElement("input");
+              input = document3.createElement("input");
               input.setAttribute("name", "");
               el.appendChild(input);
               if (!el.querySelectorAll("[name='']").length) {
@@ -744,17 +744,17 @@
                 1
               );
               if (compare & 1 || !support.sortDetached && b.compareDocumentPosition(a) === compare) {
-                if (a == document2 || a.ownerDocument == preferredDoc && find.contains(preferredDoc, a)) {
+                if (a == document3 || a.ownerDocument == preferredDoc && find.contains(preferredDoc, a)) {
                   return -1;
                 }
-                if (b == document2 || b.ownerDocument == preferredDoc && find.contains(preferredDoc, b)) {
+                if (b == document3 || b.ownerDocument == preferredDoc && find.contains(preferredDoc, b)) {
                   return 1;
                 }
                 return sortInput ? indexOf.call(sortInput, a) - indexOf.call(sortInput, b) : 0;
               }
               return compare & 4 ? -1 : 1;
             };
-            return document2;
+            return document3;
           }
           find.matches = function(expr, elements) {
             return find(expr, null, null, elements);
@@ -773,16 +773,16 @@
                 nonnativeSelectorCache(expr, true);
               }
             }
-            return find(expr, document2, null, [elem]).length > 0;
+            return find(expr, document3, null, [elem]).length > 0;
           };
           find.contains = function(context, elem) {
-            if ((context.ownerDocument || context) != document2) {
+            if ((context.ownerDocument || context) != document3) {
               setDocument(context);
             }
             return jQuery.contains(context, elem);
           };
           find.attr = function(elem, name) {
-            if ((elem.ownerDocument || elem) != document2) {
+            if ((elem.ownerDocument || elem) != document3) {
               setDocument(elem);
             }
             var fn = Expr.attrHandle[name.toLowerCase()], val = fn && hasOwn.call(Expr.attrHandle, name.toLowerCase()) ? fn(elem, name, !documentIsHTML) : void 0;
@@ -794,23 +794,23 @@
           find.error = function(msg) {
             throw new Error("Syntax error, unrecognized expression: " + msg);
           };
-          jQuery.uniqueSort = function(results) {
+          jQuery.uniqueSort = function(results2) {
             var elem, duplicates = [], j = 0, i2 = 0;
             hasDuplicate = !support.sortStable;
-            sortInput = !support.sortStable && slice.call(results, 0);
-            sort.call(results, sortOrder);
+            sortInput = !support.sortStable && slice.call(results2, 0);
+            sort.call(results2, sortOrder);
             if (hasDuplicate) {
-              while (elem = results[i2++]) {
-                if (elem === results[i2]) {
+              while (elem = results2[i2++]) {
+                if (elem === results2[i2]) {
                   j = duplicates.push(i2);
                 }
               }
               while (j--) {
-                splice.call(results, duplicates[j], 1);
+                splice.call(results2, duplicates[j], 1);
               }
             }
             sortInput = null;
-            return results;
+            return results2;
           };
           jQuery.fn.uniqueSort = function() {
             return this.pushStack(jQuery.uniqueSort(slice.apply(this)));
@@ -1002,7 +1002,7 @@
             pseudos: {
               // Potentially complex pseudos
               not: markFunction(function(selector) {
-                var input = [], results = [], matcher = compile(selector.replace(rtrimCSS, "$1"));
+                var input = [], results2 = [], matcher = compile(selector.replace(rtrimCSS, "$1"));
                 return matcher[expando] ? markFunction(function(seed, matches2, _context, xml) {
                   var elem, unmatched = matcher(seed, null, xml, []), i2 = seed.length;
                   while (i2--) {
@@ -1012,9 +1012,9 @@
                   }
                 }) : function(elem, _context, xml) {
                   input[0] = elem;
-                  matcher(input, null, xml, results);
+                  matcher(input, null, xml, results2);
                   input[0] = null;
-                  return !results.pop();
+                  return !results2.pop();
                 };
               }),
               has: markFunction(function(selector) {
@@ -1060,7 +1060,7 @@
                 return elem === documentElement2;
               },
               focus: function(elem) {
-                return elem === safeActiveElement() && document2.hasFocus() && !!(elem.type || elem.href || ~elem.tabIndex);
+                return elem === safeActiveElement() && document3.hasFocus() && !!(elem.type || elem.href || ~elem.tabIndex);
               },
               // Boolean properties
               enabled: createDisabledPseudo(false),
@@ -1272,18 +1272,18 @@
               return true;
             } : matchers[0];
           }
-          function multipleContexts(selector, contexts, results) {
+          function multipleContexts(selector, contexts, results2) {
             var i2 = 0, len = contexts.length;
             for (; i2 < len; i2++) {
-              find(selector, contexts[i2], results);
+              find(selector, contexts[i2], results2);
             }
-            return results;
+            return results2;
           }
-          function condense(unmatched, map, filter, context, xml) {
+          function condense(unmatched, map, filter2, context, xml) {
             var elem, newUnmatched = [], i2 = 0, len = unmatched.length, mapped = map != null;
             for (; i2 < len; i2++) {
               if (elem = unmatched[i2]) {
-                if (!filter || filter(elem, context, xml)) {
+                if (!filter2 || filter2(elem, context, xml)) {
                   newUnmatched.push(elem);
                   if (mapped) {
                     map.push(i2);
@@ -1300,8 +1300,8 @@
             if (postFinder && !postFinder[expando]) {
               postFinder = setMatcher(postFinder, postSelector);
             }
-            return markFunction(function(seed, results, context, xml) {
-              var temp, i2, elem, matcherOut, preMap = [], postMap = [], preexisting = results.length, elems = seed || multipleContexts(
+            return markFunction(function(seed, results2, context, xml) {
+              var temp, i2, elem, matcherOut, preMap = [], postMap = [], preexisting = results2.length, elems = seed || multipleContexts(
                 selector || "*",
                 context.nodeType ? [context] : context,
                 []
@@ -1312,7 +1312,7 @@
                   []
                 ) : (
                   // ...otherwise use results directly
-                  results
+                  results2
                 );
                 matcher(matcherIn, matcherOut, context, xml);
               } else {
@@ -1343,18 +1343,18 @@
                   i2 = matcherOut.length;
                   while (i2--) {
                     if ((elem = matcherOut[i2]) && (temp = postFinder ? indexOf.call(seed, elem) : preMap[i2]) > -1) {
-                      seed[temp] = !(results[temp] = elem);
+                      seed[temp] = !(results2[temp] = elem);
                     }
                   }
                 }
               } else {
                 matcherOut = condense(
-                  matcherOut === results ? matcherOut.splice(preexisting, matcherOut.length) : matcherOut
+                  matcherOut === results2 ? matcherOut.splice(preexisting, matcherOut.length) : matcherOut
                 );
                 if (postFinder) {
-                  postFinder(null, results, matcherOut, xml);
+                  postFinder(null, results2, matcherOut, xml);
                 } else {
-                  push2.apply(results, matcherOut);
+                  push2.apply(results2, matcherOut);
                 }
               }
             });
@@ -1399,21 +1399,21 @@
             return elementMatcher(matchers);
           }
           function matcherFromGroupMatchers(elementMatchers, setMatchers) {
-            var bySet = setMatchers.length > 0, byElement = elementMatchers.length > 0, superMatcher = function(seed, context, xml, results, outermost) {
+            var bySet = setMatchers.length > 0, byElement = elementMatchers.length > 0, superMatcher = function(seed, context, xml, results2, outermost) {
               var elem, j, matcher, matchedCount = 0, i2 = "0", unmatched = seed && [], setMatched = [], contextBackup = outermostContext, elems = seed || byElement && Expr.find.TAG("*", outermost), dirrunsUnique = dirruns += contextBackup == null ? 1 : Math.random() || 0.1, len = elems.length;
               if (outermost) {
-                outermostContext = context == document2 || context || outermost;
+                outermostContext = context == document3 || context || outermost;
               }
               for (; i2 !== len && (elem = elems[i2]) != null; i2++) {
                 if (byElement && elem) {
                   j = 0;
-                  if (!context && elem.ownerDocument != document2) {
+                  if (!context && elem.ownerDocument != document3) {
                     setDocument(elem);
                     xml = !documentIsHTML;
                   }
                   while (matcher = elementMatchers[j++]) {
-                    if (matcher(elem, context || document2, xml)) {
-                      push2.call(results, elem);
+                    if (matcher(elem, context || document3, xml)) {
+                      push2.call(results2, elem);
                       break;
                     }
                   }
@@ -1440,15 +1440,15 @@
                   if (matchedCount > 0) {
                     while (i2--) {
                       if (!(unmatched[i2] || setMatched[i2])) {
-                        setMatched[i2] = pop.call(results);
+                        setMatched[i2] = pop.call(results2);
                       }
                     }
                   }
                   setMatched = condense(setMatched);
                 }
-                push2.apply(results, setMatched);
+                push2.apply(results2, setMatched);
                 if (outermost && !seed && setMatched.length > 0 && matchedCount + setMatchers.length > 1) {
-                  jQuery.uniqueSort(results);
+                  jQuery.uniqueSort(results2);
                 }
               }
               if (outermost) {
@@ -1482,9 +1482,9 @@
             }
             return cached;
           }
-          function select(selector, context, results, seed) {
+          function select(selector, context, results2, seed) {
             var i2, tokens, token, type, find2, compiled = typeof selector === "function" && selector, match = !seed && tokenize(selector = compiled.selector || selector);
-            results = results || [];
+            results2 = results2 || [];
             if (match.length === 1) {
               tokens = match[0] = match[0].slice(0);
               if (tokens.length > 2 && (token = tokens[0]).type === "ID" && context.nodeType === 9 && documentIsHTML && Expr.relative[tokens[1].type]) {
@@ -1493,7 +1493,7 @@
                   context
                 ) || [])[0];
                 if (!context) {
-                  return results;
+                  return results2;
                 } else if (compiled) {
                   context = context.parentNode;
                 }
@@ -1513,8 +1513,8 @@
                     tokens.splice(i2, 1);
                     selector = seed.length && toSelector(tokens);
                     if (!selector) {
-                      push2.apply(results, seed);
-                      return results;
+                      push2.apply(results2, seed);
+                      return results2;
                     }
                     break;
                   }
@@ -1525,15 +1525,15 @@
               seed,
               context,
               !documentIsHTML,
-              results,
+              results2,
               !context || rsibling.test(selector) && testContext(context.parentNode) || context
             );
-            return results;
+            return results2;
           }
           support.sortStable = expando.split("").sort(sortOrder).join("") === expando;
           setDocument();
           support.sortDetached = assert(function(el) {
-            return el.compareDocumentPosition(document2.createElement("fieldset")) & 1;
+            return el.compareDocumentPosition(document3.createElement("fieldset")) & 1;
           });
           jQuery.find = find;
           find.compile = compile;
@@ -1651,7 +1651,7 @@
                 context = context instanceof jQuery ? context[0] : context;
                 jQuery.merge(this, jQuery.parseHTML(
                   match[1],
-                  context && context.nodeType ? context.ownerDocument || context : document,
+                  context && context.nodeType ? context.ownerDocument || context : document2,
                   true
                 ));
                 if (rsingleTag.test(match[1]) && jQuery.isPlainObject(context)) {
@@ -1665,7 +1665,7 @@
                 }
                 return this;
               } else {
-                elem = document.getElementById(match[2]);
+                elem = document2.getElementById(match[2]);
                 if (elem) {
                   this[0] = elem;
                   this.length = 1;
@@ -1690,7 +1690,7 @@
           return jQuery.makeArray(selector, this);
         };
         init.prototype = jQuery.fn;
-        rootjQuery = jQuery(document);
+        rootjQuery = jQuery(document2);
         var rparentsprev = /^(?:parents|prev(?:Until|All))/, guaranteedUnique = {
           children: true,
           contents: true,
@@ -2241,19 +2241,19 @@
             if (wait !== true && --jQuery.readyWait > 0) {
               return;
             }
-            readyList.resolveWith(document, [jQuery]);
+            readyList.resolveWith(document2, [jQuery]);
           }
         });
         jQuery.ready.then = readyList.then;
         function completed() {
-          document.removeEventListener("DOMContentLoaded", completed);
+          document2.removeEventListener("DOMContentLoaded", completed);
           window2.removeEventListener("load", completed);
           jQuery.ready();
         }
-        if (document.readyState === "complete" || document.readyState !== "loading" && !document.documentElement.doScroll) {
+        if (document2.readyState === "complete" || document2.readyState !== "loading" && !document2.documentElement.doScroll) {
           window2.setTimeout(jQuery.ready);
         } else {
-          document.addEventListener("DOMContentLoaded", completed);
+          document2.addEventListener("DOMContentLoaded", completed);
           window2.addEventListener("load", completed);
         }
         var access = function(elems, fn, key, value, chainable, emptyGet, raw) {
@@ -2582,7 +2582,7 @@
         var pnum = /[+-]?(?:\d*\.|)\d+(?:[eE][+-]?\d+|)/.source;
         var rcssNum = new RegExp("^(?:([+-])=|)(" + pnum + ")([a-z%]*)$", "i");
         var cssExpand = ["Top", "Right", "Bottom", "Left"];
-        var documentElement = document.documentElement;
+        var documentElement = document2.documentElement;
         var isAttached = function(elem) {
           return jQuery.contains(elem.ownerDocument, elem);
         }, composed = { composed: true };
@@ -2702,7 +2702,7 @@
         var rtagName = /<([a-z][^\/\0>\x20\t\r\n\f]*)/i;
         var rscriptType = /^$|^module$|\/(?:java|ecma)script/i;
         (function() {
-          var fragment = document.createDocumentFragment(), div = fragment.appendChild(document.createElement("div")), input = document.createElement("input");
+          var fragment = document2.createDocumentFragment(), div = fragment.appendChild(document2.createElement("div")), input = document2.createElement("input");
           input.setAttribute("type", "radio");
           input.setAttribute("checked", "checked");
           input.setAttribute("name", "t");
@@ -3232,7 +3232,7 @@
         }, jQuery.event.addProp);
         jQuery.each({ focus: "focusin", blur: "focusout" }, function(type, delegateType) {
           function focusMappedHandler(nativeEvent) {
-            if (document.documentMode) {
+            if (document2.documentMode) {
               var handle = dataPriv.get(this, "handle"), event = jQuery.event.fix(nativeEvent);
               event.type = nativeEvent.type === "focusin" ? "focus" : "blur";
               event.isSimulated = true;
@@ -3253,7 +3253,7 @@
             setup: function() {
               var attaches;
               leverageNative(this, type, true);
-              if (document.documentMode) {
+              if (document2.documentMode) {
                 attaches = dataPriv.get(this, delegateType);
                 if (!attaches) {
                   this.addEventListener(delegateType, focusMappedHandler);
@@ -3269,7 +3269,7 @@
             },
             teardown: function() {
               var attaches;
-              if (document.documentMode) {
+              if (document2.documentMode) {
                 attaches = dataPriv.get(this, delegateType) - 1;
                 if (!attaches) {
                   this.removeEventListener(delegateType, focusMappedHandler);
@@ -3290,9 +3290,9 @@
           };
           jQuery.event.special[delegateType] = {
             setup: function() {
-              var doc = this.ownerDocument || this.document || this, dataHolder = document.documentMode ? this : doc, attaches = dataPriv.get(dataHolder, delegateType);
+              var doc = this.ownerDocument || this.document || this, dataHolder = document2.documentMode ? this : doc, attaches = dataPriv.get(dataHolder, delegateType);
               if (!attaches) {
-                if (document.documentMode) {
+                if (document2.documentMode) {
                   this.addEventListener(delegateType, focusMappedHandler);
                 } else {
                   doc.addEventListener(type, focusMappedHandler, true);
@@ -3301,9 +3301,9 @@
               dataPriv.set(dataHolder, delegateType, (attaches || 0) + 1);
             },
             teardown: function() {
-              var doc = this.ownerDocument || this.document || this, dataHolder = document.documentMode ? this : doc, attaches = dataPriv.get(dataHolder, delegateType) - 1;
+              var doc = this.ownerDocument || this.document || this, dataHolder = document2.documentMode ? this : doc, attaches = dataPriv.get(dataHolder, delegateType) - 1;
               if (!attaches) {
-                if (document.documentMode) {
+                if (document2.documentMode) {
                   this.removeEventListener(delegateType, focusMappedHandler);
                 } else {
                   doc.removeEventListener(type, focusMappedHandler, true);
@@ -3683,7 +3683,7 @@
         };
         var rboxStyle = new RegExp(cssExpand.join("|"), "i");
         (function() {
-          var pixelPositionVal, boxSizingReliableVal, scrollboxSizeVal, pixelBoxStylesVal, reliableMarginLeftVal, reliableTrDimensionsVal, reliableColDimensionsVal, container = document.createElement("div"), div = document.createElement("div"), table = document.createElement("table");
+          var pixelPositionVal, boxSizingReliableVal, scrollboxSizeVal, pixelBoxStylesVal, reliableMarginLeftVal, reliableTrDimensionsVal, reliableColDimensionsVal, container = document2.createElement("div"), div = document2.createElement("div"), table = document2.createElement("table");
           if (!div.style) {
             return;
           }
@@ -3716,7 +3716,7 @@
             if (!table) {
               return;
             }
-            var trStyle, col = document.createElement("col"), tr = document.createElement("tr"), td = document.createElement("td");
+            var trStyle, col = document2.createElement("col"), tr = document2.createElement("tr"), td = document2.createElement("td");
             table.style.cssText = "position:absolute;left:-11111px;border-collapse:separate;border-spacing:0";
             tr.style.cssText = "box-sizing:content-box;border:1px solid;height:1px";
             td.style.cssText = "height:9px;width:9px;padding:0";
@@ -3809,7 +3809,7 @@
             }
           };
         }
-        var cssPrefixes = ["Webkit", "Moz", "ms"], emptyStyle = document.createElement("div").style, vendorProps = {};
+        var cssPrefixes = ["Webkit", "Moz", "ms"], emptyStyle = document2.createElement("div").style, vendorProps = {};
         function vendorPropName(name) {
           var capName = name[0].toUpperCase() + name.slice(1), i = cssPrefixes.length;
           while (i--) {
@@ -4179,7 +4179,7 @@
         var fxNow, inProgress, rfxtypes = /^(?:toggle|show|hide)$/, rrun = /queueHooks$/;
         function schedule() {
           if (inProgress) {
-            if (document.hidden === false && window2.requestAnimationFrame) {
+            if (document2.hidden === false && window2.requestAnimationFrame) {
               window2.requestAnimationFrame(schedule);
             } else {
               window2.setTimeout(schedule, jQuery.fx.interval);
@@ -4651,11 +4651,11 @@
           });
         };
         (function() {
-          var input = document.createElement("input"), select = document.createElement("select"), opt = select.appendChild(document.createElement("option"));
+          var input = document2.createElement("input"), select = document2.createElement("select"), opt = select.appendChild(document2.createElement("option"));
           input.type = "checkbox";
           support.checkOn = input.value !== "";
           support.optSelected = opt.selected;
-          input = document.createElement("input");
+          input = document2.createElement("input");
           input.value = "t";
           input.type = "radio";
           support.radioValue = input.value === "t";
@@ -5097,8 +5097,8 @@
         };
         jQuery.extend(jQuery.event, {
           trigger: function(event, data, elem, onlyHandlers) {
-            var i, cur, tmp, bubbleType, ontype, handle, special, lastElement, eventPath = [elem || document], type = hasOwn.call(event, "type") ? event.type : event, namespaces = hasOwn.call(event, "namespace") ? event.namespace.split(".") : [];
-            cur = lastElement = tmp = elem = elem || document;
+            var i, cur, tmp, bubbleType, ontype, handle, special, lastElement, eventPath = [elem || document2], type = hasOwn.call(event, "type") ? event.type : event, namespaces = hasOwn.call(event, "namespace") ? event.namespace.split(".") : [];
+            cur = lastElement = tmp = elem = elem || document2;
             if (elem.nodeType === 3 || elem.nodeType === 8) {
               return;
             }
@@ -5133,7 +5133,7 @@
                 eventPath.push(cur);
                 tmp = cur;
               }
-              if (tmp === (elem.ownerDocument || document)) {
+              if (tmp === (elem.ownerDocument || document2)) {
                 eventPath.push(tmp.defaultView || tmp.parentWindow || window2);
               }
             }
@@ -5273,7 +5273,7 @@
             }).get();
           }
         });
-        var r20 = /%20/g, rhash = /#.*$/, rantiCache = /([?&])_=[^&]*/, rheaders = /^(.*?):[ \t]*([^\r\n]*)$/mg, rlocalProtocol = /^(?:about|app|app-storage|.+-extension|file|res|widget):$/, rnoContent = /^(?:GET|HEAD)$/, rprotocol = /^\/\//, prefilters = {}, transports = {}, allTypes = "*/".concat("*"), originAnchor = document.createElement("a");
+        var r20 = /%20/g, rhash = /#.*$/, rantiCache = /([?&])_=[^&]*/, rheaders = /^(.*?):[ \t]*([^\r\n]*)$/mg, rlocalProtocol = /^(?:about|app|app-storage|.+-extension|file|res|widget):$/, rnoContent = /^(?:GET|HEAD)$/, rprotocol = /^\/\//, prefilters = {}, transports = {}, allTypes = "*/".concat("*"), originAnchor = document2.createElement("a");
         originAnchor.href = location.href;
         function addToPrefiltersOrTransports(structure) {
           return function(dataTypeExpression, func) {
@@ -5568,7 +5568,7 @@
             s.type = options.method || options.type || s.method || s.type;
             s.dataTypes = (s.dataType || "*").toLowerCase().match(rnothtmlwhite) || [""];
             if (s.crossDomain == null) {
-              urlAnchor = document.createElement("a");
+              urlAnchor = document2.createElement("a");
               try {
                 urlAnchor.href = s.url;
                 urlAnchor.href = urlAnchor.href;
@@ -5989,7 +5989,7 @@
                     complete(evt.type === "error" ? 404 : 200, evt.type);
                   }
                 });
-                document.head.appendChild(script[0]);
+                document2.head.appendChild(script[0]);
               },
               abort: function() {
                 if (callback) {
@@ -6047,7 +6047,7 @@
           }
         });
         support.createHTMLDocument = (function() {
-          var body = document.implementation.createHTMLDocument("").body;
+          var body = document2.implementation.createHTMLDocument("").body;
           body.innerHTML = "<form></form><form></form>";
           return body.childNodes.length === 2;
         })();
@@ -6062,12 +6062,12 @@
           var base, parsed, scripts;
           if (!context) {
             if (support.createHTMLDocument) {
-              context = document.implementation.createHTMLDocument("");
+              context = document2.implementation.createHTMLDocument("");
               base = context.createElement("base");
-              base.href = document.location.href;
+              base.href = document2.location.href;
               context.head.appendChild(base);
             } else {
-              context = document;
+              context = document2;
             }
           }
           parsed = rsingleTag.exec(data);
@@ -6414,18 +6414,54 @@
     const $headers = (0, import_jquery.default)("th");
     $headers.click(function() {
       const columnIndex = (0, import_jquery.default)(this).index();
-      const rows = (0, import_jquery.default)("#csv-table tbody tr").get();
-      rows.sort((a, b) => {
+      const rows2 = (0, import_jquery.default)("#csv-table tbody tr").get();
+      rows2.sort((a, b) => {
         const aText = (0, import_jquery.default)(a).find("td").eq(columnIndex).text().toUpperCase();
         const bText = (0, import_jquery.default)(b).find("td").eq(columnIndex).text().toUpperCase();
         if (aText < bText) return -1;
         if (aText > bText) return 1;
         return 0;
       });
-      import_jquery.default.each(rows, (_, row) => (0, import_jquery.default)("#csv-table tbody").append(row));
+      import_jquery.default.each(rows2, (_, row) => (0, import_jquery.default)("#csv-table tbody").append(row));
     });
   }
   addSortingFunctionality();
+  function normalizeSearch(value) {
+    return value.toLocaleLowerCase("de").replaceAll("\xDF", "ss").normalize("NFD").replace(/\p{M}/gu, "");
+  }
+  var filter = document.querySelector("#parts-filter");
+  var query = document.querySelector("#parts-query");
+  var results = document.querySelector("#parts-results");
+  var rows = Array.from(document.querySelectorAll("#csv-table tbody tr"), (row) => {
+    const [name, orderSeries, orderNumber, partSeries, partNumber, suffix, features] = Array.from(row.cells, (cell) => cell.textContent?.trim() ?? "");
+    const text = normalizeSearch([
+      name,
+      features,
+      orderSeries,
+      orderNumber,
+      orderSeries + orderNumber,
+      partSeries,
+      partNumber,
+      suffix,
+      partSeries + partNumber + suffix,
+      `${partSeries}/${partNumber}${suffix}`
+    ].join(" "));
+    return { row, text };
+  });
+  function filterParts() {
+    const terms = normalizeSearch(query.value).trim().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const { row, text } of rows) {
+      const matches = terms.every((term) => text.includes(term));
+      row.hidden = !matches;
+      if (matches) count++;
+    }
+    results.textContent = count === 0 ? "Keine passenden Teile gefunden." : `${count} von ${rows.length} Eintr\xE4gen`;
+  }
+  query.addEventListener("input", filterParts);
+  window.addEventListener("pageshow", filterParts);
+  filterParts();
+  filter.hidden = false;
 })();
 /*! Bundled license information:
 

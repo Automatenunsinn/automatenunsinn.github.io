@@ -36,6 +36,8 @@
   
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   
+  <script defer src="referenceSearch.js"></script>
+  
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -75,7 +77,13 @@
             <a href="index.html" class="btn btn-secondary">Zurück</a>
             <a href="st25service.csv" class="btn btn-outline-primary" download>CSV herunterladen</a>
           </div>
-          <div class="table-responsive">
+            <div id="reference-search" class="mb-3" hidden>
+  <label for="reference-query" class="form-label">Programmnummer oder Begriff suchen</label>
+  <input id="reference-query" type="search" class="form-control" placeholder="z. B. 100 oder Freispiele" />
+  <p id="reference-results" class="small text-body-secondary mt-2 mb-0" role="status"></p>
+</div>
+
+          <div class="table-responsive" data-reference-table>
             <table class="table table-striped table-bordered align-middle">
               <caption>
                 ST25-Standardliste der Serviceprogrammschritte

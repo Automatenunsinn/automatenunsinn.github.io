@@ -75,40 +75,42 @@
           <h1 class="mb-4 text-center">ROM Merger/Splitter</h1>
 
           <section>
-            <h2>ROMs mergen</h2>
+            <h2>ROMs zusammenfügen</h2>
+            <p id="merge-help">Wähle zwei gleich große 8-Bit-ROMs aus. Du erhältst eine 16-Bit-ROM-Datei.</p>
             <div class="mb-3">
               <label for="highRom" class="form-label">Odd ROM</label>
-              <input type="file" id="highRom" accept=".bin,.ic15,.u2" class="form-control" />
+              <input type="file" id="highRom" aria-describedby="merge-help highRomFeedback" accept=".bin,.ic15,.u2" class="form-control" />
               <div class="invalid-feedback" id="highRomFeedback"></div>
             </div>
             <div class="mb-3">
               <label for="lowRom" class="form-label">Even ROM</label>
-              <input type="file" id="lowRom" accept=".bin,.ic10,.u6" class="form-control" />
+              <input type="file" id="lowRom" aria-describedby="merge-help lowRomFeedback" accept=".bin,.ic10,.u6" class="form-control" />
               <div class="invalid-feedback" id="lowRomFeedback"></div>
             </div>
-            <button onclick="mergeROMs()" class="btn btn-primary">Merge</button>
+            <button onclick="mergeROMs()" class="btn btn-primary">Zusammenfügen</button>
           </section>
 
           <hr />
 
           <section>
-            <h2>ROM splitten</h2>
+            <h2>ROM aufteilen</h2>
+            <p id="split-help">Die Dateigröße muss gerade sein. Du erhältst zwei Dateien mit den Namenszusätzen „_odd“ und „_even“.</p>
             <div class="mb-3">
               <label for="fullRom" class="form-label">16-bit ROM</label>
-              <input type="file" id="fullRom" accept=".bin" class="form-control" />
+              <input type="file" id="fullRom" aria-describedby="split-help fullRomFeedback" accept=".bin" class="form-control" />
               <div class="invalid-feedback" id="fullRomFeedback"></div>
             </div>
-            <button onclick="splitROM()" class="btn btn-primary">Split</button>
+            <button onclick="splitROM()" class="btn btn-primary">Aufteilen</button>
           </section>
 
           <hr />
 
           <section>
             <h2>Byteswap</h2>
-            <p>Vertauscht die beiden Bytes jedes 16-Bit-Wortes (Endianness).</p>
+            <p id="byteswap-help">Vertauscht die beiden Bytes jedes 16-Bit-Wortes. Die Dateigröße muss gerade sein.</p>
             <div class="mb-3">
               <label for="byteswapRom" class="form-label">ROM-Datei</label>
-              <input type="file" id="byteswapRom" accept=".bin" class="form-control" />
+              <input type="file" id="byteswapRom" aria-describedby="byteswap-help byteswapRomFeedback" accept=".bin" class="form-control" />
               <div class="invalid-feedback" id="byteswapRomFeedback"></div>
             </div>
             <button onclick="byteSwapROM()" class="btn btn-primary">Byteswap</button>

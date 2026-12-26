@@ -51,49 +51,63 @@
     if (el) el.textContent = text;
   }
   function setupNvramEditor({ patch, suffix, validateSize, sizeError, populateFields, onLoadStart }) {
+    if (typeof document === "undefined") return;
+    const input = document.querySelector("#singleRom");
+    const button = document.querySelector("#downloadButton");
+    const settings = document.querySelector("#nvramSettings");
+    if (!input || !button || !settings) return;
     let loadedImage = null;
-    let loadedName = "";
+    let outputName = "";
     let loadVersion = 0;
-    function loadTkFile() {
+    const setFileStatus = (message, invalid = false) => {
+      input.classList.toggle("is-invalid", invalid);
+      if (invalid) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+      setElementText("nvramFileStatus", message);
+    };
+    input.addEventListener("change", () => {
       const version = ++loadVersion;
-      const input = document.getElementById("singleRom");
-      const button = document.getElementById("downloadButton");
       loadedImage = null;
+      settings.disabled = true;
       button.disabled = true;
-      onLoadStart?.();
+      onLoadStart();
+      setElementText("statusText", "");
       const file = input.files?.[0];
-      if (!file || !validateSize(file.size)) {
-        setElementText("statusText", sizeError);
+      if (!file) {
+        setFileStatus("");
         return;
       }
+      if (!validateSize(file.size)) {
+        setFileStatus(`${file.name} hat ${file.size} Bytes. ${sizeError}`, true);
+        return;
+      }
+      setFileStatus(`${file.name} wird gelesen \u2026`);
       const reader = new FileReader();
       reader.onload = () => {
         if (version !== loadVersion) return;
         loadedImage = new Uint8Array(reader.result);
-        loadedName = file.name;
-        button.disabled = false;
+        outputName = file.name.replace(/\.[^.]+$/, "") + suffix + ".bin";
         const storedDate = populateFields(loadedImage);
-        setElementText("statusText", `${file.name} geladen (${file.size} Bytes).${storedDate === null ? " Das gespeicherte Datum ist ung\xFCltig. Bitte ein neues Datum eingeben." : ""}`);
+        settings.disabled = false;
+        button.disabled = false;
+        const dateHelp = storedDate === null ? " Kein g\xFCltiges Datum gefunden. Bitte die gew\xFCnschten Einstellungen w\xE4hlen." : "";
+        setFileStatus(`${file.name} geladen (${file.size} Bytes).${dateHelp}`);
       };
       reader.onerror = () => {
-        if (version === loadVersion) setElementText("statusText", "Die Datei konnte nicht gelesen werden.");
+        if (version === loadVersion) setFileStatus(`${file.name} konnte nicht gelesen werden.`, true);
       };
       reader.readAsArrayBuffer(file);
-    }
-    function downloadTk() {
+    });
+    button.addEventListener("click", () => {
+      if (!loadedImage) return;
       try {
-        if (!loadedImage) throw new Error("Bitte zuerst eine NVRAM-Datei laden.");
         const patched = patch(loadedImage);
-        downloadUint8Array(patched, loadedName.replace(/\.[^.]+$/, "") + suffix + ".bin");
-        setElementText("statusText", "Die ge\xE4nderte NVRAM-Datei wurde erstellt.");
+        downloadUint8Array(patched, outputName);
+        setElementText("statusText", `Download gestartet: ${outputName}`);
       } catch (error) {
         setElementText("statusText", error instanceof Error ? error.message : String(error));
       }
-    }
-    if (typeof window !== "undefined") {
-      window.loadTkFile = loadTkFile;
-      window.downloadTk = downloadTk;
-    }
+    });
   }
 
   // src/utils/date.ts
@@ -179,8 +193,6 @@
       if (currentTime?.checked) {
         const now = /* @__PURE__ */ new Date();
         const localClock = new Date(now.getTime() - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
-        setInputValue("timeInput", localClock);
-        setElementText("statusText", `Aktuelle Ger\xE4tezeit wird verwendet: ${localClock.replace("T", " ")}.`);
         return patchTimekeeper(image, localClock);
       }
       return patchTimekeeper(image, getInputValue("timeInput"));
@@ -188,10 +200,23 @@
     suffix: "_tk",
     validateSize: isSupportedImageSize,
     sizeError: "Bitte eine NVRAM-Datei mit 2048, 8192 oder 32768 Bytes ausw\xE4hlen.",
+    onLoadStart: () => setInputValue("timeInput", ""),
     populateFields: (image) => {
       const storedDate = readTimekeeper(image);
       setInputValue("timeInput", storedDate ?? "");
       return storedDate;
     }
   });
+  if (typeof document !== "undefined") {
+    const useDeviceTime = document.querySelector("#currentTimeCheckbox");
+    const timeInput = document.querySelector("#timeInput");
+    if (useDeviceTime && timeInput) {
+      const syncClockMode = () => {
+        timeInput.disabled = useDeviceTime.checked;
+      };
+      useDeviceTime.addEventListener("change", syncClockMode);
+      window.addEventListener("pageshow", syncClockMode);
+      syncClockMode();
+    }
+  }
 })();

@@ -45,49 +45,63 @@
     if (el) el.textContent = text;
   }
   function setupNvramEditor({ patch, suffix, validateSize, sizeError, populateFields, onLoadStart }) {
+    if (typeof document === "undefined") return;
+    const input = document.querySelector("#singleRom");
+    const button = document.querySelector("#downloadButton");
+    const settings = document.querySelector("#nvramSettings");
+    if (!input || !button || !settings) return;
     let loadedImage = null;
-    let loadedName = "";
+    let outputName = "";
     let loadVersion = 0;
-    function loadTkFile() {
+    const setFileStatus = (message, invalid = false) => {
+      input.classList.toggle("is-invalid", invalid);
+      if (invalid) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+      setElementText("nvramFileStatus", message);
+    };
+    input.addEventListener("change", () => {
       const version = ++loadVersion;
-      const input = document.getElementById("singleRom");
-      const button = document.getElementById("downloadButton");
       loadedImage = null;
+      settings.disabled = true;
       button.disabled = true;
-      onLoadStart?.();
+      onLoadStart();
+      setElementText("statusText", "");
       const file = input.files?.[0];
-      if (!file || !validateSize(file.size)) {
-        setElementText("statusText", sizeError);
+      if (!file) {
+        setFileStatus("");
         return;
       }
+      if (!validateSize(file.size)) {
+        setFileStatus(`${file.name} hat ${file.size} Bytes. ${sizeError}`, true);
+        return;
+      }
+      setFileStatus(`${file.name} wird gelesen \u2026`);
       const reader = new FileReader();
       reader.onload = () => {
         if (version !== loadVersion) return;
         loadedImage = new Uint8Array(reader.result);
-        loadedName = file.name;
-        button.disabled = false;
+        outputName = file.name.replace(/\.[^.]+$/, "") + suffix + ".bin";
         const storedDate = populateFields(loadedImage);
-        setElementText("statusText", `${file.name} geladen (${file.size} Bytes).${storedDate === null ? " Das gespeicherte Datum ist ung\xFCltig. Bitte ein neues Datum eingeben." : ""}`);
+        settings.disabled = false;
+        button.disabled = false;
+        const dateHelp = storedDate === null ? " Kein g\xFCltiges Datum gefunden. Bitte die gew\xFCnschten Einstellungen w\xE4hlen." : "";
+        setFileStatus(`${file.name} geladen (${file.size} Bytes).${dateHelp}`);
       };
       reader.onerror = () => {
-        if (version === loadVersion) setElementText("statusText", "Die Datei konnte nicht gelesen werden.");
+        if (version === loadVersion) setFileStatus(`${file.name} konnte nicht gelesen werden.`, true);
       };
       reader.readAsArrayBuffer(file);
-    }
-    function downloadTk() {
+    });
+    button.addEventListener("click", () => {
+      if (!loadedImage) return;
       try {
-        if (!loadedImage) throw new Error("Bitte zuerst eine NVRAM-Datei laden.");
         const patched = patch(loadedImage);
-        downloadUint8Array(patched, loadedName.replace(/\.[^.]+$/, "") + suffix + ".bin");
-        setElementText("statusText", "Die ge\xE4nderte NVRAM-Datei wurde erstellt.");
+        downloadUint8Array(patched, outputName);
+        setElementText("statusText", `Download gestartet: ${outputName}`);
       } catch (error) {
         setElementText("statusText", error instanceof Error ? error.message : String(error));
       }
-    }
-    if (typeof window !== "undefined") {
-      window.loadTkFile = loadTkFile;
-      window.downloadTk = downloadTk;
-    }
+    });
   }
 
   // src/utils/date.ts
@@ -148,7 +162,10 @@
     suffix: "_st25",
     validateSize: (size) => size >= MIN_IMAGE_SIZE && size <= IMAGE_SIZE,
     sizeError: "Bitte eine NVRAM-Datei mit 8184 bis 8192 Bytes (0x1FF8-0x2000) ausw\xE4hlen.",
-    onLoadStart: () => setInputValue("gameName", ""),
+    onLoadStart: () => {
+      setInputValue("gameName", "");
+      setInputValue("dateInput", "");
+    },
     populateFields: (image) => {
       const nameBytes = image.subarray(7968, 7984);
       const nameEnd = nameBytes.findIndex((byte) => byte === 0 || byte === 255);
