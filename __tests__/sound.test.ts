@@ -7,7 +7,7 @@ test('sound flasher retains the file on reconnect and locks erase during writes'
         open: jest.fn(), close: jest.fn(),
         writable: { getWriter: () => ({ write, releaseLock: jest.fn() }) }
     };
-    Object.defineProperty(navigator, 'serial', { value: { requestPort: async () => port } });
+    Object.defineProperty(navigator, 'serial', { value: { requestPort: async () => port }, configurable: true });
     openPage('sound');
     const connect = button('connectBtn');
     const flash = button('flashBtn');

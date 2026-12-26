@@ -9,7 +9,7 @@ test('editing either plate synchronizes the number, machine name and ATU details
     Object.assign(global, { TextEncoder });
     document.body.innerHTML = readFileSync(resolve(__dirname, '../src/pages/bpatcher.html'), 'utf8');
     const csv = readFileSync(resolve(__dirname, '../src/ptb.csv'), 'utf8');
-    global.fetch = jest.fn().mockResolvedValue({ text: async () => csv });
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, text: async () => csv });
     await import('../src/bpatcher');
     document.dispatchEvent(new Event('DOMContentLoaded'));
     await new Promise(resolve => setTimeout(resolve, 0));

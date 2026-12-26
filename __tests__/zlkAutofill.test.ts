@@ -8,7 +8,7 @@ import * as ui from '../src/utils/ui';
 
 beforeAll(async () => {
     const csv = readFileSync('src/ptb.csv', 'utf8');
-    global.fetch = jest.fn().mockResolvedValue({ text: async () => csv });
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, text: async () => csv });
     await loadBauartMap();
 });
 

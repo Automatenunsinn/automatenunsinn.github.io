@@ -22,6 +22,8 @@ test('only a complete serial read enables download, including after a retry', as
     await import('../src/readout');
     const send = document.getElementById('sendBtn') as HTMLButtonElement;
     const download = document.getElementById('downloadBtn') as HTMLButtonElement;
+    const partial = document.getElementById('downloadPartialBtn') as HTMLButtonElement;
+    const status = document.getElementById('statusText')!;
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     jest.useFakeTimers();
     try {
@@ -45,6 +47,8 @@ test('only a complete serial read enables download, including after a retry', as
         await jest.advanceTimersByTimeAsync(5100);
         expect(download.disabled).toBe(true);
         hashes.forEach(field => expect(field.textContent).toBe(''));
+        expect(status.textContent).toContain('512 von 524288 Bytes');
+        expect(partial.hidden).toBe(false);
         expect(send.disabled).toBe(false);
         expect(send.classList.contains('btn-danger')).toBe(true);
         expect(releaseLock).toHaveBeenCalledTimes(4);
@@ -54,6 +58,8 @@ test('only a complete serial read enables download, including after a retry', as
         send.click();
         await jest.advanceTimersByTimeAsync(30);
         expect(download.disabled).toBe(false);
+        expect(partial.hidden).toBe(true);
+        expect(status.textContent).toBe('Auslesen abgeschlossen.');
         expect(commandRates).toEqual([9600, 9600, 9600, 9600, 9600, 9600]);
         expect(port.open.mock.calls.map(([options]) => options.baudRate))
             .toEqual([9600, 19200, 9600, 19200, 9600, 19200]);
@@ -64,6 +70,8 @@ test('only a complete serial read enables download, including after a retry', as
         send.click();
         await jest.advanceTimersByTimeAsync(30);
         expect(download.disabled).toBe(true);
+        expect(status.textContent).toContain('gegen Auslesen geschützt');
+        expect(partial.hidden).toBe(true);
         expect(warn).toHaveBeenLastCalledWith(expect.objectContaining({ message: expect.stringContaining("Readout protection") }));
     } finally {
         jest.useRealTimers();

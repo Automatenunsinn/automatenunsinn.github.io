@@ -37,7 +37,7 @@ describe('ROM checksum preservation', () => {
         const rom = new Uint8Array(0x80000);
         const view = new DataView(rom.buffer);
         view.setUint32(0x7c, 0x100, false);
-        view.setUint32(rom.length - 4, 0x0000fffd, false);
+        view.setUint32(0x200, 0x0000fffd, false);
         const target = wordSum(rom, 0x112) + 0x10000;
         expect(preserveChecksum(rom, target)).toBe(true);
         expect(wordSum(rom, 0x112)).toBe(target);
@@ -52,6 +52,15 @@ describe('ROM checksum preservation', () => {
         expect(wordSum(rom, 0x112)).toBe(target);
         expect(rom.slice(size - 64)).toEqual(new Uint8Array(64).fill(0xff));
         expect(rom.slice(0, size - 64)).toEqual(prefix);
+    });
+
+    it('does not overwrite data in the compensation area', () => {
+        const rom = new Uint8Array(0x80000).fill(0xff);
+        new DataView(rom.buffer).setUint32(0x7c, 0x100, false);
+        rom.set([0x12, 0x34], rom.length - 32);
+        const before = new Uint8Array(rom);
+        expect(preserveChecksum(rom, wordSum(rom, 0x112) - 1)).toBe(false);
+        expect(rom).toEqual(before);
     });
 
     it('rejects a checksum field overlapping the compensation bytes', () => {

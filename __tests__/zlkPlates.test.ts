@@ -5,7 +5,7 @@ import { renderZlkPage } from '../test/renderZlkPage';
 
 test('ZLK and ATU synchronize names, manufacturer and dates from either number', async () => {
     document.body.innerHTML = renderZlkPage();
-    global.fetch = jest.fn().mockResolvedValue({ text: async () => readFileSync('src/ptb.csv', 'utf8') });
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, text: async () => readFileSync('src/ptb.csv', 'utf8') });
     await import('../src/zlk');
     document.dispatchEvent(new Event('DOMContentLoaded'));
     await new Promise(resolve => setTimeout(resolve, 0));
