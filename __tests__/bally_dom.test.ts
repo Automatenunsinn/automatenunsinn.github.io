@@ -78,5 +78,21 @@ describe('genCode guard', () => {
     // out1..out5 are filled individually, 5/5/5/5/6
     expect([value('out1').length, value('out2').length, value('out3').length,
             value('out4').length, value('out5').length]).toEqual([5, 5, 5, 5, 6]);
+    expect(value('date')).toBe('2024-04-01');
+  });
+
+  it('does not reuse an earlier code after the fields change', () => {
+    const { genCode, parseCode } = loadBally();
+    fillRmc(RMC);
+    parseCode();
+    genCode();
+    expect(outputCode()).toHaveLength(26);
+
+    // Editing fields 1 to 4 does not trigger parsing by itself.
+    (document.getElementById('code1') as HTMLInputElement).value = 'ZZZZZ';
+    genCode();
+
+    expect(outputCode()).toBe('');
+    expect(isFlaggedInvalid('code1')).toBe(true);
   });
 });
