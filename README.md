@@ -4,7 +4,8 @@ Sammlung browserbasierter Werkzeuge rund um Spielautomaten. Die Website wird mit
 
 ## Offline Download
 Alle Tools sollten offline funktionieren und es wird nichts auf einen Server hochgeladen.
-Eine aktuelle Kopie aller Seiten kann mit `Dowload ZIP` aus dem Branch `gh-pages` heruntergeladen werden,
+Nach dem Entpacken einfach `index.html` im Browser öffnen, ein Webserver ist nicht nötig.
+Eine aktuelle Kopie aller Seiten kann mit `Download ZIP` aus dem Branch `gh-pages` heruntergeladen werden,
 [oder mit diesem Link](https://github.com/Automatenunsinn/automatenunsinn.github.io/archive/refs/heads/gh-pages.zip)
 
 ## Lokal starten
