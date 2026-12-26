@@ -13,7 +13,9 @@ mathSolver: true
       <div class="card border-secondary shadow-lg">
         <div class="card-body">
           <h1 class="mb-4 text-center">PowerTool Code Calculator</h1>
-          <input type="text" id="volumeSerial" placeholder="Volumeseriennummer von C:\ (einsehbar mit Befehl vol C: )" maxlength="9" class="form-control" /><br />
+          <input type="text" id="volumeSerial" placeholder="Volumeseriennummer von C:\ (einsehbar mit Befehl vol C: )" maxlength="9" class="form-control" />
+          <div class="invalid-feedback">Bitte acht Hexadezimalzeichen eingeben, z. B. ABCD-0123.</div>
+          <br />
           <input type="button" onclick="calcRequestCode()" value="Ausrechnen" class="btn btn-primary" /><br />
           <i>oder direkt</i><br />
           <input type="text" id="requestCode" placeholder="Abrufcode" maxlength="10" class="form-control" />
