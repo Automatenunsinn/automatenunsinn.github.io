@@ -1,4 +1,5 @@
 import { bytesToHex } from './utils/binary.js';
+import { fetchAsset } from './utils/assets.js';
 import { delay } from './utils/async.js';
 import Stk500 from 'stk500';
 import intel_hex from 'intel-hex';
@@ -174,7 +175,7 @@ export class SerialPortWrapper extends EventEmitter {
 }
 
 export async function fetchHex(url: string): Promise<Buffer> {
-    const response = await fetch(url);
+    const response = await fetchAsset(url);
     if (!response.ok) throw new Error(`Failed to fetch ${url}: ${response.statusText}`);
     
     if (url.endsWith('.hex')) {

@@ -1,3 +1,4 @@
+import { fetchAsset } from './assets.js';
 import { delay } from './async.js';
 import { SerialPort } from '../types/webserial.js';
 
@@ -100,7 +101,7 @@ export function readLoop(
 
 export async function loadFileFromUrl(url: string): Promise<Uint8Array | null> {
     try {
-        const response = await fetch(url);
+        const response = await fetchAsset(url);
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }

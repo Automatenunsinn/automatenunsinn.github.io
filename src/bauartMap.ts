@@ -1,13 +1,22 @@
 import Papa from 'papaparse';
+import { fetchAsset } from './utils/assets.js';
 
 export const bauartMap: Record<string, string> = {};
 export const bauartZlkMap: Record<string, string> = {};
 export const bauartDetailsMap: Record<string, { manufacturer: string; date: string; trVersion?: string }> = {};
 export const spielMap: Record<string, string> = {};
 
+/** Fill the lookup tables. The tools stay usable without names if this fails. */
 export async function loadBauartMap(): Promise<void> {
-  const res = await fetch('ptb.csv');
-  const text = await res.text();
+  let text: string;
+  try {
+    const res = await fetchAsset('ptb.csv');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    text = await res.text();
+  } catch (error) {
+    console.warn('Bauartliste konnte nicht geladen werden', error);
+    return;
+  }
   const parsed = Papa.parse(text, {
     header: true,
     delimiter: ',',

@@ -2,8 +2,9 @@ import { updateIdentificationPlate } from './utils/identificationPlate.js';
 import crc from 'crc';
 import buffer from 'buffer';
 import { swappedCopy, bytesToHex, toBcd, interleaveBytes, deinterleaveBytes } from './utils/binary.js';
+import { fetchAsset } from './utils/assets.js';
 import { delay } from './utils/async.js';
-import abCheck from './abCheck.js';
+import { requireSupportedHost } from './abCheck.js';
 import { downloadBlob, setProgressState, disableControls } from './utils/ui.js';
 import { loadBauartMap, bauartDetailsMap } from './bauartMap.js';
 import { calculateChecksum, findChecksumOffset, preserveChecksum } from './bcheck.js';
@@ -29,7 +30,7 @@ let knownCrcs: Promise<Set<string>> | null = null;
 
 async function checkRomCrcs(files: { id: string; name: string; bytes: Uint8Array }[]): Promise<boolean> {
     if (!knownCrcs) {
-        knownCrcs = fetch('listcrc.tsv').then(async response => {
+        knownCrcs = fetchAsset('listcrc.tsv').then(async response => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const text = await response.text();
             return new Set(text.split(/\r?\n/).flatMap(line => {
@@ -320,8 +321,7 @@ async function loadSingleFile(): Promise<boolean> {
         return true;
     } catch (e) {
         romBuffer = new Uint8Array();
-        setStatus(`Datei kann nicht geladen werden: ${e}`);
-        await updateProgress(0, "Fehler beim Laden", true);
+        await updateProgress(0, `Datei kann nicht geladen werden: ${e instanceof Error ? e.message : e}`, true);
         return false;
     } finally {
         loadingInProgress = false;
@@ -361,11 +361,6 @@ async function loadDualFiles(): Promise<boolean> {
         updateRomSizeWarning("evenRom", even.length);
         updateDualSizeMismatchWarning();
         
-        if (odd.length !== even.length) {
-            setStatus("ODD- und EVEN-Dateigrößen unterscheiden sich; mit minimaler Länge fortfahren.");
-            await updateProgress(10, "Warnung: Unterschiedliche Größen", true);
-        }
-        
         const missingCrc = await checkRomCrcs([
             { id: "oddRom", name: oddFile.name, bytes: odd },
             { id: "evenRom", name: evenFile.name, bytes: even }
@@ -374,7 +369,7 @@ async function loadDualFiles(): Promise<boolean> {
 
         romBuffer = combined;
         romSize = combined.length;
-        loadedDual = abCheck();
+        loadedDual = true;
         oddPath = oddFile.name;
         evenPath = evenFile.name;
         
@@ -390,8 +385,7 @@ async function loadDualFiles(): Promise<boolean> {
         return true;
     } catch (e) {
         romBuffer = new Uint8Array();
-        setStatus(`Duale Dateien können nicht geladen werden: ${e}`);
-        await updateProgress(0, "Fehler beim Laden", true);
+        await updateProgress(0, `Dateien können nicht geladen werden: ${e instanceof Error ? e.message : e}`, true);
         return false;
     } finally {
         loadingInProgress = false;
@@ -411,18 +405,19 @@ async function searchPattern(pattern: Uint8Array, reverse: boolean = false, buff
     // Both directions search only offsets aligned to 16-bit words.
     const start = reverse ? Math.floor((buffer.length - plen) / 2) * 2 : 0;
     const step = reverse ? -2 : 2;
+    let lastYield = performance.now();
 
     for (let i = start; i >= 0 && i <= buffer.length - plen; i += step) {
+        // Let the UI update during long searches. Browsers round every timer up
+        // to about 4 ms, so yield by elapsed time rather than by offset.
         const distance = Math.abs(i - start);
-        const prog = Math.floor((distance / buffer.length) * 100);
-
-        // Yield every 1000 iterations to allow UI updates
-        if (distance % 2000 === 0) {
-            setStatus(`Suche... ${prog}%`, false);
+        if (distance % 8192 === 0 && performance.now() - lastYield > 50) {
+            setStatus(`Suche... ${Math.floor((distance / buffer.length) * 100)}%`, false);
             await delay(1);
+            lastYield = performance.now();
         }
 
-        let match = abCheck();
+        let match = true;
         for (let j = 0; j < plen; j++) {
             if (buffer[i + j] !== pattern[j]) {
                 match = false;
@@ -551,6 +546,7 @@ const allPatches: PatchSelection = {
 // Both ID-chip patches call code stored in the fixed block.
 export async function patchRom(source: Uint8Array, dateStr: string, zlStr: string,
     selection: PatchSelection = allPatches): Promise<PatchResult> {
+    requireSupportedHost();
     const result = new Uint8Array(source);
     const errors: PatchResult['errors'] = {};
     const results: Record<PatchKey, boolean | null> = {
