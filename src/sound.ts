@@ -129,6 +129,8 @@ async function uploadFile(): Promise<boolean> {
     log('Sende Datei...');
     setStatus('Flashe...');
     const finish = beginTransfer();
+    const cancelBtn = document.getElementById('cancelBtn') as HTMLButtonElement | null;
+    if (cancelBtn) cancelBtn.disabled = false;
 
     try {
         const total = 0x80000;
@@ -138,7 +140,7 @@ async function uploadFile(): Promise<boolean> {
         let num = 0;
         while (num < total) {
             if (stopUpload) {
-                log('Abgebrochen!');
+                log('Abgebrochen! Die Soundkarte ist unvollständig beschrieben.');
                 return false;
             }
 
@@ -160,6 +162,7 @@ async function uploadFile(): Promise<boolean> {
         log('Flash Fehler: ' + e);
         return false;
     } finally {
+        if (cancelBtn) cancelBtn.disabled = true;
         finish();
     }
 }
@@ -241,6 +244,7 @@ if (typeof window !== 'undefined') {
         document.getElementById('loadCustomFileBtn')?.addEventListener('click', loadCustomFile);
         document.getElementById('killBtn')?.addEventListener('click', sendKillCommand);
         document.getElementById('flashBtn')?.addEventListener('click', uploadFile);
+        document.getElementById('cancelBtn')?.addEventListener('click', () => { stopUpload = true; });
     });
 }
 
