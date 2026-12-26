@@ -17,7 +17,8 @@ keywords: "NSM, ST25, Fehlercodes, Fehlermeldungen"
             <a href="index.html" class="btn btn-secondary">Zurück</a>
             <a href="st25error.csv" class="btn btn-outline-primary" download>CSV herunterladen</a>
           </div>
-          <div class="table-responsive">
+          {% set searchLabel = "Fehlercode oder Begriff suchen" %} {% set searchExample = "z. B. E10 oder Münzprüfer" %} {% include "reference-search.njk" %}
+          <div class="table-responsive" data-reference-table>
             <table class="table table-striped table-bordered align-middle">
               <caption>
                 ST25-Fehlercodes und ihre Ursachen

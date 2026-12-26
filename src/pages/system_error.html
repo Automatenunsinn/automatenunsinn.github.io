@@ -22,7 +22,8 @@ keywords: "Merkur Magie SYSTEM ERROR, Merkur Magie Fehlercodes, Fehlerliste, Feh
             <a href="index.html" class="btn btn-secondary">Zurück</a>
             <a href="system_error.csv" class="btn btn-outline-primary" download>CSV herunterladen</a>
           </div>
-          <div class="table-responsive">
+          {% set searchLabel = "Fehlernummer oder Begriff suchen" %} {% set searchExample = "z. B. 4 oder Neustart" %} {% include "reference-search.njk" %}
+          <div class="table-responsive" data-reference-table>
             <table class="table table-striped table-bordered align-middle">
               <caption>
                 Merkur Magie SYSTEM ERROR: Fehlercodes, Bedeutung und Hinweise
