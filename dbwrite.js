@@ -6332,6 +6332,7 @@
 
   // src/dbwrite.ts
   var KILL_COMMAND_HEX = "7c6b696c6cfdc4551b53594e4353594e4357414954474f0a";
+  var LOADER_SIZE = 3008;
   var DEVICE_RESPONSES = {
     49: "Loader-Status 0x31",
     50: "Warte auf weitere Daten.",
@@ -6414,6 +6415,11 @@
       bytes[i / 2] = parseInt(hexString.substring(i, i + 2), 16);
     }
     return bytes;
+  }
+  function validateLoader(data) {
+    if (data.length !== LOADER_SIZE) {
+      throw new Error(`Loader-Gr\xF6\xDFe falsch: ${data.length} Bytes, erwartet ${LOADER_SIZE} Bytes.`);
+    }
   }
   function validateXc(data) {
     const info = dumpXcInfo(data);
@@ -6549,7 +6555,8 @@
     }
     try {
       const loader = await loadFileFromUrl(`${BASE_URL}/loader/${config.loaderFile}`);
-      if (!loader?.length) throw new Error("Loader konnte nicht geladen werden.");
+      if (!loader) throw new Error("Loader konnte nicht geladen werden.");
+      validateLoader(loader);
       const factory = config.factoryFile ? await loadFileFromUrl(`${BASE_URL}/factory/${config.factoryFile}`) : new Uint8Array();
       if (!factory || config.factoryFile && !factory.length) {
         throw new Error("Factory Reset konnte nicht geladen werden.");
@@ -6866,13 +6873,13 @@
         const config = deviceConfig[id];
         if (!loaderData.length) {
           const loader = await loadFileFromUrl(`${BASE_URL}/loader/${config.loaderFile}`);
-          if (loader?.length) {
+          if (loader?.length === LOADER_SIZE) {
             loaderData = loader;
             const label = document.getElementById("loaderInfo");
             if (label) label.textContent = `Automatisch basierend auf XC-Datei: ${config.displayName}`;
             log(`Loader geladen: ${loader.length} Bytes`);
           } else {
-            log("Loader konnte nicht geladen werden. Bitte eigenen Loader ausw\xE4hlen.");
+            log((loader ? `Loader-Gr\xF6\xDFe falsch: ${loader.length} Bytes, erwartet ${LOADER_SIZE} Bytes.` : "Loader konnte nicht geladen werden.") + " Bitte eigenen Loader ausw\xE4hlen.");
           }
         }
         if (!factoryData.length && config.factoryFile) {
@@ -6892,6 +6899,7 @@
     updateProgress(0);
     await loadCustomFile(".xc,.Xc,.XC,.bin", (file, data) => {
       log(`Lade Loader: ${file.name}`);
+      validateLoader(data);
       loaderData = data;
       log(`Loader geladen: ${loaderData.length} Bytes`);
       setStatus("Loader geladen");

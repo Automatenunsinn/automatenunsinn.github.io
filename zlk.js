@@ -4645,6 +4645,20 @@
     if (!el) return;
     el.classList.remove("is-valid", "is-invalid");
   }
+  function disableControls(selector) {
+    const controls = document.querySelectorAll(
+      selector
+    );
+    const enabled = Array.from(controls).filter((control) => !control.disabled);
+    enabled.forEach((control) => {
+      control.disabled = true;
+    });
+    return () => {
+      enabled.forEach((control) => {
+        control.disabled = false;
+      });
+    };
+  }
 
   // src/utils/serial.ts
   init_browser_buffer();
@@ -4938,7 +4952,9 @@
     }
     if (statusText) statusText.textContent = `ZLK V2 EEPROM f\xFCr ${serial} erstellt.`;
   }
+  var flashing = false;
   async function flashCard() {
+    if (flashing) return;
     const serialInput = document.getElementById("serialInput");
     const machineSelect = document.getElementById("machineSelect");
     const statusText = document.getElementById("statusText");
@@ -4963,6 +4979,9 @@
     const machineBytes = readMachineBytes();
     if (!machineBytes) return;
     let wrapper = null;
+    let mismatch;
+    flashing = true;
+    const restoreControls = disableControls("main input, main select, main button");
     try {
       if (progressBar) {
         progressBar.style.display = "block";
@@ -4987,7 +5006,9 @@
       const cardType = board.signature.equals(AT90S1200_BOARD.signature) ? "v1" : "v2";
       if (progressBar) progressBar.value = 5;
       if (cardType !== selectedType) {
-        setCardType(cardType);
+        mismatch = cardType;
+        await exitProgrammingMode(stk, wrapper);
+        return;
       }
       if (!board.signature.equals(ATMEGA48P_BOARD.signature)) {
         await exitProgrammingMode(stk, wrapper);
@@ -5017,7 +5038,19 @@
       if (statusText) statusText.textContent = "Fehler: " + err.message;
       if (progressBar) progressBar.style.display = "none";
     } finally {
-      if (wrapper) await wrapper.close();
+      try {
+        if (wrapper) await wrapper.close();
+      } finally {
+        flashing = false;
+        restoreControls();
+      }
+      if (mismatch) {
+        setCardType(mismatch);
+        if (statusText) {
+          statusText.textContent = `Es ist eine ZLK ${mismatch.toUpperCase()} angeschlossen. Es wurde nichts geschrieben. Der Kartentyp wurde umgestellt: Bitte den Automaten pr\xFCfen und erneut starten.`;
+        }
+        if (progressBar) progressBar.style.display = "none";
+      }
       setTimeout(() => {
         const bar = readProgressBar();
         if (bar) bar.style.display = "none";
