@@ -1,0 +1,82 @@
+Fehlercode;Bedeutung
+LEEr;Bestand der Münzröhren reicht für die Auszahlung nicht aus
+door;Gerätetür ist offen
+PEr;Keine Verbindung zur Münzeinheit
+bAt;Speichertest beim Start fehlgeschlagen
+106;Kennung im Speicher passt nicht zum Spielprogramm
+107;Uhr läuft nicht oder geht falsch
+115;Interner Programmfehler: ungültiger Auswahlwert
+116;Interner Programmfehler: Zähler über 100
+117;Interner Programmfehler: ungültiger Eintrag im Spielablauf
+118;Interner Programmfehler: Prüfwert stimmt nicht
+121;Zeiger im Statistikspeicher ungültig
+122;Röhrenkonto 10 Cent unplausibel
+123;Röhrenkonto 50 Cent unplausibel
+124;Röhrenkonto 1 € unplausibel
+125;Röhrenkonto 2 € unplausibel
+126;Interner Rechenfehler bei der Auszahlung
+201;Leitung „Bus in“ dauernd Low
+203;IFC (Service-Anzeige) wird nicht erkannt
+301;Münze 10 Cent: Durchlaufzeit fehlerhaft
+303;Auszahlfehler Röhre 10 Cent
+304;Endstellungslichtschranke Röhre 10 Cent defekt
+305;Endstellungslichtschranke Röhre 10 Cent defekt
+306;Auszahllichtschranke Röhre 10 Cent defekt
+307;Münzüberwachungslichtschranke 10 Cent defekt
+309;Pegellichtschranke Röhre 10 Cent defekt (oben oder unten)
+311;Münze 50 Cent: Durchlaufzeit fehlerhaft
+313;Auszahlfehler Röhre 50 Cent
+314;Endstellungslichtschranke Röhre 50 Cent defekt
+315;Endstellungslichtschranke Röhre 50 Cent defekt
+316;Auszahllichtschranke Röhre 50 Cent defekt
+317;Münzüberwachungslichtschranke 50 Cent defekt
+319;Pegellichtschranke Röhre 50 Cent defekt (oben oder unten)
+321;Münze 1 €: Durchlaufzeit fehlerhaft
+323;Auszahlfehler Röhre 1 €
+324;Endstellungslichtschranke Röhre 1 € defekt
+325;Endstellungslichtschranke Röhre 1 € defekt
+326;Auszahllichtschranke Röhre 1 € defekt
+327;Münzüberwachungslichtschranke 1 € defekt
+329;Pegellichtschranke Röhre 1 € defekt (oben oder unten)
+331;Münze 2 €: Durchlaufzeit fehlerhaft
+333;Auszahlfehler Röhre 2 €
+334;Endstellungslichtschranke Röhre 2 € defekt
+335;Endstellungslichtschranke Röhre 2 € defekt
+336;Auszahllichtschranke Röhre 2 € defekt
+337;Münzüberwachungslichtschranke 2 € defekt
+339;Pegellichtschranke Röhre 2 € defekt (oben oder unten)
+371;Banknotenleser defekt
+372;Banknotenleser, obere Einzugslichtschranke defekt
+373;Banknotenleser, untere Einzugslichtschranke defekt
+374;Banknotenleser, Synchron-Lichtschranke defekt
+381;Münzprüfer Kanal 1 defekt
+382;Münzprüfer Kanal 2 defekt
+383;Münzprüfer Kanal 3 defekt
+384;Münzprüfer Kanal 4 defekt
+385;Münzprüfer Kanal 5 defekt
+386;Münzprüfer Kanal 6 defekt
+387;Münzprüfer: Versorgung defekt
+388;Auszahlung nicht möglich
+389;Einwurflimit überschritten (mehr als 25 €)
+391;Fehler beim Empfang vom Münzprozessor
+393;Keine gültige Antwort vom Münzprozessor nach drei Versuchen
+394;Münzprozessor antwortet auf den falschen Befehl
+399;Interner Programmfehler: unbekannte Münzsorte
+411;Walze 1 (links): Falsche Halteposition
+412;Walze 1 (links): Manuell verstellt
+413;Walze 1 (links): Schrittfehler im Lauf
+414;Walze 1 (links): Startkommando im Lauf
+415;Walze 1 (links): Ungültige Halteposition
+421;Walze 2 (Mitte): Falsche Halteposition
+422;Walze 2 (Mitte): Manuell verstellt
+423;Walze 2 (Mitte): Schrittfehler im Lauf
+424;Walze 2 (Mitte): Startkommando im Lauf
+425;Walze 2 (Mitte): Ungültige Halteposition
+431;Walze 3 (rechts): Falsche Halteposition
+432;Walze 3 (rechts): Manuell verstellt
+433;Walze 3 (rechts): Schrittfehler im Lauf
+434;Walze 3 (rechts): Startkommando im Lauf
+435;Walze 3 (rechts): Ungültige Halteposition
+491;Fehler beim Senden an den Schrittmotorprozessor
+492;Fehler beim Empfang vom Schrittmotorprozessor
+999;Interner Programmfehler: ungültige Datentabelle

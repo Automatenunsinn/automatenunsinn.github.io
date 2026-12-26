@@ -1,0 +1,119 @@
+Fehlercode;Bedeutung
+LEEr;Bestand der Münzröhren reicht für die Auszahlung nicht aus
+door;Gerätetür ist offen
+1101;Prozessor defekt
+1102;EPROM defekt
+1103;RAM defekt
+1104;Sounderzeugung defekt
+1105;Batteriefehler
+1106;Uhrfehler
+1111;Leitung „Bus in“ dauernd Low
+1121;Interner Softwarefehler: INT zu lange gesperrt
+1122;Interner Softwarefehler: Range Check Error
+1123;Interner Softwarefehler: Stack Error
+1131;Ungültiger Gewinn
+1201;Fehler beim Senden zum Münzprozessor
+1202;Fehler beim Empfang vom Münzprozessor
+1203;Allgemeiner Kommunikationsfehler mit dem Münzprozessor
+1204;Verschlüsselung nicht möglich
+1211;Auszahllichtschranke Röhre 3 defekt
+1212;Auszahllichtschranke Röhre 4 defekt
+1213;Auszahllichtschranke Röhre 2 defekt
+1214;Auszahllichtschranke Röhre 1 defekt
+1215;Endstellungslichtschranke Röhre 3 defekt
+1216;Endstellungslichtschranke Röhre 4 defekt
+1217;Endstellungslichtschranke Röhre 2 defekt
+1218;Endstellungslichtschranke Röhre 1 defekt
+1221;Obere Pegellichtschranke Röhre 3 defekt
+1222;Obere Pegellichtschranke Röhre 4 defekt
+1223;Obere Pegellichtschranke Röhre 2 defekt
+1224;Obere Pegellichtschranke Röhre 1 defekt
+1225;Untere Pegellichtschranke Röhre 3 defekt
+1226;Untere Pegellichtschranke Röhre 4 defekt
+1227;Untere Pegellichtschranke Röhre 2 defekt
+1228;Untere Pegellichtschranke Röhre 1 defekt
+1231;Mittlere Pegellichtschranke Röhre 3 defekt
+1232;Mittlere Pegellichtschranke Röhre 4 defekt
+1233;Mittlere Pegellichtschranke Röhre 2 defekt
+1234;Obere mittlere Pegellichtschranke Röhre 1 defekt
+1235;Untere mittlere Pegellichtschranke Röhre 1 defekt
+1236;Eine der Münzüberwachungslichtschranken defekt
+1241;Banknotenleser defekt
+1242;Banknotenleser, obere Einzugslichtschranke defekt
+1243;Banknotenleser, untere Einzugslichtschranke defekt
+1247;Banknotenleser, Synchron-Lichtschranke defekt
+1251;Münzprüfer Kanal 1 defekt
+1252;Münzprüfer Kanal 2 defekt
+1253;Münzprüfer Kanal 3 defekt
+1254;Münzprüfer Kanal 4 defekt
+1255;Münzprüfer Kanal 5 defekt
+1256;Münzprüfer Kanal 6 defekt
+1257;Münzprüfer: Versorgung defekt
+1261;Münze Kanal 1: Durchlaufzeit fehlerhaft
+1262;Münze Kanal 2: Durchlaufzeit fehlerhaft
+1263;Münze Kanal 3: Durchlaufzeit fehlerhaft
+1264;Münze Kanal 4: Durchlaufzeit fehlerhaft
+1265;Münze Kanal 5: Durchlaufzeit fehlerhaft
+1266;Münze Kanal 6: Durchlaufzeit fehlerhaft
+1267;Banknote 5 €: Durchlaufzeit fehlerhaft
+1268;Banknote 10 €: Durchlaufzeit fehlerhaft
+1269;Banknote 20 €: Durchlaufzeit fehlerhaft
+1281;Auszahlung fehlerhaft: Röhre 3
+1282;Auszahlung fehlerhaft: Röhre 4
+1283;Auszahlung fehlerhaft: Röhre 2
+1284;Auszahlung fehlerhaft: Röhre 1
+1285;Auszahlung fehlerhaft: Tresor
+1291;Manuelle Auszahlung: Röhre 3
+1292;Manuelle Auszahlung: Röhre 4
+1293;Manuelle Auszahlung: Röhre 2
+1294;Manuelle Auszahlung: Röhre 1
+1301;Fehler beim Senden an den Schrittmotorprozessor
+1302;Fehler beim Empfang vom Schrittmotorprozessor
+1311;Walze 1 (links): Falsche Halteposition
+1312;Walze 2 (Mitte): Falsche Halteposition
+1313;Walze 3 (rechts): Falsche Halteposition
+1314;Walze 4 (Reserve): Falsche Halteposition
+1321;Walze 1 (links): Manuell verstellt
+1322;Walze 2 (Mitte): Manuell verstellt
+1323;Walze 3 (rechts): Manuell verstellt
+1324;Walze 4 (Reserve): Manuell verstellt
+1331;Walze 1 (links): Schrittfehler im Lauf
+1332;Walze 2 (Mitte): Schrittfehler im Lauf
+1333;Walze 3 (rechts): Schrittfehler im Lauf
+1334;Walze 4 (Reserve): Schrittfehler im Lauf
+1341;Walze 1 (links): Startkommando im Lauf
+1342;Walze 2 (Mitte): Startkommando im Lauf
+1343;Walze 3 (rechts): Startkommando im Lauf
+1344;Walze 4 (Reserve): Startkommando im Lauf
+1351;Walze 1 (links): Ungültige Halteposition
+1352;Walze 2 (Mitte): Ungültige Halteposition
+1353;Walze 3 (rechts): Ungültige Halteposition
+1354;Walze 4 (Reserve): Ungültige Halteposition
+1401;Fehler beim Senden an den Chipkartenprozessor
+1402;Fehler beim Empfang vom Chipkartenprozessor
+1411;Schreibfehler auf Chipkarte
+1901;Gezählter negativer Röhreninhalt Röhre 3
+1902;Gezählter negativer Röhreninhalt Röhre 4
+1903;Gezählter negativer Röhreninhalt Röhre 2
+1904;Gezählter negativer Röhreninhalt Röhre 1
+1911;Auszahllichtschranke Röhre 3 während der Auszahlung gestört
+1912;Auszahllichtschranke Röhre 4 während der Auszahlung gestört
+1913;Auszahllichtschranke Röhre 2 während der Auszahlung gestört
+1914;Auszahllichtschranke Röhre 1 während der Auszahlung gestört
+1922;Auszahlung nicht möglich (Leerzahlung)
+1923;Einwurflimit überschritten
+1931;Münze ohne Münzüberwachungs-Erkennung: Münzprüfer Kanal 1
+1932;Münze ohne Münzüberwachungs-Erkennung: Münzprüfer Kanal 2
+1933;Münze ohne Münzüberwachungs-Erkennung: Münzprüfer Kanal 3
+1934;Münze ohne Münzüberwachungs-Erkennung: Münzprüfer Kanal 4
+1935;Münze ohne Münzüberwachungs-Erkennung: Münzprüfer Kanal 5
+1936;Münze ohne Münzüberwachungs-Erkennung: Münzprüfer Kanal 6
+1941;Auszahlmanipulation: Manuelle Auszahlung Röhre 3
+1942;Auszahlmanipulation: Manuelle Auszahlung Röhre 4
+1943;Auszahlmanipulation: Manuelle Auszahlung Röhre 2
+1944;Auszahlmanipulation: Manuelle Auszahlung Röhre 1
+1951;Serienkonto wegen Grenzüberschreitung gelöscht
+1952;Kreditkonto wegen Grenzüberschreitung gelöscht
+1953;Actionkonto wegen Grenzüberschreitung gelöscht
+1954;Weiteres Spielkonto wegen Grenzüberschreitung gelöscht
+1961;Gesicherte Spielkonten nach einem Neustart wiederhergestellt
