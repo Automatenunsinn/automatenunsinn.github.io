@@ -29,8 +29,7 @@ const DEVICE_RESPONSES: Record<number, string> = {
     0x34: "Initialisierung der Daten abgeschlossen."
 };
 
-// DB Type Groups (Group B = fast DB, Group A = slow DB)
-export const DB_GROUP_A = new Set([0x31415902, 0x31415926, 0x61647002, 0x61647003]);
+// DB types that accept the fast baud rate
 export const DB_GROUP_B = new Set([0x61640302, 0x61640403, 0x61640404, 0x61640504, 0x61640604]);
 
 // State variables
