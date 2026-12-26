@@ -4,7 +4,6 @@ export const deviceConfig: Record<string, {
     loaderFile: string;
     factoryFile?: string;
     compatibleFiles: string[];
-    isFast: boolean;
 }> = {
     // 512KB devices
     '31415900': {
@@ -12,7 +11,6 @@ export const deviceConfig: Record<string, {
         loaderFile: '31415900_L2.0.bin',
         factoryFile: '31415926_L2.0.bin',
         compatibleFiles: ['31415902','31415926'],
-        isFast: false
     },
 
     // 1MB devices
@@ -21,28 +19,24 @@ export const deviceConfig: Record<string, {
         loaderFile: '61647000.bin',
         factoryFile: '61647002.bin',
         compatibleFiles: ['61647002'],
-        isFast: true
     },
     '53746c00': {
         displayName: '🟦 1MB (UHG)',
         loaderFile: '53746c00.bin',
         factoryFile: '61647002.bin',
         compatibleFiles: ['53746c02'],
-        isFast: false
     },
     '61640300': {
         displayName: '🟨 1MB',
         loaderFile: '61640300.bin',
         factoryFile: '61640302.bin',
         compatibleFiles: ['61640302'],
-        isFast: true
     },
     '31415926': {
         displayName: '🟨 1MB (512k)',
         loaderFile: '31415900_L5.0a.bin',
         factoryFile: '31415926_L5.0a.bin',
         compatibleFiles: ['31415902','31415926'],
-        isFast: true
     }
 };
 
