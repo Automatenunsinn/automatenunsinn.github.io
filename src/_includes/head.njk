@@ -27,6 +27,7 @@
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
+      "@id": "https://automatenunsinn.github.io{{ pageUrl }}#webpage",
       "url": "https://automatenunsinn.github.io{{ pageUrl }}",
       "name": {{ title | dump | safe }},
       "description": {{ description | dump | safe }},
@@ -46,10 +47,33 @@
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "EUR"
-      }{% if mathSolver %},
-      "additionalType": "https://schema.org/MathSolver",
-      "applicationCategory": "UtilitiesApplication"{% endif %}
+      }
     }
   </script>
+  {% if mathSolver %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["MathSolver", "LearningResource"],
+      "@id": "https://automatenunsinn.github.io{{ pageUrl }}#mathsolver",
+      "name": {{ title.split(" - ")[0] | dump | safe }},
+      "url": "https://automatenunsinn.github.io{{ pageUrl }}",
+      "usageInfo": "https://automatenunsinn.github.io{{ pageUrl }}",
+      "inLanguage": "de",
+      "potentialAction": [
+        {
+          "@type": "SolveMathAction",
+          "target": "https://automatenunsinn.github.io{{ pageUrl }}?q={math_expression_string}",
+          "mathExpression-input": "required name=math_expression_string",
+          "eduQuestionType": ["Arithmetic"]
+        }
+      ],
+      "learningResourceType": "Math solver",
+      "mainEntityOfPage": {
+        "@id": "https://automatenunsinn.github.io{{ pageUrl }}#webpage"
+      }
+    }
+  </script>
+  {% endif %}
   <link rel="manifest" href="manifest.json" />
 </head>
