@@ -42,6 +42,7 @@
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
+      "@id": "https://automatenunsinn.github.io/pt.html#webpage",
       "url": "https://automatenunsinn.github.io/pt.html",
       "name": "PowerTool Code Rechner - Automatenunsinn",
       "description": "Kostenloser Online-Rechner für Merkur PowerTool Codes aus dem Abrufcode oder der Volumeseriennummer.",
@@ -61,11 +62,34 @@
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "EUR"
-      },
-      "additionalType": "https://schema.org/MathSolver",
-      "applicationCategory": "UtilitiesApplication"
+      }
     }
   </script>
+  
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["MathSolver", "LearningResource"],
+      "@id": "https://automatenunsinn.github.io/pt.html#mathsolver",
+      "name": "PowerTool Code Rechner",
+      "url": "https://automatenunsinn.github.io/pt.html",
+      "usageInfo": "https://automatenunsinn.github.io/pt.html",
+      "inLanguage": "de",
+      "potentialAction": [
+        {
+          "@type": "SolveMathAction",
+          "target": "https://automatenunsinn.github.io/pt.html?q={math_expression_string}",
+          "mathExpression-input": "required name=math_expression_string",
+          "eduQuestionType": ["Arithmetic"]
+        }
+      ],
+      "learningResourceType": "Math solver",
+      "mainEntityOfPage": {
+        "@id": "https://automatenunsinn.github.io/pt.html#webpage"
+      }
+    }
+  </script>
+  
   <link rel="manifest" href="manifest.json" />
 </head>
 

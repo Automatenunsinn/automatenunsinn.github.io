@@ -42,6 +42,7 @@
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
+      "@id": "https://automatenunsinn.github.io/zl.html#webpage",
       "url": "https://automatenunsinn.github.io/zl.html",
       "name": "ADP Freischaltcode Rechner - Automatenunsinn",
       "description": "Kostenloser Online-Rechner zur Generierung von Freischaltcodes für ADP/Merkur Spielautomaten (Walzen- und Bildschirmgeräte).",
@@ -61,11 +62,34 @@
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "EUR"
-      },
-      "additionalType": "https://schema.org/MathSolver",
-      "applicationCategory": "UtilitiesApplication"
+      }
     }
   </script>
+  
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["MathSolver", "LearningResource"],
+      "@id": "https://automatenunsinn.github.io/zl.html#mathsolver",
+      "name": "ADP Freischaltcode Rechner",
+      "url": "https://automatenunsinn.github.io/zl.html",
+      "usageInfo": "https://automatenunsinn.github.io/zl.html",
+      "inLanguage": "de",
+      "potentialAction": [
+        {
+          "@type": "SolveMathAction",
+          "target": "https://automatenunsinn.github.io/zl.html?q={math_expression_string}",
+          "mathExpression-input": "required name=math_expression_string",
+          "eduQuestionType": ["Arithmetic"]
+        }
+      ],
+      "learningResourceType": "Math solver",
+      "mainEntityOfPage": {
+        "@id": "https://automatenunsinn.github.io/zl.html#webpage"
+      }
+    }
+  </script>
+  
   <link rel="manifest" href="manifest.json" />
 </head>
 
