@@ -445,14 +445,15 @@ Videocontroller	60010553	4520/001501/BN
 Zulassungskarte v1		3240/000201EN	
 Zulassungskarte v2		3240/003001AN	
 Halter Zulassungskarte		3240/000301BN	
-Soundkarte klein	60034948		
-Soundkarte gross	60069363	4520/008901	
+Soundkarte YMZ280B+AT89C2051	60034948	4520/003401/BN	
+Soundkarte DSP56364	60069363	4520/008901	
 Videoadapter Arcade		4759/000401BN	
 Druckeranschluss		4744/000301	
 Drucker Schnittstelle		4528/000700	
 Steuereinheit		4428/000100	
 Steuereinheit		4093/000200	
 Platine Steuereinheit		4087/000101	
+Platine Steuereinheit SMD       4520/004901/CN  
 Serieller Adapter		4087/000300	
 CPU-Modul		4418/000300	
 Lautsprecher		4141/000500	
@@ -493,8 +494,10 @@ Datenbank Platine 4MB		30400/007201/BN
 Datenbank Platine 4MB USB		10691/601001/	
 GFORCE Baseboard	60072290	30357/001000-4	
 GFORCE Baseboard		30357/001001/M002	
-GFORCE Baseboard		30357/001500/6F	
-
+GFORCE Baseboard	60077973	30357/001500	
+GFORCE Baseboard	60078852	30357.001500	
+CF-Karte Merkur Magie 62 Slant Top V4 CC2 4GB   60093816        
+CF-Karte Merkur Magie 202 V4 1.86GHz 16GB   60114020        
 Mustermedaillen im Etui	50008472		
 Medaille Royal Flush, Messing Glanz	60004915		
 Medailen Royal Flush, echt versilbert	60004916
