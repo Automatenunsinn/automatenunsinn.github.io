@@ -1,0 +1,92 @@
+---
+title: "Zulassungsnummer finden - Automatenunsinn"
+description: "Wo finde ich die neunstellige Zulassungsnummer am Spielautomaten? Beispiele für Plaketten, Zulassungskarte und Aufkleber."
+---
+
+<!doctype html>
+<html lang="de">
+  {% include "head.njk" %}
+
+  <body>
+    <main class="container">
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1>Zulassungsnummer</h1>
+          <p>Die Zulassungsnummer hat neun Ziffern. Gib sie im Rechner ohne Punkte und Leerzeichen ein.</p>
+          <div class="row g-4 mb-4">
+            <section class="col-lg-6">
+              <h2>Gerätekennzeichnung Karte</h2>
+                <div class="atu-identification" role="group" aria-label="ATU Gerätekennzeichnung">
+                  <div class="atu-heading">
+                    <span class="atu-seal" aria-hidden="true">ATU</span><span>Gerätekennzeichnung<br />Automatenunsinn</span>
+                  </div>
+                  <div class="atu-identification-number">
+                    <label for="atuZlInput">Nr.:</label>
+                    <input type="tel" inputmode="numeric" id="atuZlInput" pattern="\d{9,9}" maxlength="9" placeholder="?????????" class="form-control" />
+                  </div>
+                  <div class="atu-identification-name">
+                    <label for="atuMachinename">Spielgerät:</label>
+                    <input type="text" id="atuMachinename" readonly placeholder="Maschinenname" class="form-control" />
+                  </div>
+                  <div class="atu-detail"><span>Inhaber der Zulassung:</span><span id="plateManufacturer">-</span></div>
+                  <div class="plate-date">
+                    <span>Gültig</span>
+                    <div class="plate-date-range">
+                      <span class="atu-valid-from"> vom:</span>
+                      <span id="plateApprovalDate" class="atu-valid-from">-</span>
+                      <label for="dateInput">bis:</label>
+                      <input type="date" id="dateInput" value="2085-12-31" min="2000-01-01" max="2099-12-31" class="form-control" />
+                    </div>
+                  </div>
+                </div>
+            </section>
+            <section class="col-lg-6">
+              <h2>Gerätekennzeichnung Scheibe</h2>
+                <div class="bally-identification" role="group" aria-label="Bally Wulff Gerätekennzeichnung">
+                  <div class="bally-identification-number">
+                    <label for="zlInput" style="line-height: 4;">Zulassungs-Nr. (HERSTELLER)</label>
+                    <input type="tel" inputmode="numeric" id="zlInput" pattern="\d{9,9}" maxlength="9" placeholder="?????????" class="form-control" />
+                  </div>
+                  <div class="bally-identification-name">
+                    <label for="ballyName">Geldspielgerät (§33c GewO)</label>
+                    <input type="text" id="ballyName" readonly placeholder="Maschinenname" class="form-control" />
+                  </div>
+                </div>
+            </section>
+          </div>
+          <h2>Bei ADP-Geräten</h2>
+          <div class="row g-4 mb-4">
+            <section class="col-lg-6">
+              <h3 class="h2">Zulassungskarte (ZLK)</h3>
+                <div class="zlk-card mb-3">
+                  <div class="zlk-card-label">
+                    <span class="zlk-card-orientation" aria-hidden="true">-oben-</span>
+                    <label for="serialInput" class="visually-hidden">Zulassungsnummer (9 Ziffern):</label>
+                    <input type="tel" id="serialInput" value="282111663" pattern="\d{9,9}" maxlength="9" inputmode="numeric" placeholder="?????????" class="form-control" />
+                    <div class="invalid-feedback">Ungültige Zulassungsnummer.</div>
+                    <label for="gamename" class="visually-hidden">Spielname:</label>
+                    <input type="text" id="gamename" readonly placeholder="SPIELNAME" class="form-control" />
+                  </div>
+                  <div class="zlk-card-contacts" aria-hidden="true"><i></i><i></i></div>
+                  <div class="zlk-card-chip" aria-hidden="true"><span>ABS</span><span>☀</span></div>
+                </div>
+            </section>
+            <section class="col-lg-6">
+              <h3 class="h2">Barcode-Aufkleber</h3>
+              <div class="barcode-sticker">
+                <svg id="bars" aria-hidden="true" preserveAspectRatio="none"></svg>
+                <input id="barcodeNumber" aria-label="Nummer auf dem Aufkleber" type="tel" inputmode="numeric" maxlength="9" pattern="[0-9]{9}" />
+              </div>
+              <p class="mt-3">Auf vielen Platinen steht die Nummer mit einem Barcode. Die Punkte ignorieren.</p>
+              <p>Beginnt die Nummer mit einer <strong>6</strong>, ist sie wahrscheinlich eine SAP-Teilenummer. Du kannst sie in der <a href="teileliste.html">Teileliste</a> nachschlagen.</p>
+            </section>
+            <p>Letztlich muss die Zulassungsnummer mit der übereinstimmen die digital auf der Zulassungskarte gespeichert ist.</p>
+          </div>
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+        </div>
+      </div>
+    </main>
+
+    {% include "footer.njk" %}
+  </body>
+</html>
