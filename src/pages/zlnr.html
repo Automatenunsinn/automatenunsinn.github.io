@@ -80,7 +80,19 @@ description: "Wo finde ich die neunstellige Zulassungsnummer am Spielautomaten? 
               <p class="mt-3">Auf vielen Platinen steht die Nummer mit einem Barcode. Die Punkte ignorieren.</p>
               <p>Beginnt die Nummer mit einer <strong>6</strong>, ist sie wahrscheinlich eine SAP-Teilenummer. Du kannst sie in der <a href="teileliste.html">Teileliste</a> nachschlagen.</p>
             </section>
-            <p>Letztlich muss die Zulassungsnummer mit der übereinstimmen die digital auf der Zulassungskarte gespeichert ist.</p>
+            <section class="col-lg-6">
+              <h3 class="h2">Magie</h3>
+              <p class="mt-3">Beide Risikotasten gleichzeitig oder SW-ID drücken.</p>
+              <div class="magie-info">
+                <div>Zulassungsnummer: <output id="magieNumber" for="serialInput"></output></div>
+                <br />
+                <div>Systemdatum: <span id="systemDate"></span></div>
+                <div>Gerätezeit: <span id="deviceTime"></span></div>
+                <br />
+              </div>
+            </section>
+            <p>Letztlich muss die Zulassungsnummer mit der übereinstimmen die digital auf dem Spielmodul gespeichert ist.</p>
+            <p>Dafür am besten im Servicemenü nachsehen (falls vorhanden).</p>
           </div>
           <a href="index.html" class="btn btn-secondary">Zurück</a>
         </div>

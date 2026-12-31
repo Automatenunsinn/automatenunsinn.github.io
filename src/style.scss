@@ -457,3 +457,13 @@ $utilities: map-remove(
     text-align: left;
   }
 }
+
+.magie-info {
+  container-type: inline-size;
+  width: min(100%, 520px);
+  background: firebrick;
+  border: 4px ridge darkred;
+  color: white;
+  padding: 0.3em 0 0 2em;
+  font-weight: bold;
+}
