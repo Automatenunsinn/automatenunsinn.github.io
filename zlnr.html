@@ -1,0 +1,185 @@
+
+<!doctype html>
+<html lang="de">
+  <head>
+<meta name="color-scheme" content="dark light" />
+<script>
+  (function () {
+    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+
+    function updateTheme() {
+      document.documentElement.setAttribute('data-bs-theme', prefersLight && prefersLight.matches ? 'light' : 'dark');
+    }
+
+    updateTheme();
+    if (prefersLight && prefersLight.addEventListener) {
+      prefersLight.addEventListener('change', updateTheme);
+    }
+  })();
+</script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zulassungsnummer finden - Automatenunsinn</title>
+  <meta name="description" content="Wo finde ich die neunstellige Zulassungsnummer am Spielautomaten? Beispiele für Plaketten, Zulassungskarte und Aufkleber." />
+  
+  <meta property="og:title" content="Zulassungsnummer finden - Automatenunsinn" />
+  <meta property="og:description" content="Wo finde ich die neunstellige Zulassungsnummer am Spielautomaten? Beispiele für Plaketten, Zulassungskarte und Aufkleber." />
+  <meta property="og:type" content="website" />
+  
+  <meta property="og:url" content="https://automatenunsinn.github.io/zlnr.html" />
+  <link rel="canonical" href="https://automatenunsinn.github.io/zlnr.html" />
+  
+  <link rel="stylesheet" href="style.css" />
+  
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  
+  <script defer src="zlnr.js"></script>
+  
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": "https://automatenunsinn.github.io/zlnr.html#webpage",
+      "url": "https://automatenunsinn.github.io/zlnr.html",
+      "name": "Zulassungsnummer finden - Automatenunsinn",
+      "description": "Wo finde ich die neunstellige Zulassungsnummer am Spielautomaten? Beispiele für Plaketten, Zulassungskarte und Aufkleber.",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://automatenunsinn.github.io/#website",
+        "name": "Automatenunsinn",
+        "url": "https://automatenunsinn.github.io/"
+      },
+      "author": {
+        "@type": "Organization",
+        "@id": "https://automatenunsinn.github.io/#organization",
+        "name": "Automatenunsinn"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    }
+  </script>
+  
+  <link rel="manifest" href="manifest.json" />
+</head>
+
+
+  <body>
+    <main class="container">
+      <div class="card border-secondary shadow-lg">
+        <div class="card-body">
+          <h1>Zulassungsnummer</h1>
+          <p>Die Zulassungsnummer hat neun Ziffern. Gib sie im Rechner ohne Punkte und Leerzeichen ein.</p>
+          <div class="row g-4 mb-4">
+            <section class="col-lg-6">
+              <h2>Gerätekennzeichnung Karte</h2>
+                <div class="atu-identification" role="group" aria-label="ATU Gerätekennzeichnung">
+                  <div class="atu-heading">
+                    <span class="atu-seal" aria-hidden="true">ATU</span><span>Gerätekennzeichnung<br />Automatenunsinn</span>
+                  </div>
+                  <div class="atu-identification-number">
+                    <label for="atuZlInput">Nr.:</label>
+                    <input type="tel" inputmode="numeric" id="atuZlInput" pattern="\d{9,9}" maxlength="9" placeholder="?????????" class="form-control" />
+                  </div>
+                  <div class="atu-identification-name">
+                    <label for="atuMachinename">Spielgerät:</label>
+                    <input type="text" id="atuMachinename" readonly placeholder="Maschinenname" class="form-control" />
+                  </div>
+                  <div class="atu-detail"><span>Inhaber der Zulassung:</span><span id="plateManufacturer">-</span></div>
+                  <div class="plate-date">
+                    <span>Gültig</span>
+                    <div class="plate-date-range">
+                      <span class="atu-valid-from"> vom:</span>
+                      <span id="plateApprovalDate" class="atu-valid-from">-</span>
+                      <label for="dateInput">bis:</label>
+                      <input type="date" id="dateInput" value="2085-12-31" min="2000-01-01" max="2099-12-31" class="form-control" />
+                    </div>
+                  </div>
+                </div>
+            </section>
+            <section class="col-lg-6">
+              <h2>Gerätekennzeichnung Scheibe</h2>
+                <div class="bally-identification" role="group" aria-label="Bally Wulff Gerätekennzeichnung">
+                  <div class="bally-identification-number">
+                    <label for="zlInput" style="line-height: 4;">Zulassungs-Nr. (HERSTELLER)</label>
+                    <input type="tel" inputmode="numeric" id="zlInput" pattern="\d{9,9}" maxlength="9" placeholder="?????????" class="form-control" />
+                  </div>
+                  <div class="bally-identification-name">
+                    <label for="ballyName">Geldspielgerät (§33c GewO)</label>
+                    <input type="text" id="ballyName" readonly placeholder="Maschinenname" class="form-control" />
+                  </div>
+                </div>
+            </section>
+          </div>
+          <h2>Bei ADP-Geräten</h2>
+          <div class="row g-4 mb-4">
+            <section class="col-lg-6">
+              <h3 class="h2">Zulassungskarte (ZLK)</h3>
+                <div class="zlk-card mb-3">
+                  <div class="zlk-card-label">
+                    <span class="zlk-card-orientation" aria-hidden="true">-oben-</span>
+                    <label for="serialInput" class="visually-hidden">Zulassungsnummer (9 Ziffern):</label>
+                    <input type="tel" id="serialInput" value="282111663" pattern="\d{9,9}" maxlength="9" inputmode="numeric" placeholder="?????????" class="form-control" />
+                    <div class="invalid-feedback">Ungültige Zulassungsnummer.</div>
+                    <label for="gamename" class="visually-hidden">Spielname:</label>
+                    <input type="text" id="gamename" readonly placeholder="SPIELNAME" class="form-control" />
+                  </div>
+                  <div class="zlk-card-contacts" aria-hidden="true"><i></i><i></i></div>
+                  <div class="zlk-card-chip" aria-hidden="true"><span>ABS</span><span>☀</span></div>
+                </div>
+            </section>
+            <section class="col-lg-6">
+              <h3 class="h2">Barcode-Aufkleber</h3>
+              <div class="barcode-sticker">
+                <svg id="bars" aria-hidden="true" preserveAspectRatio="none"></svg>
+                <input id="barcodeNumber" aria-label="Nummer auf dem Aufkleber" type="tel" inputmode="numeric" maxlength="9" pattern="[0-9]{9}" />
+              </div>
+              <p class="mt-3">Auf vielen Platinen steht die Nummer mit einem Barcode. Die Punkte ignorieren.</p>
+              <p>Beginnt die Nummer mit einer <strong>6</strong>, ist sie wahrscheinlich eine SAP-Teilenummer. Du kannst sie in der <a href="teileliste.html">Teileliste</a> nachschlagen.</p>
+            </section>
+            <section class="col-lg-6">
+              <h3 class="h2">Magie</h3>
+              <p class="mt-3">Beide Risikotasten gleichzeitig oder SW-ID drücken.</p>
+              <div class="magie-info">
+                <div>Zulassungsnummer: <output id="magieNumber" for="serialInput"></output></div>
+                <br />
+                <div>Systemdatum: <span id="systemDate"></span></div>
+                <div>Gerätezeit: <span id="deviceTime"></span></div>
+                <br />
+              </div>
+            </section>
+            <p>Letztlich muss die Zulassungsnummer mit der übereinstimmen die digital auf dem Spielmodul gespeichert ist.</p>
+            <p>Dafür am besten im Servicemenü nachsehen (falls vorhanden).</p>
+          </div>
+          <a href="index.html" class="btn btn-secondary">Zurück</a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+  <div class="container">
+    <p class="text-body-secondary">2024-2026 Automatenunsinn</p>
+    <p class="small text-body-secondary mt-3">
+      Dieses Program ist freie Software; In den
+      <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io">Quelldateien</a> können Sie die
+      <a href="https://github.com/Automatenunsinn/automatenunsinn.github.io/blob/main/LICENSE">Bedingungen für die Weitergabe</a>
+      nachlesen. Es gibt KEINE GARANTIE; nicht einmal die implizite Garantie der MARKTFÄHIGKEIT oder der ERFÜLLUNG EINES BESTIMMTEN ZWECKES.
+    </p>
+    <p class="small text-body-secondary">Alle auf dieser Website verwendeten Markennamen werden lediglich informativ und für Bezeichnungszwecke verwendet.</p>
+    <p class="small text-body-secondary">
+      Discord:
+      <a href="https://discord.gg/n97N9TUJPt" target="_blank" rel="noopener noreferrer">https://discord.gg/n97N9TUJPt</a>
+    </p>
+    <p class="small text-body-secondary">
+      Impressum:
+      <a href="https://aka.ms/impressum_de" target="_blank" rel="noopener noreferrer">https://aka.ms/impressum_de</a>
+    </p>
+  </div>
+</footer>
+
+  </body>
+</html>
