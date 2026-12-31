@@ -551,7 +551,7 @@ Münzeinwurfplatine	60072215
 Serielle Schnittstelle Touch	60046549		
 Münzeinlauf	60072354		
 Schaltnetzteil WT 310 Compact GF	60071392		AT
-Steuereinheit (bei Bestellung Serien-Nr. angeben)	60072811		AT
+Steuereinheit	60072811		AT
 Gasdruckdämpfer	60069690		
 Monitor TFT oben	60071078		AT
 Monitor TFT unten	60071695		AT
@@ -794,3 +794,5 @@ Platinenhalter li.	60006399	4382/010006
 Walzenbeklebungssatz	60006397	4438/010	
 Münzspeicher	60005623	4405/020200	
 Füllstandsmessungsplat.	60005624	4405/020300	
+Geräteinterface		8713/000501/CN	
+GIF-Modul		10691/521001/04	
