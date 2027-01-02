@@ -5671,7 +5671,7 @@
   var romBuffer = new Uint8Array();
   var romSize = 0;
   var loadedDual = false;
-  var singleWasSwapped = false;
+  var inputWasSwapped = false;
   var patchInProgress = false;
   var loadingInProgress = false;
   var patchedRom = null;
@@ -5699,7 +5699,9 @@
       knownCrcs = null;
     }
     let missing = false;
-    files.forEach(({ id, name, bytes }) => {
+    files.forEach(({ id, file, bytes }) => {
+      if (document.getElementById(id).files?.[0] !== file) return;
+      const name = file.name;
       const crc2 = crc32(Buffer3.from(bytes)).toString(16).padStart(8, "0");
       if (crcs !== null && !crcs.has(crc2)) missing = true;
       const status = crcs === null ? "Liste nicht verf\xFCgbar" : crcs.has(crc2) ? "\u2713 in listcrc.csv" : "nicht in listcrc.csv";
@@ -5963,13 +5965,13 @@
       const arrayBuffer = await file.arrayBuffer();
       romBuffer = new Uint8Array(arrayBuffer);
       updateRomSizeWarning("singleRom", romBuffer.length);
-      const missingCrc = await checkRomCrcs([{ id: "singleRom", name: file.name, bytes: romBuffer }]);
+      const missingCrc = await checkRomCrcs([{ id: "singleRom", file, bytes: romBuffer }]);
       romSize = romBuffer.length;
       singlePath = file.name;
       loadedDual = false;
       setStatus(`16-Bit-ROM geladen: ${file.name} (${romSize} bytes)`);
-      singleWasSwapped = romSize > 6 && romBuffer[6] >= 244;
-      if (singleWasSwapped) {
+      inputWasSwapped = romSize > 6 && romBuffer[6] >= 244;
+      if (inputWasSwapped) {
         byteSwap();
       }
       updateRomInfo();
@@ -6013,8 +6015,8 @@
       updateRomSizeWarning("evenRom", even.length);
       updateDualSizeMismatchWarning();
       const missingCrc = await checkRomCrcs([
-        { id: "oddRom", name: oddFile.name, bytes: odd },
-        { id: "evenRom", name: evenFile.name, bytes: even }
+        { id: "oddRom", file: oddFile, bytes: odd },
+        { id: "evenRom", file: evenFile, bytes: even }
       ]);
       const combined = interleaveBytes(odd, even);
       romBuffer = combined;
@@ -6023,7 +6025,8 @@
       oddPath = oddFile.name;
       evenPath = evenFile.name;
       setStatus(`Duale 8-Bit geladen -> kombiniert (${romSize} bytes)`);
-      if (romSize > 6 && romBuffer[6] >= 244) {
+      inputWasSwapped = romSize > 6 && romBuffer[6] >= 244;
+      if (inputWasSwapped) {
         byteSwap();
       }
       updateRomInfo();
@@ -6344,7 +6347,8 @@
   async function exportPatched(patched) {
     if (patched.length === 0) return;
     if (loadedDual) {
-      const [odd, even] = deinterleaveBytes(patched);
+      const lanes = deinterleaveBytes(patched);
+      const [odd, even] = inputWasSwapped ? lanes.reverse() : lanes;
       const oddName = oddPath.replace(/\.[^.]+$/, "") + "_odd_patched.ic15";
       const evenName = evenPath.replace(/\.[^.]+$/, "") + "_even_patched.ic10";
       downloadBlob(new Blob([odd], { type: "application/octet-stream" }), oddName);
@@ -6352,7 +6356,7 @@
       setStatus(`Gepatchte Dateien heruntergeladen: ${oddName}, ${evenName}`);
       await updateProgress(100, "Dateien heruntergeladen");
     } else {
-      const output = singleWasSwapped ? swappedCopy(patched) : new Uint8Array(patched);
+      const output = inputWasSwapped ? swappedCopy(patched) : new Uint8Array(patched);
       const name = singlePath.replace(/\.[^.]+$/, "") + "_patched.bin";
       downloadBlob(new Blob([output.buffer], { type: "application/octet-stream" }), name);
       setStatus(`Gepatchte Datei heruntergeladen: ${name}`);
@@ -6364,7 +6368,6 @@
       statusText = document.getElementById("statusText");
       romInfo = document.getElementById("romInfo");
       progressBar = document.getElementById("progressBar");
-      await loadBauartMap();
       const zlInput = document.getElementById("zlInput");
       const romNameInput = document.getElementById("romname");
       const atuZlInput = document.getElementById("atuZlInput");
@@ -6399,7 +6402,7 @@
             if (input.files?.[0] !== file) return;
             updateRomSizeWarning(id, bytes.length);
             if (id === "oddRom" || id === "evenRom") updateDualSizeMismatchWarning();
-            await checkRomCrcs([{ id, name: file.name, bytes }]);
+            await checkRomCrcs([{ id, file, bytes }]);
           } catch (error) {
             if (output && input.files?.[0] === file) {
               output.textContent = "?";
@@ -6413,6 +6416,9 @@
       if (romNameInput) {
         romNameInput.value = "";
       }
+      await loadBauartMap();
+      updateIdentificationPlate(zlInput?.value ?? "", "zlInput", { expectedManufacturer: /WULFF/i });
+      updateWorkflow();
     });
   }
   if (typeof window !== "undefined") {
