@@ -9,25 +9,6 @@ function outputFilename(filename: string, change: string): string {
   return `${name}_${change}${extension}`;
 }
 
-function searchString(uint8Array: Uint8Array, searchString: string): number {
-  const searchStringBytes = new TextEncoder().encode(searchString);
-  
-  if (searchStringBytes.length === 0) return -1;
-
-  for (let i = 0; i <= uint8Array.length - searchStringBytes.length; i++) {
-    let match = true;
-    for (let j = 0; j < searchStringBytes.length; j++) {
-      if (uint8Array[i + j] !== searchStringBytes[j]) {
-        match = false;
-        break;
-      }
-    }
-    if (match) return i;
-  }
-
-  return -1;
-}
-
 /** Return a copy with the bytes in each 16-bit word exchanged. */
 export function swapBytes(data: Uint8Array): Uint8Array {
   if (data.length % 2 !== 0) {
