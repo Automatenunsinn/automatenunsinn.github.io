@@ -467,3 +467,6 @@ $utilities: map-remove(
   padding: 0.3em 0 0 2em;
   font-weight: bold;
 }
+
+#csv-table th[aria-sort="ascending"] button::after { content: " ↑"; }
+#csv-table th[aria-sort="descending"] button::after { content: " ↓"; }

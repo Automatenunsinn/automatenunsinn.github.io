@@ -1,29 +1,4 @@
-import $ from 'jquery';
-
-function addSortingFunctionality() {
-    const $headers: JQuery<HTMLElement> = $('th');
-
-    $headers.click(function (this: HTMLElement) {
-        const columnIndex = $(this).index();
-        const rows: HTMLElement[] = $('#csv-table tbody tr').get();
-
-        // Sort rows
-        rows.sort((a, b) => {
-            const aText = $(a).find('td').eq(columnIndex).text().toUpperCase();
-            const bText = $(b).find('td').eq(columnIndex).text().toUpperCase();
-
-            if (aText < bText) return -1;
-            if (aText > bText) return 1;
-            return 0;
-        });
-
-        // Append sorted rows to the table body
-        $.each(rows, (_, row: HTMLElement) => $('#csv-table tbody').append(row));
-    });
-}
-
-addSortingFunctionality();
-
+export {};
 function normalizeSearch(value: string): string {
     return value.toLocaleLowerCase('de').replaceAll('ß', 'ss')
         .normalize('NFD').replace(/\p{M}/gu, '');
@@ -36,7 +11,7 @@ const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('#csv-tab
     const values = Array.from(row.cells, cell => cell.textContent?.trim() ?? '');
     const identifiers = values.slice(1, 3).map(value => value.replaceAll('/', ''));
     const text = normalizeSearch([...values, ...identifiers].join(' '));
-    return { row, text };
+    return { row, text, values };
 });
 
 function filterParts(): void {
@@ -56,3 +31,21 @@ query.addEventListener('input', filterParts);
 window.addEventListener('pageshow', filterParts);
 filterParts();
 filter.hidden = false;
+
+const collator = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+const table = document.querySelector<HTMLTableElement>('#csv-table')!;
+const headers = table.querySelectorAll('thead th');
+headers.forEach((header, column) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-link p-0 text-reset fw-bold';
+    button.textContent = header.textContent;
+    header.replaceChildren(button);
+    header.addEventListener('click', () => {
+        const descending = header.getAttribute('aria-sort') === 'ascending';
+        headers.forEach(cell => cell.removeAttribute('aria-sort'));
+        header.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+        rows.sort((a, b) => collator.compare(a.values[column], b.values[column]) * (descending ? -1 : 1));
+        table.tBodies[0].append(...rows.map(({ row }) => row));
+    });
+});

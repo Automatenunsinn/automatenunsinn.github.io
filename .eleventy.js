@@ -4,11 +4,13 @@ const path = require('node:path');
 const { renderTeileTable } = require('./scripts/render-teile-table.cjs');
 
 const root = __dirname;
-const darkHtml = fs.readFileSync(path.join(root, 'src/dark.html'), 'utf8');
-const teileTableHtml = renderTeileTable(
-  fs.readFileSync(path.join(root, 'src/teile.csv'), 'utf8')
-);
 module.exports = function (eleventyConfig) {
+  eleventyConfig.addWatchTarget('src/teile.csv');
+  eleventyConfig.addWatchTarget('src/dark.html');
+  let darkHtml;
+  eleventyConfig.on('eleventy.before', () => {
+    darkHtml = fs.readFileSync(path.join(root, 'src/dark.html'), 'utf8');
+  });
   eleventyConfig.addWatchTarget('src/**/*.ts');
   eleventyConfig.addWatchTarget('src/**/*.scss');
   eleventyConfig.on('eleventy.after', () => {
@@ -83,7 +85,7 @@ module.exports = function (eleventyConfig) {
 
     content = content.replace(
       '<div id="table-container"></div>',
-      `<div id="table-container">${teileTableHtml}</div>`
+      () => `<div id="table-container">${renderTeileTable(fs.readFileSync(path.join(root, 'src/teile.csv'), 'utf8'))}</div>`
     );
     return content.replace(/<head([^>]*)>/, `<head$1>\n${darkHtml}`);
   });
