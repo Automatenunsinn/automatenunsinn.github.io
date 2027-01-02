@@ -44,7 +44,7 @@ const bundled = esbuild.build({
 bundled.catch(() => { process.exitCode = 1; });
 
 // Script copies of files the tools load at runtime, see src/utils/assets.ts.
-const offlineFiles = ['ptb.csv', 'listcrc.tsv',
+const offlineFiles = ['ptb.csv', 'listcrc.csv',
   ...fs.readdirSync(path.join(outputDir, 'hex')).map(name => `hex/${name}`)];
 for (const name of offlineFiles) {
   const data = fs.readFileSync(path.join(outputDir, name)).toString('base64');

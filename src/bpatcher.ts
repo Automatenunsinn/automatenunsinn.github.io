@@ -30,11 +30,11 @@ let knownCrcs: Promise<Set<string>> | null = null;
 
 async function checkRomCrcs(files: { id: string; name: string; bytes: Uint8Array }[]): Promise<boolean> {
     if (!knownCrcs) {
-        knownCrcs = fetchAsset('listcrc.tsv').then(async response => {
+        knownCrcs = fetchAsset('listcrc.csv').then(async response => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const text = await response.text();
             return new Set(text.split(/\r?\n/).flatMap(line => {
-                const match = line.match(/^\s*([0-9a-f]{8})(?=\s|$)/i);
+                const match = line.match(/^\s*([0-9a-f]{8})(?=;|$)/i);
                 return match ? [match[1].toLowerCase()] : [];
             }));
         });
@@ -51,14 +51,14 @@ async function checkRomCrcs(files: { id: string; name: string; bytes: Uint8Array
         const crc = crc32(Buffer.from(bytes)).toString(16).padStart(8, '0');
         if (crcs !== null && !crcs.has(crc)) missing = true;
         const status = crcs === null ? 'Liste nicht verfügbar' :
-            crcs.has(crc) ? '✓ in listcrc.tsv' : 'nicht in listcrc.tsv';
+            crcs.has(crc) ? '✓ in listcrc.csv' : 'nicht in listcrc.csv';
         const result = `${name}: CRC32 ${crc.toUpperCase()} (${status})`;
         console.log(`[CRC32] ${result}`);
         const output = document.getElementById(`${id}Crc`);
         if (output) {
             output.textContent = crcs?.has(crc) ? '✓' : '?';
-            output.setAttribute('aria-label', crcs?.has(crc) ? 'ROM in listcrc.tsv gefunden' :
-                crcs === null ? 'CRC-Liste nicht verfügbar' : 'ROM nicht in listcrc.tsv gefunden');
+            output.setAttribute('aria-label', crcs?.has(crc) ? 'ROM in listcrc.csv gefunden' :
+                crcs === null ? 'CRC-Liste nicht verfügbar' : 'ROM nicht in listcrc.csv gefunden');
         }
     });
     return missing;

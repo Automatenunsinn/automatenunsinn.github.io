@@ -75,7 +75,7 @@ module.exports = function (eleventyConfig) {
     'public/googlef472134981b186d5.html': 'googlef472134981b186d5.html'
   });
   eleventyConfig.addPassthroughCopy({ 'src/sw.js': 'sw.js' });
-  eleventyConfig.addPassthroughCopy({ 'src/listcrc.tsv': 'listcrc.tsv' });
+  eleventyConfig.addPassthroughCopy({ 'src/listcrc.csv': 'listcrc.csv' });
   eleventyConfig.addPassthroughCopy({ 'src/ptb.csv': 'ptb.csv' });
 
   eleventyConfig.addTransform('site-shell', function (content) {

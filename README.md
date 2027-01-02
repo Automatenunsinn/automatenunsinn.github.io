@@ -45,7 +45,7 @@ Eleventy baut die Website und startet anschließend den Entwicklungsserver mit L
 │   ├── types/         # TypeScript-Deklarationen
 │   ├── *.ts           # Logik der einzelnen Werkzeuge
 │   ├── *.scss         # Stylesheets
-│   └── *.csv, *.tsv   # Daten für Werkzeuge und Tabellen
+│   └── *.csv          # Daten für Werkzeuge und Tabellen
 ├── public/            # Statische Bilder, Icons und weitere Dateien
 ├── __tests__/         # Jest-Tests
 ├── test/              # Zusätzliche Test-/Hilfsdateien
