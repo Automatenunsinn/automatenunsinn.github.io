@@ -13,8 +13,8 @@ function escapeHtml(value: string): string {
  * is part of teileliste.html and indexable by search engines) - at runtime only
  * the sorting behaviour is attached to the already-rendered table.
  */
-export function renderTeileTable(tsv: string): string {
-    const data = processCSVSync(tsv);
+export function renderTeileTable(csv: string): string {
+    const data = processCSVSync(csv);
 
     let html = '<div class="table-responsive"><table id="csv-table" class="table table-striped table-hover align-middle"><thead><tr>';
 

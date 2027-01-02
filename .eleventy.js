@@ -6,7 +6,7 @@ const { renderTeileTable } = require('./scripts/render-teile-table.cjs');
 const root = __dirname;
 const darkHtml = fs.readFileSync(path.join(root, 'src/dark.html'), 'utf8');
 const teileTableHtml = renderTeileTable(
-  fs.readFileSync(path.join(root, 'src/teile.tsv'), 'utf8')
+  fs.readFileSync(path.join(root, 'src/teile.csv'), 'utf8')
 );
 module.exports = function (eleventyConfig) {
   eleventyConfig.addWatchTarget('src/**/*.ts');
