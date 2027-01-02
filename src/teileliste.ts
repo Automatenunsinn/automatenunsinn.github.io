@@ -33,13 +33,9 @@ const filter = document.querySelector<HTMLElement>('#parts-filter')!;
 const query = document.querySelector<HTMLInputElement>('#parts-query')!;
 const results = document.querySelector<HTMLElement>('#parts-results')!;
 const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('#csv-table tbody tr'), row => {
-    const [name, orderSeries, orderNumber, partSeries, partNumber, suffix, features] =
-        Array.from(row.cells, cell => cell.textContent?.trim() ?? '');
-    const text = normalizeSearch([
-        name, features, orderSeries, orderNumber, orderSeries + orderNumber,
-        partSeries, partNumber, suffix, partSeries + partNumber + suffix,
-        `${partSeries}/${partNumber}${suffix}`,
-    ].join(' '));
+    const values = Array.from(row.cells, cell => cell.textContent?.trim() ?? '');
+    const identifiers = values.slice(1, 3).map(value => value.replaceAll('/', ''));
+    const text = normalizeSearch([...values, ...identifiers].join(' '));
     return { row, text };
 });
 
