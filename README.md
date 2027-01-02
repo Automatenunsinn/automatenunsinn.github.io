@@ -28,6 +28,8 @@ Eleventy baut die Website und startet anschließend den Entwicklungsserver mit L
 | `bun run dev` | Assets bauen und lokalen Eleventy-Server starten |
 | `bun run build` | Produktionsausgabe in `_site/` erzeugen |
 | `bun run test` | Jest-Tests ausführen |
+| `bun run typecheck` | TypeScript prüfen (auch im Build enthalten) |
+| `bun run test:site` | Nach dem Build lokale Links und Offline-Dateien in `_site/` prüfen |
 | `bun run format:html` | HTML-Quellen und Nunjucks-HTML-Bausteine mit Prettier formatieren |
 | `bun run format:html:check` | HTML-Formatierung prüfen |
 
