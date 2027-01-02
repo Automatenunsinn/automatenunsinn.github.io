@@ -74,7 +74,7 @@ test('guides single and dual file loading, patching and explicit downloads', asy
     const oddBytes = source.filter((_, index) => index % 2 === 0);
     const oddCrc = crc32(Buffer.from(oddBytes)).toString(16).padStart(8, '0');
     global.fetch = jest.fn().mockResolvedValue({ ok: true, text: async () =>
-        `${sourceCrc.toUpperCase()} other-name.bin\tgame\tGame\r\n${oddCrc} odd.bin\tgame\tGame` });
+        `${sourceCrc.toUpperCase()};other-name.bin;game;Game\r\n${oddCrc};odd.bin;game;Game` });
     selectFile('singleRom', 'single.bin', source);
     expect(document.getElementById('loadSingleButton')?.classList.contains('glow-green')).toBe(true);
     expect(document.getElementById('singleRom')?.classList.contains('glow-green')).toBe(false);
