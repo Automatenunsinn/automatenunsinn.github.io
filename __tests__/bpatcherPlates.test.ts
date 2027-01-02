@@ -130,6 +130,25 @@ test('guides single and dual file loading, patching and explicit downloads', asy
     expect(download).toHaveBeenCalledTimes(3);
     expect(download).toHaveBeenCalledWith(expect.any(Blob), 'odd_odd_patched.ic15');
     expect(download).toHaveBeenCalledWith(expect.any(Blob), 'even_even_patched.ic10');
+    // Supply the lanes in reversed byte order and verify each downloaded chip.
+    even[3] = 0xf4;
+    selectFile('oddRom', 'odd.ic15', even);
+    selectFile('evenRom', 'even.ic10', odd);
+    expect(await actions.loadDualFiles()).toBe(true);
+    expect(await actions.patchEPROM()).toBe(true);
+    await actions.downloadPatched();
+    const expected = source.slice();
+    expected[7] = 0xf4;
+    expected.set(patcher.PATCH_DATA_CHECKSUM_VALUE, 16);
+    for (const [index, [blob]] of download.mock.calls.slice(-2).entries()) {
+        const bytes = await new Promise<Uint8Array>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
+            reader.onerror = reject;
+            reader.readAsArrayBuffer(blob);
+        });
+        expect(bytes).toEqual(expected.filter((_, offset) => offset % 2 !== index));
+    }
     selectFile('oddRom', 'replacement.ic15', odd);
     expect(document.getElementById('romDonationNote')?.hidden).toBe(true);
     for (const size of [0, 2047, 2048, 524288, 524289, 8388608, 16777216]) {

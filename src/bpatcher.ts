@@ -18,7 +18,7 @@ export { convertDate };
 let romBuffer: Uint8Array = new Uint8Array();
 let romSize: number = 0;
 let loadedDual: boolean = false;
-let singleWasSwapped = false;
+let inputWasSwapped = false;
 let patchInProgress = false;
 let loadingInProgress = false;
 let patchedRom: Uint8Array | null = null;
@@ -28,7 +28,7 @@ let evenPath: string = "";
 let singlePath: string = "";
 let knownCrcs: Promise<Set<string>> | null = null;
 
-async function checkRomCrcs(files: { id: string; name: string; bytes: Uint8Array }[]): Promise<boolean> {
+async function checkRomCrcs(files: { id: string; file: File; bytes: Uint8Array }[]): Promise<boolean> {
     if (!knownCrcs) {
         knownCrcs = fetchAsset('listcrc.csv').then(async response => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -47,7 +47,9 @@ async function checkRomCrcs(files: { id: string; name: string; bytes: Uint8Array
         knownCrcs = null; // Retry on the next load.
     }
     let missing = false;
-    files.forEach(({ id, name, bytes }) => {
+    files.forEach(({ id, file, bytes }) => {
+        if ((document.getElementById(id) as HTMLInputElement).files?.[0] !== file) return;
+        const name = file.name;
         const crc = crc32(Buffer.from(bytes)).toString(16).padStart(8, '0');
         if (crcs !== null && !crcs.has(crc)) missing = true;
         const status = crcs === null ? 'Liste nicht verfügbar' :
@@ -303,15 +305,15 @@ async function loadSingleFile(): Promise<boolean> {
         const arrayBuffer = await file.arrayBuffer();
         romBuffer = new Uint8Array(arrayBuffer);
         updateRomSizeWarning("singleRom", romBuffer.length);
-        const missingCrc = await checkRomCrcs([{ id: "singleRom", name: file.name, bytes: romBuffer }]);
+        const missingCrc = await checkRomCrcs([{ id: "singleRom", file, bytes: romBuffer }]);
         romSize = romBuffer.length;
         singlePath = file.name;
         loadedDual = false;
         
         setStatus(`16-Bit-ROM geladen: ${file.name} (${romSize} bytes)`);
         
-        singleWasSwapped = romSize > 6 && romBuffer[6] >= 0xf4;
-        if (singleWasSwapped) {
+        inputWasSwapped = romSize > 6 && romBuffer[6] >= 0xf4;
+        if (inputWasSwapped) {
             byteSwap();
         }
         
@@ -362,8 +364,8 @@ async function loadDualFiles(): Promise<boolean> {
         updateDualSizeMismatchWarning();
         
         const missingCrc = await checkRomCrcs([
-            { id: "oddRom", name: oddFile.name, bytes: odd },
-            { id: "evenRom", name: evenFile.name, bytes: even }
+            { id: "oddRom", file: oddFile, bytes: odd },
+            { id: "evenRom", file: evenFile, bytes: even }
         ]);
         const combined = interleaveBytes(odd, even);
 
@@ -375,7 +377,8 @@ async function loadDualFiles(): Promise<boolean> {
         
         setStatus(`Duale 8-Bit geladen -> kombiniert (${romSize} bytes)`);
         
-        if (romSize > 6 && romBuffer[6] >= 0xf4) {
+        inputWasSwapped = romSize > 6 && romBuffer[6] >= 0xf4;
+        if (inputWasSwapped) {
             byteSwap();
         }
         
@@ -760,7 +763,9 @@ async function exportPatched(patched: Uint8Array): Promise<void> {
     if (patched.length === 0) return;
 
     if (loadedDual) {
-        const [odd, even] = deinterleaveBytes(patched);
+        const lanes = deinterleaveBytes(patched);
+        // Keep each byte lane with the original input chip.
+        const [odd, even] = inputWasSwapped ? lanes.reverse() : lanes;
 
         const oddName = oddPath.replace(/\.[^.]+$/, "") + "_odd_patched.ic15";
         const evenName = evenPath.replace(/\.[^.]+$/, "") + "_even_patched.ic10";
@@ -770,7 +775,7 @@ async function exportPatched(patched: Uint8Array): Promise<void> {
         setStatus(`Gepatchte Dateien heruntergeladen: ${oddName}, ${evenName}`);
         await updateProgress(100, "Dateien heruntergeladen");
     } else {
-        const output = singleWasSwapped ? swappedCopy(patched) : new Uint8Array(patched);
+        const output = inputWasSwapped ? swappedCopy(patched) : new Uint8Array(patched);
         const name = singlePath.replace(/\.[^.]+$/, "") + "_patched.bin";
         downloadBlob(new Blob([output.buffer as ArrayBuffer], { type: "application/octet-stream" }), name);
         setStatus(`Gepatchte Datei heruntergeladen: ${name}`);
@@ -784,8 +789,6 @@ if (typeof document !== 'undefined') {
         statusText = document.getElementById('statusText');
         romInfo = document.getElementById('romInfo');
         progressBar = document.getElementById('progressBar');
-
-        await loadBauartMap();
 
         const zlInput = document.getElementById('zlInput') as HTMLInputElement | null;
         const romNameInput = document.getElementById('romname') as HTMLInputElement | null;
@@ -821,7 +824,7 @@ if (typeof document !== 'undefined') {
                     if (input.files?.[0] !== file) return;
                     updateRomSizeWarning(id, bytes.length);
                     if (id === 'oddRom' || id === 'evenRom') updateDualSizeMismatchWarning();
-                    await checkRomCrcs([{ id, name: file.name, bytes }]);
+                    await checkRomCrcs([{ id, file, bytes }]);
                 } catch (error) {
                     if (output && input.files?.[0] === file) {
                         output.textContent = '?';
@@ -835,6 +838,9 @@ if (typeof document !== 'undefined') {
         if (romNameInput) {
             romNameInput.value = '';
         }
+        await loadBauartMap();
+        updateIdentificationPlate(zlInput?.value ?? '', 'zlInput', { expectedManufacturer: /WULFF/i });
+        updateWorkflow();
     });
 }
 
