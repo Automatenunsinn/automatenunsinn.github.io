@@ -6433,19 +6433,9 @@
   var query = document.querySelector("#parts-query");
   var results = document.querySelector("#parts-results");
   var rows = Array.from(document.querySelectorAll("#csv-table tbody tr"), (row) => {
-    const [name, orderSeries, orderNumber, partSeries, partNumber, suffix, features] = Array.from(row.cells, (cell) => cell.textContent?.trim() ?? "");
-    const text = normalizeSearch([
-      name,
-      features,
-      orderSeries,
-      orderNumber,
-      orderSeries + orderNumber,
-      partSeries,
-      partNumber,
-      suffix,
-      partSeries + partNumber + suffix,
-      `${partSeries}/${partNumber}${suffix}`
-    ].join(" "));
+    const values = Array.from(row.cells, (cell) => cell.textContent?.trim() ?? "");
+    const identifiers = values.slice(1, 3).map((value) => value.replaceAll("/", ""));
+    const text = normalizeSearch([...values, ...identifiers].join(" "));
     return { row, text };
   });
   function filterParts() {
